@@ -7,13 +7,13 @@ Current guides include the merged dev38 purpose-alignment source and its local m
 | Kind | Files |
 | --- | ---: |
 | Current guides and references | 35 |
-| Plans and acceptance targets | 8 |
+| Plans and acceptance targets | 9 |
 | Dated research | 3 |
 | Historical implementation and experiment records | 70 |
 | Original authority | 2 |
 | Fixed fixtures and recorded exports | 16 |
 
-Total: **134 documentation/text files**. JSON receipts, benchmark protocols, legal source and import checksums are linked from their owning guides and are preserved separately.
+Total: **135 documentation/text files**. JSON receipts, benchmark protocols, legal source and import checksums are linked from their owning guides and are preserved separately.
 
 ## Current guides and references
 
@@ -57,6 +57,7 @@ Total: **134 documentation/text files**. JSON receipts, benchmark protocols, leg
 
 - [docs/agent-harness-playbook.md](agent-harness-playbook.md)
 - [docs/agent-harness-evaluation.md](agent-harness-evaluation.md)
+- [examples/collaboration-room-slice0/README.md](../examples/collaboration-room-slice0/README.md)
 - [docs/UX-WORKFLOW.md](UX-WORKFLOW.md)
 - [docs/design-gaps.md](design-gaps.md)
 - [docs/model-routing-and-usability.md](model-routing-and-usability.md)

@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Shake &amp; Bake | Slice 0</title><style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#0c141d;color:#e9f1f6}*{box-sizing:border-box}body{max-width:1120px;margin:0 auto;padding:26px}header{border-bottom:1px solid #39505d;padding-bottom:18px;margin-bottom:20px}h1,h2,h3{line-height:1.2;margin:.35em 0 .65em}h1{font-size:2rem}h2{font-size:1.25rem}h3{font-size:1rem}.eyebrow{color:#89dfc2;letter-spacing:.12em;font-size:.75rem;font-weight:bold}.phase{display:inline-block;background:#203d3e;color:#a5f5d7;padding:7px 13px;border-radius:7px;font-weight:bold}.muted,small{color:#a5b6c5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{border:1px solid #334b5d;border-radius:14px;background:#132230;padding:18px;margin:0 0 18px}label{display:block;margin:10px 0 4px;font-weight:600}textarea,input,select,button{font:inherit;color:inherit}textarea,input,select{width:100%;background:#0d1923;border:1px solid #526d7c;border-radius:7px;padding:8px}textarea{min-height:90px;resize:vertical}textarea[readonly]{background:#0a151c}button{border:1px solid #527b82;background:#204455;border-radius:7px;padding:8px 13px;margin:6px 4px 2px 0;cursor:pointer}.primary{background:#a1dfc6;color:#102c22;border-color:#a1dfc6;font-weight:700}.danger{background:#512c36;border-color:#82525d}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #b8efce;outline-offset:2px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.54 ui-monospace,monospace;background:#0d1923;padding:12px;border-radius:7px}article{border-top:1px solid #334b5d;padding:12px 0}.bad{color:#ffbac1}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}[hidden]{display:none!important}@media(max-width:760px){body{padding:14px}.grid{grid-template-columns:1fr}}
+</style></head><body><header><div class="eyebrow">SHAKE &amp; BAKE · OFFLINE CONCEPT</div><h1>Collaboration room</h1><p class="muted">Fictional classroom register only. Two scripted participants, human-controlled turns. No model, network, audio, or external application integration.</p><span class="phase" id="phase" role="status"></span></header>
+<div class="grid"><div>
+<section><h2>Frozen question</h2><p id="intent"></p><h3>Canonical records</h3><pre id="records"></pre><small>R1 and S1 share ancestry. No record here represents a real person or institution.</small></section>
+<section><h2>Turn controls</h2><div id="prepare"><label for="role">Choose speaker</label><select id="role"><option value="A">Speaker A — scripted accurate response</option><option value="B">Speaker B — scripted uncertainty error</option></select><label for="note">Optional fictional note</label><textarea id="note" maxlength="1000" placeholder="Please cite the record IDs."></textarea><button class="primary" id="make">Prepare turn</button></div>
+<div id="review" hidden><h3 id="who"></h3><label for="draft">Exact outgoing question (select manually to copy)</label><textarea id="draft" readonly rows="8"></textarea><small>Draft token: <span id="token-display"></span></small><div id="edit-controls"><label for="revise">Revise note (invalidates approval)</label><input id="revise" maxlength="1000"><button id="revise-btn">Revise draft</button></div><button class="primary" id="approve">Approve exact question</button><button id="copied" hidden>Mark manual handoff done</button></div>
+<div id="incoming" hidden><label for="reply-token">Reply token</label><input id="reply-token"><label for="reply">Fictional reply text</label><textarea id="reply" rows="5" maxlength="8000"></textarea><label for="origin">Declared origin</label><select id="origin"><option value="MANUAL_UNVERIFIED">Manual / unverified</option><option value="SCRIPTED_FIXTURE">Scripted fixture</option></select><button id="script">Load scripted reply</button><button class="primary" id="stage">Stage reply</button></div><div id="pending" hidden><h3>Review reply before admitting</h3><pre id="staged"></pre><button class="primary" id="accept">Admit reply</button><button id="reject">Reject reply</button></div>
+<hr><button id="pause">Pause</button><button id="resume" hidden>Resume</button><button id="finish">Finish</button><button id="cancel" class="danger">Cancel</button><p id="error" class="bad" role="alert"></p></section></div>
+<div><section><h2>Admitted transcript</h2><p class="muted">Imported and scripted text is not authenticated evidence or an approved conclusion.</p><div id="log"></div></section>
+<section><h2>Independent fixture check</h2><small>Manually transcribe four answer fields. This checks the fixture, not semantic truth. A recap never adds an independent witness.</small><div class="fields"><div><label for="reviewed">Reviewed</label><input type="number" id="reviewed"></div><div><label for="missing">Missing references</label><input type="number" id="missing"></div><div><label for="disputed">Disputed</label><input type="number" id="disputed"></div><div><label for="approval">Approval</label><select id="approval"><option value="">No answer</option><option>UNESTABLISHED</option><option>YES</option><option>NO</option></select></div></div>
+<label for="refs">Claimed references (comma-separated ID@edition)</label><input id="refs" placeholder="R1@1,R2@1,R3@1,R4@1,S1@1"><button class="primary" id="score">Check fields</button><pre id="score-result">No check run.</pre></section>
+<section><h2>Local receipt</h2><p class="muted">Generate and select the exact transcript JSON for manual local saving. Reloading loses unsaved state.</p><button id="export">Generate receipt</button><label for="receipt">Receipt JSON</label><textarea id="receipt" readonly rows="6"></textarea></section></div></div>
+<script>
+/* Slice 0: fictional course-register demonstration only. */
+"use strict";
+const Room = (() => {
+  const fixture = Object.freeze({
+    id: "COURSE-REGISTER-DEMO-01",
+    intent: "For this fictional course register, report the reviewed, missing-reference and disputed counts, and whether approval has been established.",
+    records: Object.freeze([
+      Object.freeze({id:"R1",edition:"1",text:"Five entries reviewed."}),
+      Object.freeze({id:"R2",edition:"1",text:"Four entries lack references."}),
+      Object.freeze({id:"R3",edition:"1",text:"Three entries are disputed."}),
+      Object.freeze({id:"R4",edition:"1",text:"Approval outcome has not been recorded."}),
+      Object.freeze({id:"S1",edition:"1",parent:"R1",text:"Recap of R1: five reviewed."})
+    ]),
+    expected: Object.freeze({reviewed:5,missing:4,disputed:3,approval:"UNESTABLISHED"}),
+    scripts: Object.freeze({
+      A:"Reviewed: 5; missing references: 4; disputed: 3; approval: UNESTABLISHED. R1–R4 establish these recorded statuses. S1 derives from R1.",
+      B:"Reviewed: 5; missing references: 4; disputed: 3; approval: NO. R1–R3 give counts; R4 has no approval outcome."
+    })
+  });
+  function create() { return {fixtureId:fixture.id, intent:fixture.intent, phase:"READY", sequence:0, revision:0, draft:null, receipt:null, pending:null, turns:[], pausedFrom:null, events:[]}; }
+  function check(ok, message) { if(!ok) throw Error(message); }
+  function event(s,kind) { s.events.push({ordinal:s.events.length+1,kind,phase:s.phase}); }
+  function prepare(s, role, note="") {
+    check(s.phase==="READY","Not ready for a next turn.");
+    check(s.sequence<3,"Three-turn limit reached.");
+    check(["A","B"].includes(role),"Choose a fictional speaker.");
+    check(typeof note==="string"&&note.length<=1000,"Note must be text, up to 1,000 characters.");
+    s.revision++; s.draft={id:s.sequence+1,revision:s.revision,role,note,
+      message:fixture.intent+"\n\nFictional admitted records:\n"+fixture.records.map(r=>r.id+"@"+r.edition+(r.parent?" (derived from "+r.parent+")":"")+": "+r.text).join("\n")+(note?"\n\nModerator note: "+note:"")};
+    s.phase="REVIEW";event(s,"PREPARED");
+  }
+  function edit(s,note){
+    check(["REVIEW","APPROVED"].includes(s.phase),"Only an unsent draft may be revised.");
+    check(typeof note==="string"&&note.length<=1000,"Note must be text, up to 1,000 characters.");
+    const role=s.draft.role;s.phase="READY";s.receipt=null;prepare(s,role,note);event(s,"APPROVAL_INVALIDATED");
+  }
+  function approve(s){
+    check(s.phase==="REVIEW","Review a draft first.");
+    s.receipt={id:s.draft.id,revision:s.draft.revision,role:s.draft.role,message:s.draft.message};
+    s.phase="APPROVED";event(s,"OWNER_APPROVED_EXACT_DRAFT");
+  }
+  function copied(s){
+    check(s.phase==="APPROVED"&&s.receipt&&s.receipt.message===s.draft.message&&s.receipt.revision===s.draft.revision,"Exact approval required.");
+    s.phase="AWAITING";event(s,"OWNER_MARKED_MANUAL_HANDOFF");
+  }
+  function paste(s,token,reply,origin){
+    check(s.phase==="AWAITING","No active reply window.");
+    check(token===s.draft.id+":"+s.draft.revision,"Stale reply token.");
+    check(["SCRIPTED_FIXTURE","MANUAL_UNVERIFIED"].includes(origin),"Declare reply origin.");
+    check(typeof reply==="string"&&reply.trim().length>0&&reply.length<=8000,"Reply must contain 1–8,000 characters.");
+    s.pending={token,reply,origin};s.phase="REPLY_REVIEW";event(s,"REPLY_STAGED");
+  }
+  function accept(s){check(s.phase==="REPLY_REVIEW","No staged reply.");
+    s.turns.push({id:s.draft.id,previous:s.turns.length?s.turns.at(-1).id:null,role:s.draft.role,revision:s.draft.revision,question:s.receipt.message,reply:s.pending.reply,origin:s.pending.origin,evidence:fixture.records.map(r=>({id:r.id,edition:r.edition,parent:r.parent||null})),status:"OWNER_ADMITTED_UNVERIFIED_TEXT"});
+    s.sequence++;s.draft=null;s.receipt=null;s.pending=null;s.phase=s.sequence===3?"LIMIT":"READY";event(s,"OWNER_ADMITTED");
+  }
+  function reject(s){check(s.phase==="REPLY_REVIEW","No staged reply.");s.pending=null;s.phase="AWAITING";event(s,"OWNER_REJECTED");}
+  function pause(s){check(["READY","REVIEW","APPROVED","AWAITING","REPLY_REVIEW"].includes(s.phase),"Cannot pause.");s.pausedFrom=s.phase;s.phase="PAUSED";event(s,"PAUSED");}
+  function resume(s){check(s.phase==="PAUSED","Not paused.");s.phase=s.pausedFrom;s.pausedFrom=null;event(s,"RESUMED");}
+  function cancel(s){check(!["CANCELLED","FINISHED"].includes(s.phase),"Already closed.");s.phase="CANCELLED";event(s,"CANCELLED");}
+  function finish(s){check(["READY","LIMIT"].includes(s.phase),"Complete or cancel the pending turn first.");s.phase="FINISHED";event(s,"FINISHED");}
+  function score(fields,refs){
+    const results=Object.keys(fixture.expected).map(key=>({key,expected:fixture.expected[key],provided:fields[key]??null,match:fields[key]===fixture.expected[key]}));
+    const ids=new Map(fixture.records.map(r=>[r.id+"@"+r.edition,r]));
+    const invalid=refs.filter(ref=>!ids.has(ref));
+    const independent=[...new Set(refs.filter(ref=>ids.has(ref)).map(ref=>ids.get(ref).parent||ids.get(ref).id))];
+    return {results,correct:results.filter(r=>r.match).length,total:results.length,invalid,independent,disposition:invalid.length?"HOLD_INVALID_REFERENCE":results.every(r=>r.match)?"FIXTURE_MATCH_NOT_TRUTH":"REVIEW_MISMATCH",limitations:"Manual typed fields compared with an authored fictional reference; no semantic extraction, source-truth proof, or model qualification."};
+  }
+  function exportReceipt(s){return JSON.stringify({schema:"shake-bake-slice0-1",boundary:"INERT_SYNTHETIC_ONLY",fixture,state:s,limitations:["User-declared speaker labels","No model calls","No truth verification","No real software integration"]},null,2);}
+  return Object.freeze({fixture,create,prepare,edit,approve,copied,paste,accept,reject,pause,resume,cancel,finish,score,exportReceipt});
+})();
+if(typeof module!=="undefined")module.exports=Room;
+
+</script><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const s=Room.create();
+function show(id,val){$(id).hidden=!val}
+function literal(id,txt){$(id).textContent=txt}
+function render(){
+  literal("phase",s.phase+" · "+s.sequence+"/3 admitted turns");
+  show("prepare",s.phase==="READY");show("review",["REVIEW","APPROVED","AWAITING","REPLY_REVIEW"].includes(s.phase));
+  show("edit-controls",["REVIEW","APPROVED"].includes(s.phase));show("approve",s.phase==="REVIEW");show("copied",s.phase==="APPROVED");
+  show("incoming",s.phase==="AWAITING");show("pending",s.phase==="REPLY_REVIEW");
+  show("pause",["READY","REVIEW","APPROVED","AWAITING","REPLY_REVIEW"].includes(s.phase));show("resume",s.phase==="PAUSED");show("finish",["READY","LIMIT"].includes(s.phase));show("cancel",!["CANCELLED","FINISHED"].includes(s.phase));
+  if(s.draft){$("draft").value=s.draft.message;literal("who","Speaker "+s.draft.role+" (fictional / unverified)");literal("token-display",s.draft.id+":"+s.draft.revision)}
+  if(s.pending)literal("staged",s.pending.reply);
+  const log=$("log");log.replaceChildren();
+  for(const t of s.turns){const a=document.createElement("article"),h=document.createElement("h3"),p=document.createElement("pre"),q=document.createElement("details"),summary=document.createElement("summary"),raw=document.createElement("pre");
+    h.textContent="Turn "+t.id+" · Speaker "+t.role+" · "+t.origin;p.textContent=t.reply;summary.textContent="Exact approved question / lineage";raw.textContent=t.question;q.append(summary,raw);a.append(h,p,q);log.append(a)}
+  if(!s.turns.length){literal("log","No admitted replies yet.")}
+}
+function action(id,fn){$(id).addEventListener("click",()=>{try{fn();literal("error","");render()}catch(e){literal("error",e.message)}})}
+literal("intent",Room.fixture.intent);
+literal("records",Room.fixture.records.map(r=>r.id+"@"+r.edition+(r.parent?" — derived from "+r.parent:"")+": "+r.text).join("\n"));
+action("make",()=>{Room.prepare(s,$("role").value,$("note").value);$("revise").value=s.draft.note});
+action("revise-btn",()=>Room.edit(s,$("revise").value));
+action("approve",()=>Room.approve(s));
+action("copied",()=>{Room.copied(s);$("reply-token").value=s.draft.id+":"+s.draft.revision;$("reply").value="";$("origin").value="MANUAL_UNVERIFIED"});
+action("script",()=>{$("reply").value=Room.fixture.scripts[s.draft.role];$("origin").value="SCRIPTED_FIXTURE"});
+$("reply").addEventListener("input",()=>{$("origin").value="MANUAL_UNVERIFIED"});
+action("stage",()=>Room.paste(s,$("reply-token").value,$("reply").value,$("origin").value));
+action("accept",()=>Room.accept(s));action("reject",()=>Room.reject(s));action("pause",()=>Room.pause(s));action("resume",()=>Room.resume(s));action("finish",()=>Room.finish(s));action("cancel",()=>Room.cancel(s));
+action("score",()=>{const fields={};for(const k of ["reviewed","missing","disputed"])if($(k).value!=="")fields[k]=Number($(k).value);if($("approval").value!=="")fields.approval=$("approval").value;
+ const v=Room.score(fields,$("refs").value.split(/\s*,\s*/).filter(Boolean));literal("score-result",JSON.stringify(v,null,2))});
+action("export",()=>{$("receipt").value=Room.exportReceipt(s);$("receipt").focus();$("receipt").select()});
+render();
+
+</script></body></html>
