@@ -84,6 +84,13 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/sb-browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node "$RUNNER_TEMP/sb-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify inert synthetic collaboration-room concept
+        env:
+          NODE_PATH: ${{ runner.temp }}/sb-browser/node_modules
+        run: |
+          node examples/collaboration-room-slice0/test.cjs
+          node examples/collaboration-room-slice0/ui-mock-test.cjs
+          node examples/collaboration-room-slice0/browser-test.cjs
       - name: Verify source browser readiness races
         env:
           NODE_PATH: ${{ runner.temp }}/sb-browser/node_modules
