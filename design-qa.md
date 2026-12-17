@@ -12,7 +12,7 @@ See [current status](docs/current-status.md) for the source/validation/delivery 
 
 Scoped result for the states described below: passed.
 
-The owner chose option 3 on November 4, 2026. Reference: `/home/user/.codex/generated_images/01a1aa18-5744-7d43-86b0-2ce6efc72a49/exec-e5e4e955-8247-4fa9-a89e-f06b0f798e1e.png`; retained locally as `.local/design/selected.png`. The original main-view comparison covered `0.4.0.dev5` on the recovered application. The readiness increment below records `0.4.0.dev6`; neither uses the earlier bootstrap engine.
+The owner chose option 3 on November 4, 2026. The reference image is retained privately outside version control. The original main-view comparison covered `0.4.0.dev5` on the recovered application. The readiness increment below records `0.4.0.dev6`; neither uses the earlier bootstrap engine.
 
 ## Comparison and fixes
 

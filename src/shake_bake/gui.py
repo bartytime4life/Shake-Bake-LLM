@@ -232,8 +232,12 @@ class Controller:
             for identifier, metadata in list(self.records.items()):
                 try:
                     result = self._session.get_result(identifier)
-                except Refusal:
-                    result = {"state": "EXPIRED"}
+                except Refusal as error:
+                    if error.code != "unknown_or_expired_task":
+                        raise
+                    # Drop the duplicate request when the helper expires its job.
+                    del self.records[identifier]
+                    continue
                 outcome = result.get("outcome")
                 recent.append({**metadata, "task_id": identifier, "state": result["state"],
                                "outcome": outcome,

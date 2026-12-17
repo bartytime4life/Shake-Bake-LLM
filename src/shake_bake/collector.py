@@ -12,7 +12,31 @@ MAX_FILE_BYTES = 256 * 1024
 # Four primary windows plus up to six controlling-context windows (search.py).
 MAX_FILES = 10
 MAX_REQUEST_CHARS = 16_384
-DENIED_PARTS = frozenset({".git", ".ssh", ".aws", ".gnupg", ".env", ".netrc", ".npmrc", "credentials.json", "secrets.json", "id_rsa", "id_ed25519"})
+DENIED_PARTS = frozenset({
+    ".git", ".ssh", ".aws", ".gnupg", ".azure", ".kube", ".docker", ".config",
+    ".local", ".shake-bake", ".codex", ".claude", ".claude.json", ".venv", "trial-runs",
+    ".env", ".envrc", ".netrc", ".npmrc", ".pypirc", ".git-credentials",
+    "credentials", "application_default_credentials.json",
+    "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa",
+})
+PRIVATE_SUFFIXES = (".env", ".pem", ".key", ".p12", ".pfx", ".jks", ".keystore",
+                    ".sqlite", ".sqlite3", ".db", ".tfstate", ".tfstate.backup")
+PRIVATE_CONFIGS = frozenset(f"{stem}.{suffix}" for stem in ("credentials", "secrets")
+                            for suffix in ("json", "yaml", "yml", "toml", "ini", "xml", "csv"))
+
+
+def _private_part(part: str) -> bool:
+    """Apply the same exclusions to direct selections and directory traversal."""
+    name = part.casefold()
+    return (
+        name in DENIED_PARTS or name in PRIVATE_CONFIGS
+        or ".env." in name or name.endswith(PRIVATE_SUFFIXES)
+        or any(marker in name for marker in (".sqlite-", ".sqlite3-", ".db-"))
+        or (name.endswith(".json") and (
+            "connection" in name or name.startswith(("client_secret", "service-account", "service_account"))
+        ))
+        or (name.startswith("shake-bake-") and name.endswith((".json", ".txt")))
+    )
 
 
 def validate_request(request: str) -> None:
@@ -37,7 +61,7 @@ def _parts(path: str) -> tuple[str, ...]:
     parts = parsed.parts
     if parsed.is_absolute() or not parts or ".." in parts:
         raise Refusal("path_not_allowed")
-    if any(part in DENIED_PARTS or part.startswith(".env.") for part in parts):
+    if any(_private_part(part) for part in parts):
         raise Refusal("path_not_allowed")
     return parts
 
