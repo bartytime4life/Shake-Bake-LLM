@@ -271,13 +271,17 @@ async function capturedJson(page) {
     const captured = await page.locator('#failure-captured-working-directory').innerText();
     assert.ok(captured.includes(directory));
     const brief = await page.locator('#failure-copy-text').inputValue();
-    assert.ok(brief.includes(JSON.stringify(directory)));
+    assert.equal(brief.includes(fixture),false);
+    const metadata = briefJson(brief,'Captured project');
+    assert.equal(Object.hasOwn(metadata,'folder'),false);
+    assert.equal(metadata.working_directory,nestedWorkingDirectory);
     assert.ok(brief.includes('"working_directory_path": "services/api workspace"'));
     await page.getByText('Original error & report',{exact:true}).click();
     const downloading = page.waitForEvent('download');
     await page.locator('#download-failure-json').click();
     const record = JSON.parse(await fs.readFile(await (await downloading).path(),'utf8'));
     assert.equal(record.error_output,error);
+    assert.equal(record.project.path,fixture);
     assert.equal(record.working_directory,directory);
     assert.equal(record.working_directory_path,nestedWorkingDirectory);
     await fillRunDetail(page, '#failure-working-directory', '');

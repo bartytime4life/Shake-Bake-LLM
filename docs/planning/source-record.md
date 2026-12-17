@@ -1,6 +1,6 @@
 # Recovered planning record
 
-The implementation brief is [Shake and Bake LLM Assistant — Local Work Engine and Cloud Escalation Plan](https://docs.google.com/document/d/1llXN3-oNzIWi7DL1yU3KwXK_tE-RaBqrXRjPwE5Y-3s/edit), modified November 4, 2026 (America/Chicago), retrieved November 4, 2026.
+The implementation brief is *Shake and Bake LLM Assistant — Local Work Engine and Cloud Escalation Plan* (private owner document), modified November 4, 2026 (America/Chicago), retrieved November 4, 2026.
 
 The source describes a standalone Python application that prepares exact local evidence for Claude and ChatGPT. Its priorities are correctness, source coverage, explicit uncertainty, local execution for mechanical operations, and measured cloud assistance. Ollama is optional. No external business application is a required dependency.
 

@@ -1,8 +1,8 @@
 """Warn-only screening for credentials in what a brief would share.
 
 The brief is meant to be pasted into a cloud assistant. This pass looks for
-high-confidence credential formats in the request, the excerpts, the map's
-first lines and the line index, and reports where they are. It never removes
+high-confidence credential formats in the request, file paths, excerpts, the
+map's first lines and the line index, and reports where they are. It never removes
 or rewrites anything: exact source stays exact, and the user decides. A
 finding carries a masked preview, never the matched secret itself. No match
 is not proof that nothing private is present.
@@ -52,54 +52,60 @@ def scan(text: str) -> list[tuple[str, int, str]]:
     return list(_scan(text))
 
 
-def _screen_failure_report(report) -> list[dict]:
-    """Warn over a failure handoff without changing its exact captured content.
+def _failure_items(report):
+    """Yield report fields lazily, without changing the captured content.
 
     Uses the source-brief finding schema and patterns. Output is capped while
     scanning, including when a log contains many matches. Line normalization
     applies only to the derived scan copy, following the captured format's
     physical source-line rules; the report itself is never rewritten.
     """
-    findings = []
     javascript = report.get("format") in ("node", "typescript")
 
-    def add(where, path, base_line, text, *, source_lines=False):
-        if not isinstance(text, str) or len(findings) >= MAX_FINDINGS:
-            return
+    def normalized(text, *, source_lines=False):
+        if not isinstance(text, str):
+            return None
         derived = text.replace("\r\n", "\n").replace("\r", "\n")
         if source_lines and javascript:
             derived = derived.replace("\u2028", "\n").replace("\u2029", "\n")
-        for kind, line, preview in _scan(derived):
-            findings.append({"kind": kind, "where": where, "path": path,
-                             "line": None if base_line is None else base_line + line - 1,
-                             "preview": preview})
-            if len(findings) >= MAX_FINDINGS:
-                break
+        return derived
 
     project = report.get("project")
     if isinstance(project, dict):
         for key, where in (("id", "project id"), ("label", "project name"), ("path", "project folder")):
             # Do not repeat a possibly credential-containing project value in
             # a finding's location field. Its masked preview identifies it.
-            add(where, None, None, project.get(key))
-    add("recorded command", None, 1, report.get("command"))
-    add("recorded working folder", None, None, report.get("working_directory"))
-    add("original error output", None, 1, report.get("error_output"))
+            yield where, None, None, normalized(project.get(key))
+    yield "recorded command", None, 1, normalized(report.get("command"))
+    yield "recorded working folder", None, None, normalized(report.get("working_directory"))
+    yield "original error output", None, 1, normalized(report.get("error_output"))
     for number, record in enumerate(report.get("evidence") or [], 1):
-        if len(findings) >= MAX_FINDINGS:
-            break
-        add(record.get("evidence_id") or f"E{number}", record.get("path"), record.get("start_line"),
-            record.get("text"), source_lines=True)
-    return findings
+        yield (record.get("evidence_id") or f"E{number}", record.get("path"), record.get("start_line"),
+               normalized(record.get("text"), source_lines=True))
 
 
 def screen_items(items) -> list[dict]:
     """Findings over (where, path, first line number or None, text) items, in order, at most MAX_FINDINGS.
     Each: kind, where, path, line, masked preview."""
     findings = []
+    display_paths = {}
     for where, path, base_line, text in items:
-        for kind, line, preview in _scan(text or ""):
-            findings.append({"kind": kind, "where": where, "path": path,
+        # A path can appear in multiple excerpts, the map and many index lines.
+        # Warn once and omit it from every location if it contains a match.
+        if not isinstance(path, str):
+            path = None
+        elif path not in display_paths:
+            display_paths[path] = path
+            for kind, _, preview in _scan(path):
+                display_paths[path] = None
+                findings.append({"kind": kind, "where": f"{where} path", "path": None,
+                                 "line": None, "preview": preview})
+                if len(findings) >= MAX_FINDINGS:
+                    return findings
+        if not isinstance(text, str):
+            continue
+        for kind, line, preview in _scan(text):
+            findings.append({"kind": kind, "where": where, "path": display_paths.get(path),
                              "line": None if base_line is None else base_line + line - 1, "preview": preview})
             if len(findings) >= MAX_FINDINGS:
                 return findings
@@ -125,7 +131,7 @@ def screen_failure(error_output, command=None, evidence=None) -> list[dict]:
     if isinstance(error_output, dict):
         if command is not None or evidence is not None:
             raise TypeError("a report cannot be combined with separate inputs")
-        return _screen_failure_report(error_output)
+        return screen_items(_failure_items(error_output))
     items = [("error output", None, 1, error_output), ("command", None, None, command)]
     items += [(item["evidence_id"], item["path"], item["start_line"], item["text"])
               for item in (evidence or [])]
@@ -139,6 +145,9 @@ def warning_lines(findings, subject: str = "this brief") -> list[str]:
     lines = [f"Possible credentials in what {subject} would share ({len(findings)} found). "
              "Exact text is unchanged; remove or rotate before sharing if they are real:"]
     for item in findings:
-        place = item["where"] + (f" {item['path']}" if item["path"] else "") + (f" line {item['line']}" if item["line"] else "")
+        # Older findings may still carry an unscreened path.
+        path = item["path"]
+        show_path = isinstance(path, str) and path and next(_scan(path), None) is None
+        place = item["where"] + (f" {path}" if show_path else "") + (f" line {item['line']}" if item["line"] else "")
         lines.append(f"- {item['kind']} in {place}: {item['preview']}")
     return lines

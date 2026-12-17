@@ -3,10 +3,11 @@ import io
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from shake_bake.cli import main
-from shake_bake.screening import scan, warning_lines
+from shake_bake.screening import MAX_FINDINGS, scan, screen, screen_failure, warning_lines
 from shake_bake.search import prepare
 
 # Synthetic credential shapes, assembled at runtime so no file holds a literal token.
@@ -22,14 +23,15 @@ KEY = "-----BEGIN " + "RSA PRIVATE KEY-----"
 
 class Patterns(unittest.TestCase):
     def test_credential_shapes_are_found_with_masked_previews(self):
+        password = "hunter2-" + "correct-horse"
         text = "\n".join([f"aws = '{AWS}'", f"token: {GITHUB}", SLACK, GOOGLE, STRIPE, ANTHROPIC, JWT, KEY,
-                          'DB_PASSWORD = "hunter2-correct-horse"'])
+                          f'DB_PASSWORD = "{password}"'])
         found = scan(text)
         self.assertEqual([kind for kind, _, _ in found], ["private key", "AWS access key ID", "GitHub token", "Slack token",
                                                          "Google API key", "Stripe live key", "Anthropic API key",
                                                          "JSON web token", "password or secret literal"])
         self.assertEqual([line for _, line, _ in found], [8, 1, 2, 3, 4, 5, 6, 7, 9])
-        for secret in (AWS, GITHUB, SLACK, GOOGLE, STRIPE, ANTHROPIC, JWT, "hunter2-correct-horse"):
+        for secret in (AWS, GITHUB, SLACK, GOOGLE, STRIPE, ANTHROPIC, JWT, password):
             self.assertFalse(any(secret in preview for _, _, preview in found), "a preview never holds the secret")
         self.assertIn(("AWS access key ID", 1, AWS[:4] + "… (20 characters)"), found)
 
@@ -44,6 +46,23 @@ class Patterns(unittest.TestCase):
         lines = warning_lines([{"kind": "GitHub token", "where": "E2", "path": "app/settings.py", "line": 14, "preview": "ghp_… (40 characters)"}])
         self.assertIn("(1 found)", lines[0])
         self.assertEqual(lines[1], "- GitHub token in E2 app/settings.py line 14: ghp_… (40 characters)")
+
+    def test_old_finding_with_unscreened_path_is_safe_to_render(self):
+        lines = warning_lines([{"kind": "GitHub token", "where": "E2", "path": AWS + "/settings.py",
+                                "line": 14, "preview": "ghp_… (40 characters)"}])
+        self.assertNotIn(AWS, str(lines))
+        self.assertIn("E2 line 14", lines[1])
+
+    def test_map_and_index_paths_are_screened_even_with_clean_text(self):
+        search = SimpleNamespace(original_request="Find settings", packet=None,
+                                 context_map=[{"path": AWS + "/config.py", "first_line": "import os"}],
+                                 line_index=[{"path": GITHUB + ".py", "entries": [
+                                     {"line": 2, "text": "settings"}, {"line": 5, "text": "value"}]}])
+        findings = screen(search)
+        self.assertEqual([item["where"] for item in findings], ["map first line path", "line index path"])
+        self.assertTrue(all(item["path"] is None and item["line"] is None for item in findings))
+        self.assertNotIn(AWS, str(findings))
+        self.assertNotIn(GITHUB, str(findings))
 
 
 class Integration(unittest.TestCase):
@@ -81,8 +100,37 @@ class Integration(unittest.TestCase):
         self.assertEqual(err.getvalue(), "")
         self.assertEqual(prepare(self.root, self.task).screening, ())
 
+    def test_sensitive_path_is_kept_in_evidence_and_omitted_from_warnings(self):
+        path = GITHUB + ".py"
+        (self.root / "deploy_settings.py").rename(self.root / path)
+        result = prepare(self.root, self.task)
+        self.assertEqual(result.packet.evidence[0].path, path)
+        self.assertEqual(result.packet.evidence[0].text, self.source)
+        self.assertEqual([(f["where"], f["path"], f["line"]) for f in result.screening],
+                         [("E1 path", None, None), ("E1", None, 4)])
+        self.assertNotIn(GITHUB, str(result.screening))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["brief", "--root", str(self.root), "--task", self.task]), 0)
+        self.assertIn(path, out.getvalue())
+        self.assertIn("GitHub token in E1 path", err.getvalue())
+        self.assertNotIn(GITHUB, err.getvalue())
+        self.assertNotIn(AWS, err.getvalue())
+
 
 class FailureReports(unittest.TestCase):
+    def test_both_failure_apis_suppress_sensitive_locations_and_bound_path_findings(self):
+        records = [{"evidence_id": "E1", "path": AWS + "/app.py", "start_line": 4, "text": "clean"},
+                   {"evidence_id": "E2", "path": AWS + "/app.py", "start_line": 7, "text": GITHUB}]
+        findings = screen_failure({"evidence": records})
+        self.assertEqual(findings, screen_failure("", "", records))
+        self.assertEqual([(f["where"], f["path"], f["line"]) for f in findings],
+                         [("E1 path", None, None), ("E2", None, 7)])
+        self.assertNotIn(AWS, str(findings))
+        self.assertEqual(records[0]["path"], AWS + "/app.py")
+        records[0]["path"] = (AWS + "/") * (MAX_FINDINGS + 1)
+        self.assertEqual(len(screen_failure({"evidence": records})), MAX_FINDINGS)
+
     def test_failure_reports_carry_masked_findings_and_keep_exact_text(self):
         from shake_bake.troubleshoot import locate_failure
         with tempfile.TemporaryDirectory() as name:

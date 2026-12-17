@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
-from .collector import _read
+from .collector import _read_owner_policy
 from .contracts import Refusal
 from .capabilities import computer_snapshot
 from .doctor import inspect_model
@@ -109,7 +109,7 @@ class Controller:
             resolved = self.policy_path.resolve()
             if any(root.resolve() == resolved or root.resolve() in resolved.parents for root in self.projects.values()):
                 raise Refusal("routing_policy_inside_source")
-            policy = validate_policy(parse_json(_read(self.policy_path.parent, self.policy_path.name).decode()))
+            policy = validate_policy(parse_json(_read_owner_policy(self.policy_path).decode()))
             profiles = []
             fingerprint = pipeline_id()
             for kind in ("code", "troubleshoot", "documents", "search"):
@@ -232,8 +232,12 @@ class Controller:
             for identifier, metadata in list(self.records.items()):
                 try:
                     result = self._session.get_result(identifier)
-                except Refusal:
-                    result = {"state": "EXPIRED"}
+                except Refusal as error:
+                    if error.code != "unknown_or_expired_task":
+                        raise
+                    # Drop the duplicate request when the helper expires its job.
+                    del self.records[identifier]
+                    continue
                 outcome = result.get("outcome")
                 recent.append({**metadata, "task_id": identifier, "state": result["state"],
                                "outcome": outcome,
