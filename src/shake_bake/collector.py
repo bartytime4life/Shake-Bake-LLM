@@ -25,16 +25,21 @@ PRIVATE_CONFIGS = frozenset(f"{stem}.{suffix}" for stem in ("credentials", "secr
                             for suffix in ("json", "yaml", "yml", "toml", "ini", "xml", "csv"))
 
 
-def _private_part(part: str) -> bool:
-    """Apply the same exclusions to direct selections and directory traversal."""
-    name = part.casefold()
+def _sensitive_name(name: str) -> bool:
     return (
         name in DENIED_PARTS or name in PRIVATE_CONFIGS
         or ".env." in name or name.endswith(PRIVATE_SUFFIXES)
         or any(marker in name for marker in (".sqlite-", ".sqlite3-", ".db-"))
-        or (name.endswith(".json") and (
-            "connection" in name or name.startswith(("client_secret", "service-account", "service_account"))
-        ))
+        or (name.endswith(".json") and name.startswith(("client_secret", "service-account", "service_account")))
+    )
+
+
+def _private_part(part: str) -> bool:
+    """Exclude private files and application artifacts from evidence and Git."""
+    name = part.casefold()
+    return (
+        _sensitive_name(name)
+        or (name.endswith(".json") and "connection" in name)
         or (name.startswith("shake-bake-") and name.endswith((".json", ".txt")))
     )
 
@@ -48,7 +53,7 @@ def validate_request(request: str) -> None:
         raise Refusal("request_utf8_required") from None
 
 
-def _parts(path: str) -> tuple[str, ...]:
+def _validated_parts(path: str) -> tuple[str, ...]:
     # Control characters (newlines, tabs, escapes) could let a filename pose as brief
     # structure or an instruction once rendered; such paths are not allowed at all.
     if not isinstance(path, str) or not path or "\\" in path or ":" in path or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in path):
@@ -61,13 +66,29 @@ def _parts(path: str) -> tuple[str, ...]:
     parts = parsed.parts
     if parsed.is_absolute() or not parts or ".." in parts:
         raise Refusal("path_not_allowed")
+    return parts
+
+
+def _parts(path: str) -> tuple[str, ...]:
+    parts = _validated_parts(path)
     if any(_private_part(part) for part in parts):
         raise Refusal("path_not_allowed")
     return parts
 
 
 def _read(root: Path, path: str) -> bytes:
-    parts = _parts(path)
+    return _read_file(root, _parts(path))
+
+
+def _read_owner_policy(path: Path) -> bytes:
+    """For explicit external policies only, after the caller checks source roots."""
+    parts = _validated_parts(path.name)
+    if _sensitive_name(path.name.casefold()):
+        raise Refusal("path_not_allowed")
+    return _read_file(path.parent, parts)
+
+
+def _read_file(root: Path, parts: tuple[str, ...]) -> bytes:
     if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or os.open not in os.supports_dir_fd:
         raise Refusal("unsupported_read_boundary")
     descriptors: list[int] = []

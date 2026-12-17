@@ -8,7 +8,7 @@ import re
 import time
 
 from .briefing import Brief, build_brief, collection_scope
-from .collector import _read
+from .collector import _read_owner_policy
 from .contracts import Refusal
 from .search import prepare
 from .worker import canonical_model, local_inventory, organize, parse_json, validate_settings
@@ -82,7 +82,7 @@ def load_policy(path: Path, source_root: Path) -> dict:
         path, root = path.resolve(strict=True), source_root.resolve(strict=True)
         if path == root or root in path.parents:
             raise Refusal("routing_policy_inside_source")
-        return validate_policy(parse_json(_read(path.parent, path.name).decode("utf-8")))
+        return validate_policy(parse_json(_read_owner_policy(path).decode("utf-8")))
     except (OSError, UnicodeError, RuntimeError):
         raise Refusal("routing_policy_unavailable") from None
 

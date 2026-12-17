@@ -9,6 +9,7 @@ import unittest
 from shake_bake.collector import build_packet
 from shake_bake.contracts import Refusal, Selection
 from shake_bake.gui import Controller, DEMO
+from shake_bake.routing import load_policy
 from shake_bake.search import prepare
 
 
@@ -44,6 +45,27 @@ class PrivateFileTests(unittest.TestCase):
             record, = result.packet.evidence
             self.assertEqual(record.text.encode(), original)
             self.assertEqual(record.file_sha256, hashlib.sha256(original).hexdigest())
+
+    def test_explicit_owner_policy_is_usable_but_excluded_from_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            project = base / "project"
+            project.mkdir()
+            policy = {"schema_version": "1", "enabled": True, "baselines": {}, "profiles": []}
+            path = base / "shake-bake-policy.json"
+            path.write_text(json.dumps(policy), encoding="utf-8")
+            with self.assertRaisesRegex(Refusal, "path_not_allowed"):
+                build_packet(base, "Inspect policy", (Selection(path.name, 1, 1),))
+            with self.assertRaisesRegex(Refusal, "routing_policy_inside_source"):
+                load_policy(path, base)
+            self.assertEqual(load_policy(path, project), policy)
+            controller = Controller({"project": project}, policy_path=path)
+            try:
+                state = controller.call("state")
+                self.assertIsNone(state["policy"]["error"])
+                self.assertTrue(state["policy"]["enabled"])
+            finally:
+                controller.close()
 
     def test_expired_job_request_is_not_returned_in_recent_history(self):
         controller = Controller({"demo": DEMO})
