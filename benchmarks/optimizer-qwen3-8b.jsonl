@@ -1,0 +1,59 @@
+{"sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", "qwen3": true, "threads": 6, "runtime": "0.3.38", "node": "v24.24.0", "rule_p95_ms": 0.0038559999999989714}
+{"case": 0, "changed": true, "arm": "original", "answer": "8798", "correct": true, "ms": 9623.505126000964, "prompt_tokens": 32, "completion_tokens": 4, "total_tokens": 36}
+{"case": 0, "changed": true, "arm": "optimized", "answer": "8798", "correct": true, "ms": 3970.6718559973524, "prompt_tokens": 27, "completion_tokens": 4, "total_tokens": 31}
+{"case": 1, "changed": true, "arm": "optimized", "answer": "4", "correct": false, "ms": 1307.7295220064116, "prompt_tokens": 32, "completion_tokens": 1, "total_tokens": 33}
+{"case": 1, "changed": true, "arm": "original", "answer": "4", "correct": false, "ms": 2248.785539995879, "prompt_tokens": 37, "completion_tokens": 1, "total_tokens": 38}
+{"case": 2, "changed": true, "arm": "original", "answer": "42", "correct": true, "ms": 2337.6856969989603, "prompt_tokens": 27, "completion_tokens": 2, "total_tokens": 29}
+{"case": 2, "changed": true, "arm": "optimized", "answer": "42", "correct": true, "ms": 2262.0915709994733, "prompt_tokens": 26, "completion_tokens": 2, "total_tokens": 28}
+{"case": 3, "changed": true, "arm": "optimized", "answer": "py", "correct": true, "ms": 1489.9143939983333, "prompt_tokens": 26, "completion_tokens": 1, "total_tokens": 27}
+{"case": 3, "changed": true, "arm": "original", "answer": "py", "correct": true, "ms": 1759.9772659959854, "prompt_tokens": 31, "completion_tokens": 1, "total_tokens": 32}
+{"case": 4, "changed": true, "arm": "original", "answer": "12", "correct": true, "ms": 2953.3643260001554, "prompt_tokens": 36, "completion_tokens": 2, "total_tokens": 38}
+{"case": 4, "changed": true, "arm": "optimized", "answer": "12", "correct": true, "ms": 2210.7154519981123, "prompt_tokens": 33, "completion_tokens": 2, "total_tokens": 35}
+{"case": 5, "changed": true, "arm": "optimized", "answer": "NO", "correct": true, "ms": 1707.691698000417, "prompt_tokens": 26, "completion_tokens": 1, "total_tokens": 27}
+{"case": 5, "changed": true, "arm": "original", "answer": "NO", "correct": true, "ms": 1907.8095970035065, "prompt_tokens": 30, "completion_tokens": 1, "total_tokens": 31}
+{"case": 6, "changed": true, "arm": "original", "answer": "beta", "correct": true, "ms": 1279.1599289994338, "prompt_tokens": 28, "completion_tokens": 1, "total_tokens": 29}
+{"case": 6, "changed": true, "arm": "optimized", "answer": "beta", "correct": true, "ms": 924.2867770008161, "prompt_tokens": 24, "completion_tokens": 1, "total_tokens": 25}
+{"case": 7, "changed": true, "arm": "optimized", "answer": "The sequence is: 2, 4, 6, _, 1", "correct": false, "ms": 3280.605045001721, "prompt_tokens": 32, "completion_tokens": 16, "total_tokens": 48}
+{"case": 7, "changed": true, "arm": "original", "answer": "The sequence is: **2, 4, 6, _, 1", "correct": false, "ms": 2882.1680280016153, "prompt_tokens": 34, "completion_tokens": 16, "total_tokens": 50}
+{"case": 8, "changed": true, "arm": "original", "answer": "404", "correct": true, "ms": 1660.1742909988388, "prompt_tokens": 26, "completion_tokens": 3, "total_tokens": 29}
+{"case": 8, "changed": true, "arm": "optimized", "answer": "404", "correct": true, "ms": 1718.198158996529, "prompt_tokens": 22, "completion_tokens": 3, "total_tokens": 25}
+{"case": 9, "changed": true, "arm": "optimized", "answer": "B", "correct": true, "ms": 1813.383315995452, "prompt_tokens": 33, "completion_tokens": 1, "total_tokens": 34}
+{"case": 9, "changed": true, "arm": "original", "answer": "C", "correct": false, "ms": 2198.5924700056785, "prompt_tokens": 38, "completion_tokens": 1, "total_tokens": 39}
+{"case": 10, "changed": true, "arm": "original", "answer": "feature/abc", "correct": true, "ms": 1938.9522799974657, "prompt_tokens": 27, "completion_tokens": 3, "total_tokens": 30}
+{"case": 10, "changed": true, "arm": "optimized", "answer": "feature/abc", "correct": true, "ms": 1575.6008030002704, "prompt_tokens": 26, "completion_tokens": 3, "total_tokens": 29}
+{"case": 11, "changed": true, "arm": "optimized", "answer": "639", "correct": false, "ms": 2182.9104449934675, "prompt_tokens": 26, "completion_tokens": 3, "total_tokens": 29}
+{"case": 11, "changed": true, "arm": "original", "answer": "62", "correct": true, "ms": 2328.7700739965658, "prompt_tokens": 32, "completion_tokens": 2, "total_tokens": 34}
+{"case": 12, "changed": false, "arm": "original", "answer": "HOLD", "correct": true, "ms": 1276.7440489988076, "prompt_tokens": 18, "completion_tokens": 2, "total_tokens": 20}
+{"case": 12, "changed": false, "arm": "optimized", "answer": "HOLD", "correct": true, "ms": 967.7224999977625, "prompt_tokens": 18, "completion_tokens": 2, "total_tokens": 20}
+{"case": 13, "changed": false, "arm": "optimized", "answer": "8", "correct": true, "ms": 1187.838953002938, "prompt_tokens": 25, "completion_tokens": 1, "total_tokens": 26}
+{"case": 13, "changed": false, "arm": "original", "answer": "8", "correct": true, "ms": 1370.041508002032, "prompt_tokens": 25, "completion_tokens": 1, "total_tokens": 26}
+{"case": 14, "changed": false, "arm": "original", "answer": "abc", "correct": true, "ms": 1001.7800229979912, "prompt_tokens": 21, "completion_tokens": 1, "total_tokens": 22}
+{"case": 14, "changed": false, "arm": "optimized", "answer": "abc", "correct": true, "ms": 1390.2502700002515, "prompt_tokens": 21, "completion_tokens": 1, "total_tokens": 22}
+{"case": 15, "changed": false, "arm": "optimized", "answer": "3", "correct": true, "ms": 1827.4098859983496, "prompt_tokens": 27, "completion_tokens": 1, "total_tokens": 28}
+{"case": 15, "changed": false, "arm": "original", "answer": "3", "correct": true, "ms": 1489.3223359977128, "prompt_tokens": 27, "completion_tokens": 1, "total_tokens": 28}
+{"case": 16, "changed": false, "arm": "original", "answer": "Hello", "correct": true, "ms": 1290.656343997398, "prompt_tokens": 23, "completion_tokens": 1, "total_tokens": 24}
+{"case": 16, "changed": false, "arm": "optimized", "answer": "Hello", "correct": true, "ms": 1486.7486659932183, "prompt_tokens": 23, "completion_tokens": 1, "total_tokens": 24}
+{"case": 17, "changed": false, "arm": "optimized", "answer": "3", "correct": true, "ms": 1437.566902997787, "prompt_tokens": 21, "completion_tokens": 1, "total_tokens": 22}
+{"case": 17, "changed": false, "arm": "original", "answer": "3", "correct": true, "ms": 1285.4406110054697, "prompt_tokens": 21, "completion_tokens": 1, "total_tokens": 22}
+{"case": 18, "changed": false, "arm": "original", "answer": "-3", "correct": true, "ms": 1696.5705589973368, "prompt_tokens": 23, "completion_tokens": 2, "total_tokens": 25}
+{"case": 18, "changed": false, "arm": "optimized", "answer": "-3", "correct": true, "ms": 1328.0771689969697, "prompt_tokens": 23, "completion_tokens": 2, "total_tokens": 25}
+{"case": 19, "changed": false, "arm": "optimized", "answer": "C", "correct": true, "ms": 1258.6410189978778, "prompt_tokens": 20, "completion_tokens": 1, "total_tokens": 21}
+{"case": 19, "changed": false, "arm": "original", "answer": "C", "correct": true, "ms": 1123.5974430019269, "prompt_tokens": 20, "completion_tokens": 1, "total_tokens": 21}
+{"case": 20, "changed": true, "arm": "original", "answer": "2,4", "correct": true, "ms": 1794.0716949960915, "prompt_tokens": 39, "completion_tokens": 3, "total_tokens": 42}
+{"case": 20, "changed": true, "arm": "optimized", "answer": "2,4", "correct": true, "ms": 1688.5580939997453, "prompt_tokens": 34, "completion_tokens": 3, "total_tokens": 37}
+{"case": 21, "changed": true, "arm": "optimized", "answer": "YES", "correct": true, "ms": 1421.8952559967875, "prompt_tokens": 30, "completion_tokens": 1, "total_tokens": 31}
+{"case": 21, "changed": true, "arm": "original", "answer": "YES", "correct": true, "ms": 1373.86416499794, "prompt_tokens": 32, "completion_tokens": 1, "total_tokens": 33}
+{"case": 22, "changed": true, "arm": "original", "answer": "PASS", "correct": true, "ms": 1354.711836000206, "prompt_tokens": 31, "completion_tokens": 1, "total_tokens": 32}
+{"case": 22, "changed": true, "arm": "optimized", "answer": "PASS", "correct": true, "ms": 1543.3789579983568, "prompt_tokens": 29, "completion_tokens": 1, "total_tokens": 30}
+{"case": 23, "changed": true, "arm": "optimized", "answer": "1 + 1 = 2", "correct": false, "ms": 1751.9478229951346, "prompt_tokens": 26, "completion_tokens": 7, "total_tokens": 33}
+{"case": 23, "changed": true, "arm": "original", "answer": "1 + 1 = 2", "correct": false, "ms": 1798.9473519992316, "prompt_tokens": 28, "completion_tokens": 7, "total_tokens": 35}
+{"case": 24, "changed": true, "arm": "original", "answer": "8798", "correct": true, "ms": 1833.661058000871, "prompt_tokens": 43, "completion_tokens": 4, "total_tokens": 47}
+{"case": 24, "changed": true, "arm": "optimized", "answer": "8798", "correct": true, "ms": 1549.2341779972776, "prompt_tokens": 30, "completion_tokens": 4, "total_tokens": 34}
+{"case": 25, "changed": true, "arm": "optimized", "answer": "NO", "correct": true, "ms": 1328.061654996418, "prompt_tokens": 33, "completion_tokens": 1, "total_tokens": 34}
+{"case": 25, "changed": true, "arm": "original", "answer": "NO", "correct": true, "ms": 1788.354165997589, "prompt_tokens": 42, "completion_tokens": 1, "total_tokens": 43}
+{"case": 26, "changed": true, "arm": "original", "answer": "7", "correct": true, "ms": 1507.2115099974326, "prompt_tokens": 39, "completion_tokens": 1, "total_tokens": 40}
+{"case": 26, "changed": true, "arm": "optimized", "answer": "7", "correct": true, "ms": 1224.9438029975863, "prompt_tokens": 32, "completion_tokens": 1, "total_tokens": 33}
+{"case": 27, "changed": false, "arm": "optimized", "answer": "2", "correct": true, "ms": 1214.9325400023372, "prompt_tokens": 32, "completion_tokens": 1, "total_tokens": 33}
+{"case": 27, "changed": false, "arm": "original", "answer": "2", "correct": true, "ms": 1212.8688900047564, "prompt_tokens": 32, "completion_tokens": 1, "total_tokens": 33}
+{"arm": "original", "median_ms": 1728.273912496661, "correct": 24, "prompt_tokens": 842, "total_tokens": 908}
+{"arm": "optimized", "median_ms": 1516.646675998345, "correct": 24, "prompt_tokens": 757, "total_tokens": 824}

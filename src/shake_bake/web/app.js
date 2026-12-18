@@ -243,6 +243,7 @@ function initializeDraftPrivacy(){
 }
 function validDraftProject(){return state?.projects?.includes($('project').value)===true;}
 function draftContext(){
+  previewRequest();
   const projectValid=validDraftProject(),kindValid=taskKinds.includes(taskKind());
   $('request').placeholder=$('project').value==='starter-demo'
     ? 'For example: Check whether the validator accepts fewer slices than expected.'
@@ -291,7 +292,6 @@ function restoreDraft(prefs){
   // The draft owns its project/type; separate preferences may describe another task.
   // Preserve edits made while the first state request was pending, even without storage.
   if(draft&&!draftTouched.has('task'))$('request').value=draft.task;
-  previewRequest();
   draftProjectId=draftTouched.has('project')?$('project').value:draft?(typeof draft.project==='string'?draft.project:''):prefs.project_id;
   if(!state.projects.includes(draftProjectId)){
     const choose=new Option('Choose a project for this draft','');choose.disabled=true;$('project').prepend(choose);$('project').value='';
@@ -504,12 +504,27 @@ $('task-form').addEventListener('submit',async(event)=>{event.preventDefault();i
   controls();
 }});
 $('workbench-shell').addEventListener('focusin',event=>{if(active&&event.target!==$('prepare'))focusPreparedBrief=false;});
+function reviewEdits(original, suggestion){
+  if(original===suggestion)return '';
+  const removed=original.split('\n').length-suggestion.split('\n').length;
+  const notes=[];
+  if(removed)notes.push('Removed '+removed+' repeated context '+(removed===1?'line':'lines')+'. Check that order and repetition do not matter.');
+  if(/\b(?:only|exact(?:ly)?|format|digits|json|csv|yaml)\b/i.test(original)){
+    notes.push('Strict output requested. Keep the original if punctuation or formatting matters.');
+  }
+  return notes.join(' ');
+}
 function previewRequest(){
   const enabled=$('optimize').checked;
   $('optimization').hidden=!enabled;
   const original=$('request').value;
   const suggestion=enabled ? optimizeRequest(original) : original;
+  const intent=enabled && original ? predictIntent(original,taskKind()) : '';
+  $('intent-hint').hidden=!intent;
+  $('intent-hint').textContent=intent ? 'Likely goal · '+intent : '';
   const changed=suggestion!==original;
+  $('preview-caution').textContent=reviewEdits(original,suggestion);
+  $('preview-caution').hidden=!$('preview-caution').textContent;
   $('suggestion').hidden=!changed;
   $('suggestion').textContent=changed ? suggestion : '';
   $('optimization-status').textContent=!enabled ? '' : changed
@@ -522,6 +537,8 @@ function showOpeningChoice(){
   openingJob=pinned?.job_id;
   const original=pinned?.packet?.original_request;
   const shorter=original && $('optimize').checked ? optimizeRequest(original) : original;
+  $('opening-caution').textContent=reviewEdits(original,shorter);
+  $('opening-caution').hidden=!$('opening-caution').textContent;
   $('short-option').hidden=shorter===original;
   $('short-opening').textContent=shorter===original ? '' : shorter;
 }

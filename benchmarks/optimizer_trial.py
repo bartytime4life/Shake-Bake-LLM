@@ -33,13 +33,38 @@ CASES = [
 ]
 
 
+# Exact target wording plus an answer key, including near-duplicate controls.
+CONTEXT_CASES = [
+    ("Provide me with a list of the even numbers in 1, 2, 3, 4. Use commas without spaces.",
+     "List the even numbers in 1, 2, 3, 4. Use commas without spaces.", "2,4"),
+    ("Determine whether or not 16 is divisible by 4. Reply YES or NO only.",
+     "Determine whether 16 is divisible by 4. Reply YES or NO only.", "YES"),
+    ("Give me a summary of this status in one word, PASS or FAIL. All checks passed.",
+     "Summarize this status in one word, PASS or FAIL. All checks passed.", "PASS"),
+    ("Provide an explanation of 1 + 1 using only the result in digits.",
+     "Explain 1 + 1 using only the result in digits.", "2"),
+    ("Return only the port.\nContext: The local service uses port 8798.\nContext: The local service uses port 8798.",
+     "Return only the port.\nContext: The local service uses port 8798.", "8798"),
+    ("Please determine whether or not the gate is open. Reply YES or NO only.\nContext: The gate is closed.\nContext: The gate is closed.",
+     "Determine whether the gate is open. Reply YES or NO only.\nContext: The gate is closed.", "NO"),
+    ("Return only the new limit.\nContext: Old limit 5.\nContext: New limit 7.\nContext: Old limit 5.",
+     "Return only the new limit.\nContext: Old limit 5.\nContext: New limit 7.", "7"),
+    ("Count the context lines. Answer with digits only.\nContext: A fact.\nContext: A fact.",
+     "Count the context lines. Answer with digits only.\nContext: A fact.\nContext: A fact.", "2"),
+]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("gguf", type=Path)
+    parser.add_argument("--qwen3", action="store_true", help="Use Qwen3 non-thinking ChatML and extended cases.")
     args = parser.parse_args()
     import llama_cpp
 
-    originals = [prefix + task for prefix, task, _ in CASES]
+    cases = [(prefix + task, task, answer) for prefix, task, answer in CASES]
+    if args.qwen3:
+        cases.extend(CONTEXT_CASES)
+    originals = [original for original, _, _ in cases]
     script = """
     const optimize = require('./src/shake_bake/web/optimizer.js');
     const inputs = JSON.parse(require('fs').readFileSync(0,'utf8'));
@@ -54,29 +79,37 @@ def main():
     """
     suggestions, p95, node = json.loads(subprocess.check_output(
         ["node", "-e", script], cwd=ROOT, input=json.dumps(originals), text=True))
-    if suggestions != [task for _, task, _ in CASES]:
+    if suggestions != [task for _, task, _ in cases]:
         raise ValueError("unexpected edit")
     with args.gguf.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
-    model = llama_cpp.Llama(model_path=str(args.gguf), n_threads=3, n_threads_batch=3,
+    threads = 6 if args.qwen3 else 3
+    model = llama_cpp.Llama(model_path=str(args.gguf), n_threads=threads, n_threads_batch=threads,
                             n_ctx=512, n_gpu_layers=0, seed=42, verbose=False)
 
     def run(prompt):
         model.reset()
         start = time.perf_counter()
+        if args.qwen3:
+            # Empty reasoning block selects Qwen3 non-thinking mode in both arms.
+            chat = f"<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+            tokens = model.tokenize(chat.encode(), add_bos=False, special=True)
+            response = model.create_completion(prompt=tokens, temperature=0, max_tokens=16, stop=["<|im_end|>"])
+            elapsed = (time.perf_counter() - start) * 1000
+            return response["choices"][0]["text"].strip(), elapsed, response["usage"]
         response = model.create_chat_completion(messages=[dict(role="user", content=prompt)],
                                                 temperature=0, max_tokens=16)
         elapsed = (time.perf_counter() - start) * 1000
         return response["choices"][0]["message"]["content"].strip(), elapsed, response["usage"]
 
-    print(json.dumps(dict(sha256=digest, runtime=llama_cpp.__version__, node=node, rule_p95_ms=p95)))
+    print(json.dumps(dict(sha256=digest, qwen3=args.qwen3, threads=threads, runtime=llama_cpp.__version__, node=node, rule_p95_ms=p95)))
     run("Return only OK.")
     rows = []
-    for i, (prefix, _, expected) in enumerate(CASES):
+    for i, (original, suggestion, expected) in enumerate(cases):
         arms = [("original", originals[i]), ("optimized", suggestions[i])]
         for arm, prompt in (arms[::-1] if i % 2 else arms):
             answer, ms, usage = run(prompt)
-            row = dict(case=i, changed=bool(prefix), arm=arm, answer=answer, correct=answer == expected,
+            row = dict(case=i, changed=original != suggestion, arm=arm, answer=answer, correct=answer == expected,
                        ms=ms, **usage)
             print(json.dumps(row), flush=True)
             rows.append(row)

@@ -107,8 +107,10 @@
         <textarea id="request" name="request" rows="4" required maxlength="16384" spellcheck="false" placeholder="For example: Find where this project handles failed sign-ins and explain what happens."></textarea>
         <label class="check-label"><input type="checkbox" id="optimize" autocomplete="off">Preview a shorter prompt</label>
         <div id="optimization" hidden>
-          <p class="small muted">Local wording rules only. Preparation uses your original. Choose the shorter version in the finished brief.</p>
+          <p class="small muted">Local suggestions only. Predicted intent stays out of the brief. Preparation uses your original. Choose the shorter version in the finished brief.</p>
+          <p id="intent-hint" class="small muted" hidden></p>
           <p class="small" id="optimization-status" role="status"></p>
+          <p id="preview-caution" class="small" hidden></p>
           <pre id="suggestion" hidden></pre>
         </div>
         <div class="composer-context">
@@ -171,6 +173,7 @@
         <p id="credential-warning" class="notice credential-warning" role="alert" hidden></p>
         <div id="short-option" hidden>
           <label class="check-label"><input type="checkbox" id="use-short" autocomplete="off">Use this shorter opening in the text brief</label>
+          <p id="opening-caution" class="small" hidden></p>
           <pre id="short-opening"></pre>
           <p class="small muted">The exact request stays at the end. Source and JSON are unchanged.</p>
         </div>
