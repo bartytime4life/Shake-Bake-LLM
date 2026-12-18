@@ -3,6 +3,8 @@
 Use a locally running Ollama model as your **junior developer**, then paste its compact handoff into **ChatGPT or Claude as your main developer**. Ollama prepares source-backed notes, relevant code locations, questions and suggested next checks. The main developer reviews that work, makes the final decisions and helps implement and verify the solution.
 
 The purpose is to reduce paid-model context and repeated preparation. Token reduction and subscription cost savings still require whole-task measurement. The app preserves your original request, exact source and gaps; nothing is sent to either chat service automatically. See [the product purpose and developer roles](docs/product-purpose.md).
+**Optional prompt preview.** Turn on [Preview a shorter prompt](docs/prompt-optimizer.md) to review local suggestions while typing. You choose whether to shorten the opening of each prepared text brief.
+
 
 **Development source: `0.4.0.dev38`. Linux and Python 3.11+ are required.** [Current status](docs/current-status.md) distinguishes this local candidate, recorded validation and installation boundaries.
 
