@@ -128,6 +128,54 @@ async function scenario(label,run,{startupFailure=false,preview=null,setup=null,
     await h.page.keyboard.press('Tab');
     assert.equal(await h.page.locator('#copy').evaluate(el=>document.activeElement===el),true);
   },{setup:async h=>{h.enabled=false;}});
+  await scenario('optional prompt preview preserves the captured task and both export layouts',async h=>{
+    const {page}=h;
+    const goal='Find the executable slice coverage guard. Do not change code.';
+    const task='Hello, could you please '+goal;
+    await page.locator('#request').fill(task);
+    assert.equal(await page.isChecked('#optimize'),false);
+    assert.equal(await page.isVisible('#optimization'),false);
+    await page.check('#optimize');
+    assert.equal(await page.textContent('#suggestion'),goal);
+    assert.match(await page.textContent('#intent-hint'),/Locate evidence/);
+    await page.fill('#request','Proceed logically');
+    await chooseKind(page,'documents');
+    assert.match(await page.textContent('#intent-hint'),/Review documentation.*Name the target/);
+    await chooseKind(page,'code');
+    assert.match(await page.textContent('#intent-hint'),/Review code/);
+    const fact='Context: Release remains on HOLD.';
+    await page.fill('#request',`Please provide a summary of the gate. Do not publish.\n${fact}\n${fact}`);
+    assert.equal(await page.textContent('#suggestion'),`Summarize the gate. Do not publish.\n${fact}`);
+    assert.match(await page.textContent('#intent-hint'),/Summarize/);
+    assert.match(await page.textContent('#preview-caution'),/1 repeated context line/);
+    await page.fill('#request','Please return only digits.');
+    assert.match(await page.textContent('#preview-caution'),/Strict output/);
+    for(const raw of ['Please Find <x>', 'Please Find a\ncode block', 'Can you explain this?', 'Please Find this prompt verbatim', 'Proceed logically']){
+      await page.fill('#request',raw);
+      assert.equal(await page.textContent('#suggestion'),'');
+    }
+    assert.equal(h.tasks,0);
+    assert.equal(h.modelCalls,0);
+    const full=`Please provide me with a summary of the executable slice coverage guard. Do not edit.\n${fact}\n${fact}`;
+    const compact=`Summarize the executable slice coverage guard. Do not edit.\n${fact}`;
+    await prepare(page,full);
+    assert.equal(await page.isChecked('#use-short'),false);
+    assert.match(await page.textContent('#opening-caution'),/1 repeated context line/);
+    for(const value of await page.locator('#brief-style option').evaluateAll(opts=>opts.map(o=>o.value))){
+      await page.selectOption('#brief-style',value);
+      const original=await page.inputValue('#handoff-text');
+      await page.check('#use-short');
+      const shortened=await page.inputValue('#handoff-text');
+      assert.equal(shortened,original.replace('Shown with line endings normalized; the exact value is at the end.', 'Shortened for review. The exact request below governs.').replace(full,compact));
+      assert.ok(shortened.includes('Request (JSON string): '+JSON.stringify(full)));
+      await page.uncheck('#use-short');
+      assert.equal(await page.inputValue('#handoff-text'),original);
+    }
+    await page.check('#use-short');
+    await page.uncheck('#optimize');
+    assert.equal(await page.isVisible('#short-option'),false);
+    assert.ok(!(await page.inputValue('#handoff-text')).includes('Shortened for review'));
+  },{setup:async h=>{h.enabled=false;}});
   await scenario('reload restores exact retained evidence after a newer real denied preparation',async h=>{
     const root=await fs.mkdtemp(path.join(os.tmpdir(),'sb-history-recovery-'));generatedFixtures.push(root);
     const source='RETRY_LIMIT = 3\n';await fs.writeFile(path.join(root,'main.py'),source);

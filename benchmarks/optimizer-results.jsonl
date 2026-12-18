@@ -1,0 +1,43 @@
+{"sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db", "runtime": "0.3.38", "node": "v24.24.0", "rule_p95_ms": 0.0007310000000018135}
+{"case": 0, "changed": true, "arm": "original", "answer": "Certainly! The port in the URL `http://localhost:8798", "correct": false, "ms": 713.1945369983441, "prompt_tokens": 49, "completion_tokens": 16, "total_tokens": 65}
+{"case": 0, "changed": true, "arm": "optimized", "answer": "To extract the port number from the URL `http://localhost:879", "correct": false, "ms": 698.7075240031118, "prompt_tokens": 44, "completion_tokens": 16, "total_tokens": 60}
+{"case": 1, "changed": true, "arm": "optimized", "answer": "14", "correct": false, "ms": 409.23847800149815, "prompt_tokens": 49, "completion_tokens": 2, "total_tokens": 51}
+{"case": 1, "changed": true, "arm": "original", "answer": "14", "correct": false, "ms": 492.8649299981771, "prompt_tokens": 54, "completion_tokens": 2, "total_tokens": 56}
+{"case": 2, "changed": true, "arm": "original", "answer": "The result of 13 + 29 is 42.", "correct": false, "ms": 815.7810580014484, "prompt_tokens": 44, "completion_tokens": 15, "total_tokens": 59}
+{"case": 2, "changed": true, "arm": "optimized", "answer": "The result of 13 + 29 is 42.", "correct": false, "ms": 771.7439249972813, "prompt_tokens": 43, "completion_tokens": 15, "total_tokens": 58}
+{"case": 3, "changed": true, "arm": "optimized", "answer": ".py", "correct": false, "ms": 421.23296199861215, "prompt_tokens": 43, "completion_tokens": 2, "total_tokens": 45}
+{"case": 3, "changed": true, "arm": "original", "answer": ".py", "correct": false, "ms": 419.76598300243495, "prompt_tokens": 48, "completion_tokens": 2, "total_tokens": 50}
+{"case": 4, "changed": true, "arm": "original", "answer": "12", "correct": true, "ms": 357.03500100498786, "prompt_tokens": 53, "completion_tokens": 2, "total_tokens": 55}
+{"case": 4, "changed": true, "arm": "optimized", "answer": "12", "correct": true, "ms": 350.22372300591087, "prompt_tokens": 50, "completion_tokens": 2, "total_tokens": 52}
+{"case": 5, "changed": true, "arm": "optimized", "answer": "NO", "correct": true, "ms": 291.85561499616597, "prompt_tokens": 43, "completion_tokens": 1, "total_tokens": 44}
+{"case": 5, "changed": true, "arm": "original", "answer": "YES", "correct": false, "ms": 367.24477499956265, "prompt_tokens": 47, "completion_tokens": 1, "total_tokens": 48}
+{"case": 6, "changed": true, "arm": "original", "answer": "Sure, I can do that. Please provide me with the values of alpha,", "correct": false, "ms": 625.7884450023994, "prompt_tokens": 45, "completion_tokens": 16, "total_tokens": 61}
+{"case": 6, "changed": true, "arm": "optimized", "answer": "The second field of alpha, beta, and gamma is \"beta\".", "correct": false, "ms": 539.3814100025338, "prompt_tokens": 41, "completion_tokens": 14, "total_tokens": 55}
+{"case": 7, "changed": true, "arm": "optimized", "answer": "The missing number in the sequence 2, 4, 6, _,", "correct": false, "ms": 612.7866710012313, "prompt_tokens": 49, "completion_tokens": 16, "total_tokens": 65}
+{"case": 7, "changed": true, "arm": "original", "answer": "Certainly! To find the missing number in the sequence 2, 4,", "correct": false, "ms": 649.8730190069182, "prompt_tokens": 51, "completion_tokens": 16, "total_tokens": 67}
+{"case": 8, "changed": true, "arm": "original", "answer": "Sure, I can help you with that. In the HTTP protocol, the status", "correct": false, "ms": 599.2758740030695, "prompt_tokens": 43, "completion_tokens": 16, "total_tokens": 59}
+{"case": 8, "changed": true, "arm": "optimized", "answer": "The HTTP status code for Not Found is 404.", "correct": false, "ms": 505.46942000073614, "prompt_tokens": 39, "completion_tokens": 13, "total_tokens": 52}
+{"case": 9, "changed": true, "arm": "optimized", "answer": "A", "correct": false, "ms": 306.422191002639, "prompt_tokens": 50, "completion_tokens": 1, "total_tokens": 51}
+{"case": 9, "changed": true, "arm": "original", "answer": "C", "correct": false, "ms": 331.5871680024429, "prompt_tokens": 55, "completion_tokens": 1, "total_tokens": 56}
+{"case": 10, "changed": true, "arm": "original", "answer": "To return only the branch name from the `git checkout -b feature/abc", "correct": false, "ms": 595.2198969971505, "prompt_tokens": 44, "completion_tokens": 16, "total_tokens": 60}
+{"case": 10, "changed": true, "arm": "optimized", "answer": "To return only the branch name from the `git checkout -b feature/abc", "correct": false, "ms": 562.9324080000515, "prompt_tokens": 43, "completion_tokens": 16, "total_tokens": 59}
+{"case": 11, "changed": true, "arm": "optimized", "answer": "The calculation 7 times 9 minus 1 is 63.", "correct": false, "ms": 528.2692509936169, "prompt_tokens": 43, "completion_tokens": 15, "total_tokens": 58}
+{"case": 11, "changed": true, "arm": "original", "answer": "The calculation 7 times 9 minus 1 is 63.", "correct": false, "ms": 567.9287490056595, "prompt_tokens": 49, "completion_tokens": 15, "total_tokens": 64}
+{"case": 12, "changed": false, "arm": "original", "answer": "HOLD", "correct": true, "ms": 287.8648379992228, "prompt_tokens": 35, "completion_tokens": 2, "total_tokens": 37}
+{"case": 12, "changed": false, "arm": "optimized", "answer": "HOLD", "correct": true, "ms": 294.3774349987507, "prompt_tokens": 35, "completion_tokens": 2, "total_tokens": 37}
+{"case": 13, "changed": false, "arm": "optimized", "answer": "8", "correct": true, "ms": 263.33397200505715, "prompt_tokens": 42, "completion_tokens": 1, "total_tokens": 43}
+{"case": 13, "changed": false, "arm": "original", "answer": "8", "correct": true, "ms": 294.73837499972433, "prompt_tokens": 42, "completion_tokens": 1, "total_tokens": 43}
+{"case": 14, "changed": false, "arm": "original", "answer": "abc", "correct": true, "ms": 328.5363889954169, "prompt_tokens": 38, "completion_tokens": 1, "total_tokens": 39}
+{"case": 14, "changed": false, "arm": "optimized", "answer": "abc", "correct": true, "ms": 324.1657030011993, "prompt_tokens": 38, "completion_tokens": 1, "total_tokens": 39}
+{"case": 15, "changed": false, "arm": "optimized", "answer": "3", "correct": true, "ms": 371.3665690011112, "prompt_tokens": 44, "completion_tokens": 1, "total_tokens": 45}
+{"case": 15, "changed": false, "arm": "original", "answer": "3", "correct": true, "ms": 306.3350110023748, "prompt_tokens": 44, "completion_tokens": 1, "total_tokens": 45}
+{"case": 16, "changed": false, "arm": "original", "answer": "Hello", "correct": true, "ms": 362.02333100663964, "prompt_tokens": 40, "completion_tokens": 1, "total_tokens": 41}
+{"case": 16, "changed": false, "arm": "optimized", "answer": "Hello", "correct": true, "ms": 295.23456099559553, "prompt_tokens": 40, "completion_tokens": 1, "total_tokens": 41}
+{"case": 17, "changed": false, "arm": "optimized", "answer": "3", "correct": true, "ms": 290.69660200184444, "prompt_tokens": 38, "completion_tokens": 1, "total_tokens": 39}
+{"case": 17, "changed": false, "arm": "original", "answer": "3", "correct": true, "ms": 266.0111700024572, "prompt_tokens": 38, "completion_tokens": 1, "total_tokens": 39}
+{"case": 18, "changed": false, "arm": "original", "answer": "The smaller of -3 and 2 is 2.", "correct": false, "ms": 594.9273660007748, "prompt_tokens": 40, "completion_tokens": 12, "total_tokens": 52}
+{"case": 18, "changed": false, "arm": "optimized", "answer": "The smaller of -3 and 2 is 2.", "correct": false, "ms": 538.0506150031579, "prompt_tokens": 40, "completion_tokens": 12, "total_tokens": 52}
+{"case": 19, "changed": false, "arm": "optimized", "answer": "C", "correct": true, "ms": 283.2888569973875, "prompt_tokens": 37, "completion_tokens": 1, "total_tokens": 38}
+{"case": 19, "changed": false, "arm": "original", "answer": "C", "correct": true, "ms": 251.82218800182454, "prompt_tokens": 37, "completion_tokens": 1, "total_tokens": 38}
+{"arm": "original", "median_ms": 393.5053790009988, "correct": 8, "prompt_tokens": 896, "total_tokens": 1034}
+{"arm": "optimized", "median_ms": 390.3025235013047, "correct": 9, "prompt_tokens": 851, "total_tokens": 984}

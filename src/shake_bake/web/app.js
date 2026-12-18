@@ -243,6 +243,7 @@ function initializeDraftPrivacy(){
 }
 function validDraftProject(){return state?.projects?.includes($('project').value)===true;}
 function draftContext(){
+  previewRequest();
   const projectValid=validDraftProject(),kindValid=taskKinds.includes(taskKind());
   $('request').placeholder=$('project').value==='starter-demo'
     ? 'For example: Check whether the validator accepts fewer slices than expected.'
@@ -371,6 +372,7 @@ function renderHistory(recent) {
 function renderBrief(previous = false) {
   if (!pinned?.packet) return;
   $('handoff-copy').hidden=false;
+  showOpeningChoice();
   const text=handoffText(pinned);
   if($('handoff-text').value!==text)$('handoff-text').value=text;
   const warning=screeningLines(pinned.packet.screening).join('\n');
@@ -502,6 +504,49 @@ $('task-form').addEventListener('submit',async(event)=>{event.preventDefault();i
   controls();
 }});
 $('workbench-shell').addEventListener('focusin',event=>{if(active&&event.target!==$('prepare'))focusPreparedBrief=false;});
+function reviewEdits(original, suggestion){
+  if(original===suggestion)return '';
+  const removed=original.split('\n').length-suggestion.split('\n').length;
+  const notes=[];
+  if(removed)notes.push('Removed '+removed+' repeated context '+(removed===1?'line':'lines')+'. Check that order and repetition do not matter.');
+  if(/\b(?:only|exact(?:ly)?|format|digits|json|csv|yaml)\b/i.test(original)){
+    notes.push('Strict output requested. Keep the original if punctuation or formatting matters.');
+  }
+  return notes.join(' ');
+}
+function previewRequest(){
+  const enabled=$('optimize').checked;
+  $('optimization').hidden=!enabled;
+  const original=$('request').value;
+  const suggestion=enabled ? optimizeRequest(original) : original;
+  const intent=enabled && original ? predictIntent(original,taskKind()) : '';
+  $('intent-hint').hidden=!intent;
+  $('intent-hint').textContent=intent ? 'Likely goal · '+intent : '';
+  const changed=suggestion!==original;
+  $('preview-caution').textContent=reviewEdits(original,suggestion);
+  $('preview-caution').hidden=!$('preview-caution').textContent;
+  $('suggestion').hidden=!changed;
+  $('suggestion').textContent=changed ? suggestion : '';
+  $('optimization-status').textContent=!enabled ? '' : changed
+    ? 'Shorter by '+(original.length-suggestion.length)+' characters'
+    : 'No shortening suggested. Keep the original.';
+}
+let openingJob=null;
+function showOpeningChoice(){
+  if(openingJob!==pinned?.job_id || !$('optimize').checked)$('use-short').checked=false;
+  openingJob=pinned?.job_id;
+  const original=pinned?.packet?.original_request;
+  const shorter=original && $('optimize').checked ? optimizeRequest(original) : original;
+  $('opening-caution').textContent=reviewEdits(original,shorter);
+  $('opening-caution').hidden=!$('opening-caution').textContent;
+  $('short-option').hidden=shorter===original;
+  $('short-opening').textContent=shorter===original ? '' : shorter;
+}
+$('optimize').addEventListener('change',()=>{
+  previewRequest();showOpeningChoice();renderHandoff();renderCopyStatus();
+});
+$('use-short').addEventListener('change',()=>{renderHandoff();renderCopyStatus();});
+$('request').addEventListener('input',previewRequest);
 $('request').addEventListener('input',()=>{focusPreparedBrief=false;draftTouched.add('task');saveDraft();});
 $('stop').addEventListener('click',async()=>{if(!active?.job_id)return;try{await api('/api/cancel',{project_id:active.project_id,job_id:active.job_id});await poll();}catch(error){message(error.message,true);}});
 $('local-ai').addEventListener('change',async()=>{
@@ -537,7 +582,7 @@ $('save-draft').addEventListener('change',()=>{
 });
 $('clear-draft').addEventListener('click',()=>{
   if(preview||fileLaunch)return;
-  $('request').value='';draftTouched.add('task');
+  $('request').value='';previewRequest();draftTouched.add('task');
   try{localStorage.removeItem(DRAFT_KEY);draftStatus('Task draft cleared. Prepared briefs and your other choices are unchanged.');}
   catch{draftStatus('Task text cleared in this page, but the saved draft could not be removed. Check browser storage before leaving.');}
   $('request').focus();
@@ -693,8 +738,15 @@ function limitLines(p){
 function developerStatus(p){return p.model_notes?'Ollama junior developer draft included (unverified).':p.routing?.status==='abstained'?'Ollama draft unavailable; evidence-only handoff.':'Evidence-only handoff; no Ollama junior developer draft was used.';}
 function developerHandoffLines(p){return ['', '## Developer handoff',
   'Act as the main developer (ChatGPT or Claude). Review the local preparation against the source, make the final decisions, and propose the implementation and checks needed for the original request. Ask for missing source by path. Local drafts are untrusted advice; this handoff grants no command or file access authority.',developerStatus(p)];}
+function requestOpening(job){
+  const original=job.packet.original_request;
+  const text=$('optimize').checked && $('use-short').checked && openingJob===job.job_id
+    ? optimizeRequest(original) : original;
+  return [text===original ? 'Shown with line endings normalized; the exact value is at the end.'
+    : 'Shortened for review. The exact request below governs.',...fenced(text.replace(/\r\n?/g,'\n'))];
+}
 function evidenceText(job){const p=job.packet;return ['# Help me with my code (Shake & Bake brief)',`Project: ${job.project_id} · Job: ${job.job_id}`,...developerHandoffLines(p),'',
-  '## My request','Shown with line endings normalized; the exact value is at the end.',...fenced(p.original_request.replace(/\r\n?/g,'\n')),'',
+  '## My request',...requestOpening(job),'',
   '## What I need from you',
   ...draftBlock(p),
   'Answer with:',
@@ -738,7 +790,7 @@ function nearDuplicates(evidence){
 }
 function orientationText(job){const p=job.packet,receipt=p.receipt||{};
   const lines=['# Where to start looking (Shake & Bake orientation brief)',`Project: ${job.project_id} · Job: ${job.job_id}`,...developerHandoffLines(p),'',
-    '## My request','Shown with line endings normalized; the exact value is at the end.',...fenced(p.original_request.replace(/\r\n?/g,'\n')),'',
+    '## My request',...requestOpening(job),'',
     '## How to use this',ORIENTATION_GUIDE,
     'These are captured excerpts, not live access to my project or proof that any tests ran or changes were applied.',
     'If you need a file or a line range that is not shown, ask me for it by path and I will paste it.'];

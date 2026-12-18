@@ -6,6 +6,7 @@
   <title>Shake &amp; Bake — Local workbench</title>
   <link rel="icon" href="icons/folder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="optimizer.js" defer></script>
   <script src="app.js" defer></script>
   <script src="troubleshoot.js" defer></script>
 </head>
@@ -104,6 +105,14 @@
       <form id="task-form">
         <label for="request" class="request-label">What do you need help with?</label>
         <textarea id="request" name="request" rows="4" required maxlength="16384" spellcheck="false" placeholder="For example: Find where this project handles failed sign-ins and explain what happens."></textarea>
+        <label class="check-label"><input type="checkbox" id="optimize" autocomplete="off">Preview a shorter prompt</label>
+        <div id="optimization" hidden>
+          <p class="small muted">Local suggestions only. Predicted intent stays out of the brief. Preparation uses your original. Choose the shorter version in the finished brief.</p>
+          <p id="intent-hint" class="small muted" hidden></p>
+          <p class="small" id="optimization-status" role="status"></p>
+          <p id="preview-caution" class="small" hidden></p>
+          <pre id="suggestion" hidden></pre>
+        </div>
         <div class="composer-context">
           <div class="project-context"><label class="project-label" for="project">Project</label><div class="project-select-row"><select id="project" name="project" aria-describedby="project-help" required></select><button type="button" id="connect-source-project" class="secondary compact" data-connect-project>Connect folder</button></div></div>
           <p id="draft-status" class="small muted" role="status" aria-live="polite">Draft saving starts after the local session connects.</p>
@@ -162,6 +171,12 @@
         <p id="handoff-summary" class="captured-request small muted"></p>
         <p id="developer-role-status" class="small muted"></p>
         <p id="credential-warning" class="notice credential-warning" role="alert" hidden></p>
+        <div id="short-option" hidden>
+          <label class="check-label"><input type="checkbox" id="use-short" autocomplete="off">Use this shorter opening in the text brief</label>
+          <p id="opening-caution" class="small" hidden></p>
+          <pre id="short-opening"></pre>
+          <p class="small muted">The exact request stays at the end. Source and JSON are unchanged.</p>
+        </div>
         <div class="handoff-actions">
           <button type="button" class="primary" id="copy" disabled><img src="icons/copy.svg" alt="">Copy brief</button>
           <p>Paste into <a id="open-claude" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" aria-label="Open Claude in a new tab" aria-describedby="handoff-privacy">Claude</a> or <a id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open ChatGPT in a new tab" aria-describedby="handoff-privacy">ChatGPT</a>, then send.</p>

@@ -35,3 +35,20 @@ vm.runInContext(source.slice(0, source.indexOf('function renderCatalog')), conte
   assert.equal(legacy.packet.model_notes.prompt, null, 'A note without a drafted prompt keeps the evidence-plus-notes brief');
   console.log('API adapter preserves the service pause; only an explicit toggle changes it.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+// The packaged workbench exercises the same module in Chromium.
+const optimize = require('../src/shake_bake/web/optimizer.js');
+const repeated = '\nContext: Limit 8.\nContext: Limit 8.';
+for (const task of ['Count the lines.', 'How many entries?', 'List events in order.', 'Return the last line.', 'Keep duplicates.']){
+  assert.equal(optimize(task+repeated),task+repeated);
+}
+for (const suffix of ['Do not change HOLD.', 'Only in src/a.py.', 'Never delete records.', 'Preserve 0 and null.']){
+  const task = 'Explain the checks. '+suffix;
+  const facts = '\nContext: Limit 8.\nContext: Limit 9.\nContext: Limit not set.';
+  const result = optimize('Please provide me with an explanation of the checks. '+suffix+repeated+facts);
+  assert.equal(result,task+facts);
+  assert.equal(optimize(result),result);
+}
+assert.equal(optimize.predictIntent('Never delete anything.', 'code').startsWith('Constraint'),true);
+assert.match(optimize.predictIntent('Compare tests without fixing them.', 'code'),/^Compare/);
+assert.equal(optimize('Please find the cause.\nERROR\nERROR'),'Please find the cause.\nERROR\nERROR');
