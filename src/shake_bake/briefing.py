@@ -55,7 +55,9 @@ def excerpt_limit_lines(search) -> list[str]:
     return []
 
 
-def build_brief(root: Path, task: str, *, model: str | None = None, port: int = 11434, limits: SearchLimits | None = None, expected_digest: str | None = None, expected_runtime: str | None = None, task_kind: str | None = None, rerank_model: str | None = None, rerank_seconds: float = 20.0) -> Brief:
+def build_brief(root: Path, task: str, *, model: str | None = None, port: int = 11434, limits: SearchLimits | None = None, expected_digest: str | None = None, expected_runtime: str | None = None, task_kind: str | None = None, rerank_model: str | None = None, rerank_seconds: float = 20.0, compact: bool = False) -> Brief:
+    if compact and model is None:
+        raise Refusal("compact_requires_model")
     scorer = None
     if rerank_model is not None:
         from .rerank import EmbeddingScorer
@@ -68,7 +70,7 @@ def build_brief(root: Path, task: str, *, model: str | None = None, port: int = 
         try:
             worker = organize(search.packet, model, port=port, expected_digest=expected_digest,
                               expected_runtime=expected_runtime, collection_context=collection_scope(search),
-                              task_kind=task_kind)
+                              task_kind=task_kind, compact=compact)
         except Refusal as refusal:
             error = refusal.code
     return Brief("ABSTAIN" if error else "ANSWER", search, worker, error)

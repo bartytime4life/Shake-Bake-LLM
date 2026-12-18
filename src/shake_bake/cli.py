@@ -51,6 +51,8 @@ def brief_main(argv: list[str]) -> int:
     parser.add_argument("--task", required=True)
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--model", help="Explicitly enable an installed local Ollama model; no download is performed.")
+    parser.add_argument("--compact", action="store_true",
+                        help="Experimental shorter local prompt with --model. Keeps evidence and manual handoff intact.")
     parser.add_argument("--task-kind", choices=("code", "troubleshoot", "documents", "search"), help="Optional hint for the local model's drafted prompt; collection is unchanged.")
     parser.add_argument("--ollama-port", type=int, default=11434)
     parser.add_argument("--rerank-model", help="Explicitly enable an installed local embedding model that reorders candidate windows; it adds no window and no download is performed.")
@@ -58,7 +60,7 @@ def brief_main(argv: list[str]) -> int:
                         help="Markdown layout: starting points (default, measured better with Claude hosts) or the full evidence brief with a cited-answer format.")
     args = parser.parse_args(argv)
     try:
-        brief = build_brief(args.root, args.task, model=args.model, port=args.ollama_port, task_kind=args.task_kind, rerank_model=args.rerank_model)
+        brief = build_brief(args.root, args.task, model=args.model, port=args.ollama_port, task_kind=args.task_kind, rerank_model=args.rerank_model, compact=args.compact)
     except Refusal as refusal:
         print(json.dumps({"outcome": "DENY", "code": refusal.code}, sort_keys=True))
         return 2

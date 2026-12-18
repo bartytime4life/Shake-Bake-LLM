@@ -1,6 +1,7 @@
 """Explicit loopback-only Ollama requests; no proxy, redirect, tools or pulls."""
 
 from dataclasses import asdict, dataclass
+import hashlib
 import http.client
 import io
 import json
@@ -360,7 +361,7 @@ def fit_source(head: dict, tail: dict, ids: list[str], evidence, marked: bool) -
     raise Refusal("worker_context_budget")
 
 
-def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 30.0, expected_digest: str | None = None, expected_runtime: str | None = None, collection_context: dict | None = None, task_kind: str | None = None) -> WorkerNote:
+def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 30.0, expected_digest: str | None = None, expected_runtime: str | None = None, collection_context: dict | None = None, task_kind: str | None = None, compact: bool = False) -> WorkerNote:
     validate_settings(model, port, seconds)
     if task_kind is not None and task_kind not in ("code", "troubleshoot", "documents", "search"):
         raise Refusal("invalid_task_kind")
@@ -389,12 +390,25 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
     # The model may cite only what it was shown.
     ids = ids if view is None else view["shown"]
     schema = handoff_schema(ids)
-    system = INSTRUCTIONS + (DATAMARK_INSTRUCTION if marked else "") + " Schema: " + json.dumps(schema, separators=(",", ":"))
+    system = INSTRUCTIONS + (DATAMARK_INSTRUCTION if marked else "")
+    if compact:
+        # Use exactly the baseline fitted view. Keep hashes in the host packet.
+        source.pop("snapshot_id")
+        for item in source["evidence"]:
+            del item["file_sha256"], item["excerpt_sha256"]
+        system += " Use short phrases. Cite IDs for the supplied excerpts."
+    else:
+        system += " Schema: " + json.dumps(schema, separators=(",", ":"))
     if len(system.encode("utf-8")) > MAX_INSTRUCTION_BYTES:
         raise Refusal("worker_instruction_budget")
     # The fixed instruction text is budgeted separately so a longer prompt
     # never shrinks the source the model is allowed to see.
-    source_text = json.dumps(source, ensure_ascii=False)
+    source_text = json.dumps(source, ensure_ascii=False, separators=(",", ":") if compact else None)
+    config = worker_configuration(seconds)
+    if compact:
+        binding = [packet.to_dict(), system, source_text, schema, config]
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        config = {**config, "preparation_design": "compact_handoff_v1", "context_sha256": digest}
     runtime = local_runtime(port, deadline)
     if expected_runtime is not None and runtime != expected_runtime:
         raise Refusal("worker_runtime_changed")
@@ -427,5 +441,5 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
         raise Refusal("worker_runtime_changed")
     return WorkerNote(model, note["summary"], note["evidence_ids"], note["questions"], usage,
                       observed_model_digest=expected_digest, observed_runtime_version=runtime,
-                      requested_configuration=worker_configuration(seconds),
+                      requested_configuration=config,
                       goal=note["goal"], focus=note["focus"], asks=note["asks"], approach=note["approach"], source_view=view)
