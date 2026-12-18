@@ -414,6 +414,30 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
         raise Refusal("worker_runtime_changed")
     result = _post("/api/chat", {"model": model, "format": schema, **request_settings(),
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": source_text}]}, port, deadline)
+    content, usage = checked_response(result, model)
+    note = _validate_note(parse_json(content), ids)
+    if marked:
+        leaks = [0]
+        note = _strip_marker(note, leaks)
+        usage["datamark_leaks"] = leaks[0]
+    if expected_digest is not None and local_inventory(port, deadline).get(canonical_model(model)) != expected_digest:
+        raise Refusal("qualified_model_digest_changed")
+    if local_runtime(port, deadline) != runtime:
+        raise Refusal("worker_runtime_changed")
+    return WorkerNote(model, note["summary"], note["evidence_ids"], note["questions"], usage,
+                      observed_model_digest=expected_digest, observed_runtime_version=runtime,
+                      requested_configuration=config,
+                      goal=note["goal"], focus=note["focus"], asks=note["asks"], approach=note["approach"], source_view=view)
+
+
+def check_identity(note, port, deadline):
+    if not note.observed_model_digest or local_inventory(port, deadline).get(canonical_model(note.model)) != note.observed_model_digest:
+        raise Refusal("qualified_model_digest_changed")
+    if local_runtime(port, deadline) != note.observed_runtime_version:
+        raise Refusal("worker_runtime_changed")
+
+
+def checked_response(result, model):
     if result.get("remote_host") or result.get("remote_model"):
         raise Refusal("remote_worker_response_refused")
     if not isinstance(result.get("model"), str) or canonical_model(result["model"]) != canonical_model(model):
@@ -423,23 +447,11 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
     message = result.get("message")
     if not isinstance(message, dict) or message.get("tool_calls") or message.get("thinking") or not isinstance(message.get("content"), str):
         raise Refusal("worker_invalid_response")
-    note = _validate_note(parse_json(message["content"]), ids)
     usage = {}
-    if marked:
-        leaks = [0]
-        note = _strip_marker(note, leaks)
-        usage["datamark_leaks"] = leaks[0]
     for key in ("prompt_eval_count", "prompt_eval_cached_count", "eval_count", "total_duration", "load_duration"):
         value = result.get(key)
         if value is not None:
             if type(value) is not int or not 0 <= value <= 10**15:
                 raise Refusal("worker_invalid_usage")
             usage[key] = value
-    if expected_digest is not None and local_inventory(port, deadline).get(canonical_model(model)) != expected_digest:
-        raise Refusal("qualified_model_digest_changed")
-    if local_runtime(port, deadline) != runtime:
-        raise Refusal("worker_runtime_changed")
-    return WorkerNote(model, note["summary"], note["evidence_ids"], note["questions"], usage,
-                      observed_model_digest=expected_digest, observed_runtime_version=runtime,
-                      requested_configuration=config,
-                      goal=note["goal"], focus=note["focus"], asks=note["asks"], approach=note["approach"], source_view=view)
+    return message["content"], usage

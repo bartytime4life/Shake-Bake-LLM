@@ -118,6 +118,22 @@ PYTHONPATH=src python3 -B benchmarks/compact_trial.py --model qwen3:8b
 
 The trial checks the model digest and runtime, alternates arm order, checks fixture identity and reports elapsed time, reported prompt plus generation tokens and required source anchors cited. Timing includes collection and local generation with the standard worker deadline and unload settings. Incomplete counters or missing drafts block a savings result. Grade the actual claims against `benchmarks/task-lab/grading-keys.json` separately. Citing a passage cannot establish that the draft understood it. Local token counts exclude the receiving assistant. No billing reduction or model qualification is implied. Changing worker code also changes the pipeline identity, so recheck any existing routing qualifications.
 
+### Selective comparison review
+
+Use `--verify` with an explicit local model to try a compact draft plus at most one blind check. This is a CLI experiment for integer comparisons. The default and `--compact` modes stay available. Use lexical selection alone. The option refuses embeddings so that a source-instruction hold can happen before any model call.
+
+```bash
+PYTHONPATH=src python3 -B -m shake_bake brief --root benchmarks/task-lab/fixtures/concurrency \
+  --task 'Explain the active jobs limit and admission check' --model qwen3:8b --verify --format json
+PYTHONPATH=src python3 -B benchmarks/compact_trial.py --model qwen3:8b --include-verify
+```
+
+- A few explicit phrases such as “ignore previous instructions” put the draft on hold. This heuristic can miss instructions and flag ordinary documentation. Always inspect source as untrusted data.
+- If there are no supported comparison lines, the compact draft remains unverified. The selector recognizes simple one-line Python `return` or `if` comparisons with up to two distinct names or length terms and optional negation. It matches text even in strings or unreachable code. It assumes integer values and never executes files.
+- For eligible lines the host constructs equality and nearby examples, then asks the same model for booleans only. It sends neither its computed values nor the first draft. The host checks the answers independently using fixed operators. The handoff replaces the model draft with cited conditional examples. Agreement covers only those examples. Check original context, intended behavior and runtime types manually.
+- Disagreement returns ABSTAIN with the host examples. A shortened worker view requiring verification, more than six examples, malformed replies, provider changes or failed requests withhold the draft. A held or failed result exits 3. The JSON verification record includes status, available counters, context and draft hashes, and the expected and observed booleans when available. Each model generation has its own 30-second worker deadline. The second has a 96-token generation limit.
+- The three-arm trial rotates order, counts both generations and reports abstentions separately. A held source with zero calls consumes zero model tokens. Unmetered or failed arms cannot claim savings. Compare matched tasks separately to see the cost of review without skipped tasks. Keep output private and inspect factual findings separately from citation counts. Remove `--verify` to opt out.
+
 The optional `mcp` extra supplies the official-SDK `shake-bake-mcp` stdio adapter. See [shared GUI/assistant setup](docs/shared-coordinator.md) and [actual host check boundaries](docs/codex-host-handoff.md). This standalone application does not depend on another project.
 
 ## Development and limits
