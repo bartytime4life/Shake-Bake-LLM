@@ -287,6 +287,11 @@ class WorkerAcceptance(unittest.TestCase):
         shown = [item["id"] for item in sent["evidence"]]
         self.assertEqual(shown, [f"E{n}" for n in range(1, len(shown) + 1)], "records are left out from the end")
         self.assertGreater(len(shown), 1)
+        with stub_server() as (port, compact_requests):
+            compact = organize(packet, "fixture:local", port=port, compact=True)
+        compact_payload = next(body for path, body in compact_requests if path == "/api/chat")
+        self.assertEqual(note.source_view, compact.source_view)
+        self.assertEqual(payload["format"], compact_payload["format"])
         self.assertEqual(sent["worker_view"]["omitted_evidence"], [f"E{n}" for n in range(len(shown) + 1, 9)])
         for item in sent["evidence"]:
             self.assertTrue(item["text_cut"])
@@ -346,6 +351,63 @@ class WorkerAcceptance(unittest.TestCase):
             with self.assertRaises(Refusal):
                 organize(self.packet, "fixture:local", port=port, seconds=0.01)
         self.assertEqual(len(os.listdir("/proc/self/fd")), before)
+
+
+
+
+class CompactHandoff(unittest.TestCase):
+    def test_compact_preserves_selection_schema_and_host_evidence(self):
+        from shake_bake.briefing import build_brief
+        with tempfile.TemporaryDirectory() as tmp, stub_server() as (port, requests):
+            root = Path(tmp)
+            (root / "sample.py").write_text("limit = 7  # retain  spaces\n")
+            plain, compact, repeat = [
+                build_brief(root, "Inspect limit", model="fixture:local", port=port, compact=flag)
+                for flag in (False, True, True)]
+        self.assertEqual(plain.search.packet, compact.search.packet)
+        self.assertEqual(plain.worker.source_view, compact.worker.source_view)
+        first, second, _ = [body for path, body in requests if path == "/api/chat"]
+        self.assertEqual(first["format"], second["format"])
+        self.assertLess(len(json.dumps(second)), len(json.dumps(first)))
+        before, after = [json.loads(x["messages"][1]["content"]) for x in (first, second)]
+        self.assertEqual(before.pop("snapshot_id"), compact.search.packet.snapshot_id)
+        for record in before["evidence"]:
+            del record["file_sha256"], record["excerpt_sha256"]
+        self.assertEqual(before, after)
+        self.assertNotIn("context_sha256", plain.worker.requested_configuration)
+        self.assertEqual(compact.worker.requested_configuration["context_sha256"],
+                         repeat.worker.requested_configuration["context_sha256"])
+
+    def test_cli_compact_receipt_changes_with_request(self):
+        import io
+        from shake_bake.cli import main
+        with tempfile.TemporaryDirectory() as tmp, stub_server() as (port, _):
+            (Path(tmp) / "sample.py").write_text("limit = 7\n")
+            digests = []
+            for task in ("Inspect limit", "Explain limit"):
+                with patch("sys.stdout", new_callable=io.StringIO) as out:
+                    self.assertEqual(0, main(["brief", "--root", tmp, "--task", task, "--format", "json",
+                                              "--compact", "--model", "fixture:local", "--ollama-port", str(port)]))
+                config = json.loads(out.getvalue())["worker"]["requested_configuration"]
+                self.assertEqual(config["preparation_design"], "compact_handoff_v1")
+                digests.append(config["context_sha256"])
+            self.assertNotEqual(*digests)
+
+    def test_compact_requires_model(self):
+        from shake_bake.briefing import build_brief
+        with self.assertRaisesRegex(Refusal, "compact_requires_model"):
+            build_brief(Path("."), "Inspect limit", compact=True)
+
+    def test_compact_rejects_invented_citation(self):
+        from shake_bake.briefing import build_brief
+        bogus = json.dumps({"summary": "guess", "questions": [], "evidence_ids": ["E2"]})
+        with tempfile.TemporaryDirectory() as tmp, stub_server(content=bogus) as (port, _):
+            root = Path(tmp)
+            (root / "sample.py").write_text("limit = 7\n")
+            result = build_brief(root, "Inspect limit", model="fixture:local", port=port, compact=True)
+        self.assertEqual(result.outcome, "ABSTAIN")
+        self.assertEqual(result.worker_error, "worker_invalid_evidence_reference")
+        self.assertIsNotNone(result.search.packet)
 
 
 if __name__ == "__main__":

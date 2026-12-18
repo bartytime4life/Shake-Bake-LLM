@@ -1,6 +1,7 @@
 """Explicit loopback-only Ollama requests; no proxy, redirect, tools or pulls."""
 
 from dataclasses import asdict, dataclass
+import hashlib
 import http.client
 import io
 import json
@@ -360,7 +361,7 @@ def fit_source(head: dict, tail: dict, ids: list[str], evidence, marked: bool) -
     raise Refusal("worker_context_budget")
 
 
-def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 30.0, expected_digest: str | None = None, expected_runtime: str | None = None, collection_context: dict | None = None, task_kind: str | None = None) -> WorkerNote:
+def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 30.0, expected_digest: str | None = None, expected_runtime: str | None = None, collection_context: dict | None = None, task_kind: str | None = None, compact: bool = False) -> WorkerNote:
     validate_settings(model, port, seconds)
     if task_kind is not None and task_kind not in ("code", "troubleshoot", "documents", "search"):
         raise Refusal("invalid_task_kind")
@@ -389,17 +390,54 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
     # The model may cite only what it was shown.
     ids = ids if view is None else view["shown"]
     schema = handoff_schema(ids)
-    system = INSTRUCTIONS + (DATAMARK_INSTRUCTION if marked else "") + " Schema: " + json.dumps(schema, separators=(",", ":"))
+    system = INSTRUCTIONS + (DATAMARK_INSTRUCTION if marked else "")
+    if compact:
+        # Use exactly the baseline fitted view. Keep hashes in the host packet.
+        source.pop("snapshot_id")
+        for item in source["evidence"]:
+            del item["file_sha256"], item["excerpt_sha256"]
+        system += " Use short phrases. Cite IDs for the supplied excerpts."
+    else:
+        system += " Schema: " + json.dumps(schema, separators=(",", ":"))
     if len(system.encode("utf-8")) > MAX_INSTRUCTION_BYTES:
         raise Refusal("worker_instruction_budget")
     # The fixed instruction text is budgeted separately so a longer prompt
     # never shrinks the source the model is allowed to see.
-    source_text = json.dumps(source, ensure_ascii=False)
+    source_text = json.dumps(source, ensure_ascii=False, separators=(",", ":") if compact else None)
+    config = worker_configuration(seconds)
+    if compact:
+        binding = [packet.to_dict(), system, source_text, schema, config]
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        config = {**config, "preparation_design": "compact_handoff_v1", "context_sha256": digest}
     runtime = local_runtime(port, deadline)
     if expected_runtime is not None and runtime != expected_runtime:
         raise Refusal("worker_runtime_changed")
     result = _post("/api/chat", {"model": model, "format": schema, **request_settings(),
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": source_text}]}, port, deadline)
+    content, usage = checked_response(result, model)
+    note = _validate_note(parse_json(content), ids)
+    if marked:
+        leaks = [0]
+        note = _strip_marker(note, leaks)
+        usage["datamark_leaks"] = leaks[0]
+    if expected_digest is not None and local_inventory(port, deadline).get(canonical_model(model)) != expected_digest:
+        raise Refusal("qualified_model_digest_changed")
+    if local_runtime(port, deadline) != runtime:
+        raise Refusal("worker_runtime_changed")
+    return WorkerNote(model, note["summary"], note["evidence_ids"], note["questions"], usage,
+                      observed_model_digest=expected_digest, observed_runtime_version=runtime,
+                      requested_configuration=config,
+                      goal=note["goal"], focus=note["focus"], asks=note["asks"], approach=note["approach"], source_view=view)
+
+
+def check_identity(note, port, deadline):
+    if not note.observed_model_digest or local_inventory(port, deadline).get(canonical_model(note.model)) != note.observed_model_digest:
+        raise Refusal("qualified_model_digest_changed")
+    if local_runtime(port, deadline) != note.observed_runtime_version:
+        raise Refusal("worker_runtime_changed")
+
+
+def checked_response(result, model):
     if result.get("remote_host") or result.get("remote_model"):
         raise Refusal("remote_worker_response_refused")
     if not isinstance(result.get("model"), str) or canonical_model(result["model"]) != canonical_model(model):
@@ -409,23 +447,11 @@ def organize(packet: Packet, model: str, *, port: int = 11434, seconds: float = 
     message = result.get("message")
     if not isinstance(message, dict) or message.get("tool_calls") or message.get("thinking") or not isinstance(message.get("content"), str):
         raise Refusal("worker_invalid_response")
-    note = _validate_note(parse_json(message["content"]), ids)
     usage = {}
-    if marked:
-        leaks = [0]
-        note = _strip_marker(note, leaks)
-        usage["datamark_leaks"] = leaks[0]
     for key in ("prompt_eval_count", "prompt_eval_cached_count", "eval_count", "total_duration", "load_duration"):
         value = result.get(key)
         if value is not None:
             if type(value) is not int or not 0 <= value <= 10**15:
                 raise Refusal("worker_invalid_usage")
             usage[key] = value
-    if expected_digest is not None and local_inventory(port, deadline).get(canonical_model(model)) != expected_digest:
-        raise Refusal("qualified_model_digest_changed")
-    if local_runtime(port, deadline) != runtime:
-        raise Refusal("worker_runtime_changed")
-    return WorkerNote(model, note["summary"], note["evidence_ids"], note["questions"], usage,
-                      observed_model_digest=expected_digest, observed_runtime_version=runtime,
-                      requested_configuration=worker_configuration(seconds),
-                      goal=note["goal"], focus=note["focus"], asks=note["asks"], approach=note["approach"], source_view=view)
+    return message["content"], usage
