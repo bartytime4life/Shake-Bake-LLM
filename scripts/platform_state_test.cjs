@@ -1,0 +1,162 @@
+"use strict";
+// Event-driven checks of the shipped script with deferred synthetic transport.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const {randomUUID} = require("node:crypto");
+const root = path.join(__dirname, "../src/shake_bake/web");
+const source = fs.readFileSync(process.argv[2] || path.join(root, "platform.js"), "utf8");
+const page = fs.readFileSync(path.join(root, "platform.html"), "utf8");
+const digest = "a".repeat(64), task = "1".repeat(32);
+const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => {resolve = yes; reject = no;}); return {promise, resolve, reject}; };
+const flush = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
+
+class Element {
+  constructor(id = "") { this.id = id; this.value = ""; this.textContent = ""; this.listeners = {}; this.children = []; this.files = []; this.checked = false; this.disabled = false; this.hidden = false; }
+  addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
+  async fire(name) { await Promise.all((this.listeners[name] || []).map(callback => callback({preventDefault() {}}))); }
+  replaceChildren(...items) { this.children = items; }
+  append(...items) { this.children.push(...items); }
+  add(item) { this.children.push(item); }
+  focus() { this.focused = true; }
+  select() { this.selected = true; }
+  click() {}
+  remove() { this.removed = true; }
+}
+
+async function harness() {
+  const nodes = Object.fromEntries([...page.matchAll(/id="([^"]+)"/g)].map(match => [match[1], new Element(match[1])]));
+  nodes["text-review"].hidden = true;
+  const requests = [], timers = new Map(); let nextTimer = 0;
+  const state = {csrf_token: "test", local_ai_enabled: true, allow_candidate_trials: true, recent: []};
+  const h = {nodes, requests, state, start: null, read: null, clipboard: null, cancel: null};
+  h.result = () => ({state: "DONE", outcome: "DRAFT", draft: "Synthetic local draft", uncertainties: [],
+    // Deliberately reorder keys, as the real Python validator does.
+    original_input: {attachments: h.start.input.attachments, text: h.start.input.text},
+    model: "synthetic:latest", digest, interpretation: "unverified", usage: {}, elapsed_ms: 1});
+  const fetch = async (url, options) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({url, body}); let value, status = 200;
+    if (url === "/api/text/state") value = state;
+    else if (url === "/api/inventory") value = {models: [{name: "synthetic:latest", digest}]};
+    else if (url === "/api/text/tasks") {
+      h.start = body;
+      if (h.startError) throw new Error("lost acknowledgement");
+      if (h.refusal) { status = 400; value = {error: h.refusal}; }
+      else value = {task_id: task, state: "RUNNING"};
+    } else if (url.endsWith("/cancel")) value = h.cancel ? await h.cancel.promise : {state: "CANCELLED"};
+    else if (url === `/api/text/tasks/${task}`) value = h.read ? await h.read.promise : h.result();
+    else throw new Error("Unexpected fetch " + url);
+    return {ok: status < 400, status, json: async () => value};
+  };
+  vm.runInNewContext(source, {document: {getElementById: id => {assert(nodes[id], `Missing element ${id}`); return nodes[id];}, createElement: () => new Element()},
+    location: {protocol: "http:"}, TextEncoder, TextDecoder, AbortController, AbortSignal, crypto: {randomUUID},
+    setTimeout: (callback, ms) => { const id = ++nextTimer; timers.set(id, {callback, ms}); return id; }, clearTimeout: id => timers.delete(id),
+    Option: class extends Element { constructor(text, value) {super(); this.textContent = text; this.value = value;} },
+    fetch, navigator: {clipboard: {writeText: text => {h.copied = text; return h.clipboard?.promise || Promise.resolve();}}},
+    Blob, URL, console});
+  await flush();
+  h.change = async value => {nodes["text-input"].value = value; await nodes["text-input"].fire("input");};
+  h.ready = async () => {
+    await h.change("  Exact request 世界\n");
+    await nodes["text-refresh-models"].fire("click");
+    nodes["text-model"].value = "synthetic:latest"; await nodes["text-model"].fire("change");
+    nodes["text-trial-consent"].checked = true; await nodes["text-trial-consent"].fire("change");
+    assert.equal(nodes["text-prepare"].disabled, false);
+  };
+  return h;
+}
+
+async function main() {
+  let passed = 0;
+  async function check(name, run) {await run(); passed++; console.log("PASS " + name);}
+  await check("Python key order does not reject the matching exact original", async () => {
+    const h = await harness(); await h.ready(); await h.nodes["text-form"].fire("submit");
+    assert.match(h.nodes["text-status"].textContent, /Draft ready/);
+    assert.equal(h.nodes["text-review"].hidden, false);
+    assert.equal(h.nodes["text-original-view"].textContent, "  Exact request 世界\n");
+    assert.match(h.nodes["text-measurements"].textContent, /input: unknown; output: unknown/);
+    assert(h.requests.every(call => call.url.startsWith("/api/")));
+  });
+  await check("late result cannot replace edited input", async () => {
+    const h = await harness(); await h.ready(); h.read = deferred();
+    const preparing = h.nodes["text-form"].fire("submit"); await flush();
+    await h.change("Newer input stays"); h.read.resolve(h.result()); await preparing;
+    assert.equal(h.nodes["text-input"].value, "Newer input stays");
+    assert.equal(h.nodes["text-review"].hidden, true);
+    assert.match(h.nodes["text-status"].textContent, /newer words were kept/);
+  });
+  await check("lost acknowledgement is reconciled without another start", async () => {
+    const h = await harness(); await h.ready(); h.startError = true;
+    await h.nodes["text-form"].fire("submit");
+    assert.match(h.nodes["text-status"].textContent, /uncertain/);
+    h.state.recent = [{task_id: task, request_id: h.start.request_id}];
+    await h.nodes["text-check"].fire("click");
+    assert.match(h.nodes["text-status"].textContent, /Draft ready/);
+    assert.equal(h.requests.filter(call => call.url === "/api/text/tasks").length, 1);
+  });
+  await check("definite refusal permits retry without losing input", async () => {
+    const h = await harness(); await h.ready(); h.refusal = "helper_busy";
+    await h.nodes["text-form"].fire("submit");
+    assert.match(h.nodes["text-status"].textContent, /No task started/);
+    assert.equal(h.nodes["text-prepare"].disabled, false);
+    assert.equal(h.nodes["text-input"].value, "  Exact request 世界\n");
+  });
+  await check("an expired acknowledged task can be explicitly retried after checking service state", async () => {
+    const h = await harness(); await h.ready(); h.read = deferred();
+    const preparing = h.nodes["text-form"].fire("submit"); await flush();
+    h.read.reject(new Error("unknown_or_expired_task")); await preparing;
+    const originalId = h.start.request_id;
+    await h.nodes["text-check"].fire("click");
+    assert.equal(h.nodes["text-retry"].hidden, false);
+    h.read = null; await h.nodes["text-retry"].fire("click");
+    assert.equal(h.start.request_id, originalId);
+    assert.match(h.nodes["text-status"].textContent, /Draft ready/);
+    assert.equal(h.requests.filter(call => call.url === "/api/text/tasks").length, 2);
+  });
+  await check("cancellation wins a simultaneous completed response", async () => {
+    const h = await harness(); await h.ready(); h.read = deferred(); h.cancel = deferred();
+    const preparing = h.nodes["text-form"].fire("submit"); await flush();
+    const cancelling = h.nodes["text-cancel"].fire("click");
+    h.read.resolve(h.result()); await preparing;
+    h.cancel.resolve({state: "DONE"}); await cancelling;
+    assert.equal(h.nodes["text-review"].hidden, true);
+    assert.match(h.nodes["text-status"].textContent, /No new draft was applied/);
+  });
+  await check("delayed clipboard success cannot claim newer text was copied", async () => {
+    const h = await harness(); await h.ready(); await h.nodes["text-original"].fire("click"); h.clipboard = deferred();
+    const copying = h.nodes["text-copy"].fire("click");
+    h.nodes["text-outgoing"].value = "Later outgoing edit"; await h.nodes["text-outgoing"].fire("input");
+    h.clipboard.resolve(); await copying;
+    assert.equal(h.copied, "  Exact request 世界\n");
+    assert.match(h.nodes["text-copy-status"].textContent, /Outgoing text edited/);
+  });
+  await check("invalid UTF-8 keeps earlier exact attached text including BOM and CRLF", async () => {
+    const h = await harness(); await h.ready();
+    const good = new TextEncoder().encode("\ufeffExact\r\n");
+    h.nodes["text-files"].files = [{name: "note.txt", size: good.length, arrayBuffer: async () => good.buffer}];
+    await h.nodes["text-files"].fire("change");
+    h.nodes["text-files"].files = [{name: "bad.txt", size: 1, arrayBuffer: async () => new Uint8Array([255]).buffer}];
+    await h.nodes["text-files"].fire("change");
+    assert.match(h.nodes["text-status"].textContent, /Files were not replaced/);
+    await h.nodes["text-form"].fire("submit");
+    assert.equal(h.start.input.attachments[0].text, "\ufeffExact\r\n");
+    assert.equal(h.start.input.attachments[0].name, "note.txt");
+  });
+  await check("removing an old file during a pending selection does not leave preparation blocked", async () => {
+    const h = await harness(); await h.ready();
+    const good = new TextEncoder().encode("old");
+    h.nodes["text-files"].files = [{name: "old.txt", size: 3, arrayBuffer: async () => good.buffer}];
+    await h.nodes["text-files"].fire("change");
+    const hold = deferred(); h.nodes["text-files"].files = [{name: "new.txt", size: 3, arrayBuffer: () => hold.promise}];
+    const selecting = h.nodes["text-files"].fire("change");
+    await h.nodes["text-attachments"].children[0].children[1].fire("click");
+    hold.resolve(good.buffer); await selecting;
+    assert.equal(h.nodes["text-prepare"].disabled, false);
+    await h.nodes["text-form"].fire("submit");
+    assert.deepEqual(h.start.input.attachments, []);
+  });
+  console.log(`${passed} Platform event/transport checks passed; no browser or real model qualification.`);
+}
+main().catch(error => {console.error(error); process.exitCode = 1;});

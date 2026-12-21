@@ -10,6 +10,8 @@ PYTHONPATH=src python3.12 -B -m unittest discover -s tests -v
 PYTHONPATH=src python3.12 -B benchmarks/evaluate_selection.py
 PYTHONPATH=src python3.12 -B benchmarks/run_task_lab.py --evidence-only
 node --check src/shake_bake/web/app.js
+node --check src/shake_bake/web/platform.js
+node scripts/platform_state_test.cjs
 node --check src/shake_bake/web/troubleshoot.js
 node scripts/frontend_smoke.cjs
 node scripts/file_launch_test.cjs

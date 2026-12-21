@@ -17,7 +17,7 @@ import uuid
 from .collector import MAX_FILES, _parts, validate_request
 from .contracts import Refusal
 from .task_protocol import MAX_TASK_INPUT_BYTES, MAX_TASK_RESULT_BYTES
-from .worker import parse_json, validate_settings
+from .worker import canonical_model, parse_json, validate_settings
 
 ACTIVE = frozenset({"RUNNING"})
 
@@ -25,13 +25,15 @@ ACTIVE = frozenset({"RUNNING"})
 @dataclass
 class _Job:
     identifier: str
-    project: str
+    project: str | None
     request: str
     created: float
     process: subprocess.Popen
     streams: tuple
     state: str = "RUNNING"
     result: dict | None = None
+    text_input: dict | None = None
+    candidate: dict | None = None
 
 
 class HelperSession:
@@ -144,7 +146,11 @@ class HelperSession:
             return
         status = job.process.poll()
         if status is None:
-            if time.monotonic() - job.created > 46:
+            maximum_seconds = 46
+            if job.text_input is not None:
+                from .text_prepare import RUNNER_SECONDS
+                maximum_seconds = RUNNER_SECONDS + 1
+            if time.monotonic() - job.created > maximum_seconds:
                 self._stop(job, "TIMED_OUT")
             return
         try:
@@ -153,6 +159,11 @@ class HelperSession:
             if len(raw) > MAX_TASK_RESULT_BYTES:
                 raise Refusal("invalid_runner_result")
             result = parse_json(raw.decode("utf-8"))
+            if job.text_input is not None:
+                from .text_prepare import validate_result
+                validate_result(result, job.text_input, job.candidate)
+                job.result, job.state = result, "DONE"
+                return
             if not isinstance(result, dict) or result.get("outcome") not in ("ANSWER", "ABSTAIN", "DENY", "ERROR"):
                 raise Refusal("invalid_runner_result")
             if "search" in result:
@@ -229,47 +240,73 @@ class HelperSession:
                 request.update(policy_path=str(self.policy_path), task_kind=task_kind, disabled=disabled)
                 if candidate is not None:
                     request["candidate"] = candidate
-            try:
-                raw = json.dumps(request, ensure_ascii=False).encode("utf-8")
-            except UnicodeEncodeError:
-                raise Refusal("task_input_utf8_required") from None
-            if len(raw) > MAX_TASK_INPUT_BYTES:
-                raise Refusal("task_input_too_large")
-            # Bounded, session-only retention. Old handles fail explicitly.
-            while len(self._jobs) >= 8:
-                oldest = min(self._jobs.values(), key=lambda item: item.created)
-                del self._jobs[oldest.identifier]
-            streams = []
-            try:
-                for _ in range(3):
-                    streams.append(tempfile.TemporaryFile(dir=self._scratch))
-                streams[0].write(raw); streams[0].seek(0)
-                environment = dict(os.environ)
-                # Resolve only our package in the child, independently of the inspected root.
-                environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
-                # -P excludes launch cwd from imports; -S prevents sitecustomize.
-                # The runner has no site-package dependencies. Never resolve its
-                # module from a repository that happens to be the caller's cwd.
-                process = subprocess.Popen([sys.executable, "-B", "-P", "-S", "-m", "shake_bake.job_runner", str(os.getpid())],
-                    stdin=streams[0], stdout=streams[1], stderr=streams[2], env=environment,
-                    cwd=environment["PYTHONPATH"], close_fds=True, start_new_session=True)
-            except Exception:
-                for stream in streams:
-                    stream.close()
-                raise Refusal("task_start_failed") from None
-            identifier = uuid.uuid4().hex
-            self._jobs[identifier] = _Job(identifier, project_id, task, time.monotonic(), process, tuple(streams))
-            return {"task_id": identifier, "state": "RUNNING", "mode": self.mode}
+            return self._spawn(request, project_id, task)
+
+    def start_text_task(self, value, candidate) -> dict:
+        from .text_prepare import validate_candidate, validate_input
+        with self._lock:
+            if self._closed:
+                raise Refusal("helper_closed")
+            original = validate_input(value)
+            validate_candidate(candidate, self.port)
+            for job in self._jobs.values():
+                self._refresh(job)
+            if any(job.state in ACTIVE for job in self._jobs.values()):
+                raise Refusal("helper_busy")
+            return self._spawn({"text_input": original, "candidate": candidate, "port": self.port},
+                               None, original["text"], text_input=original, candidate=self._copy(candidate))
+
+    def _spawn(self, request, project_id, task, *, text_input=None, candidate=None):
+        # Called only under the session lock, after active-job and input checks.
+        try:
+            raw = json.dumps(request, ensure_ascii=False).encode("utf-8")
+        except UnicodeEncodeError:
+            raise Refusal("task_input_utf8_required") from None
+        if len(raw) > MAX_TASK_INPUT_BYTES:
+            raise Refusal("task_input_too_large")
+        # Bounded, session-only retention. Old handles fail explicitly.
+        while len(self._jobs) >= 8:
+            oldest = min(self._jobs.values(), key=lambda item: item.created)
+            del self._jobs[oldest.identifier]
+        streams = []
+        try:
+            for _ in range(3):
+                streams.append(tempfile.TemporaryFile(dir=self._scratch))
+            streams[0].write(raw); streams[0].seek(0)
+            environment = dict(os.environ)
+            # Resolve only our package in the child, independently of the inspected root.
+            environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
+            # -P excludes launch cwd from imports; -S prevents sitecustomize.
+            # The runner has no site-package dependencies. Never resolve its
+            # module from a repository that happens to be the caller's cwd.
+            process = subprocess.Popen([sys.executable, "-B", "-P", "-S", "-m", "shake_bake.job_runner", str(os.getpid())],
+                stdin=streams[0], stdout=streams[1], stderr=streams[2], env=environment,
+                cwd=environment["PYTHONPATH"], close_fds=True, start_new_session=True)
+        except Exception:
+            for stream in streams:
+                stream.close()
+            raise Refusal("task_start_failed") from None
+        identifier = uuid.uuid4().hex
+        self._jobs[identifier] = _Job(identifier, project_id, task, time.monotonic(), process, tuple(streams),
+                                     text_input=text_input, candidate=candidate)
+        return {"task_id": identifier, "state": "RUNNING", "mode": "platform_text_trial" if text_input is not None else self.mode}
 
     def get_result(self, task_id: str) -> dict:
         with self._lock:
             job = self._lookup(task_id)
             answer = {"task_id": task_id, "state": job.state, "mode": self.mode}
+            if job.text_input is not None:
+                answer.update(mode="platform_text_trial", model=canonical_model(job.candidate["model"]), digest=job.candidate["digest"])
             if job.state != "DONE":
                 if job.result:
                     answer.update(job.result)
+                if job.text_input is not None:
+                    answer["original_input"] = job.text_input
                 return self._copy(answer)
             result = job.result
+            if job.text_input is not None:
+                return self._copy({**answer, **result, "original_input": job.text_input,
+                                   "final_answer_ready": False, "requires_host_reasoning": True})
             answer.update({"original_request": job.request, "outcome": result["outcome"],
                            "worker": result.get("worker"), "worker_error": result.get("worker_error"),
                            "result_kind": "preparation_result", "final_answer_ready": False,

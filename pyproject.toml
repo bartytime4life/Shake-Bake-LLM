@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shake-and-bake-assistant"
-version = "0.4.0.dev38"
+version = "0.4.0.dev39"
 description = "Local Ollama junior developer handoffs for ChatGPT or Claude"
 readme = "README.md"
 license = "MIT"

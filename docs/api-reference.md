@@ -2,7 +2,7 @@
 
 **Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
 
-This is the internal loopback browser/bridge contract in dev37, not a public or multi-user API. `gui.py` binds `127.0.0.1`; use [official stdio/shared setup](shared-coordinator.md) for an assistant host. See [current status](current-status.md), [architecture](architecture.md) and [helper methods](helper-contract.md) for the corresponding source identity and boundaries.
+This is the internal loopback browser/bridge contract in dev39, not a public or multi-user API. `gui.py` binds `127.0.0.1`; use [official stdio/shared setup](shared-coordinator.md) for an assistant host. See [current status](current-status.md), [architecture](architecture.md) and [helper methods](helper-contract.md) for the corresponding source identity and boundaries.
 
 ## Browser session
 
@@ -11,6 +11,36 @@ This is the internal loopback browser/bridge contract in dev37, not a public or 
 Session tokens rotate on service restart, which also loses session-only folder approvals and service jobs. This open tab fetches the root page for renewal only after explicit **Retry connection**, using a bounded same-origin request followed by authenticated state. It does not reload the page or replay a POST. Another tab opening the root can also refresh the shared cookie. Cookie renewal on the same running service does not revoke that service's projects/jobs; a changed service identity invalidates old response ownership and missing approvals must be explicitly reconnected.
 
 ## Endpoints
+
+### Platform text tasks (dev39)
+
+`GET /platform` sets the same service cookie and serves the text workspace.
+Its API uses the same Host, Origin, session and CSRF controls as the source
+workbench. `GET /api/text/state` returns its CSRF token, Local AI/trial gates,
+input cap and retained text task/request IDs with native states. It does not
+return input content or run a model. The text view shares the existing
+`/api/settings` and `/api/inventory` operations below.
+
+| Method/path | Contract |
+| --- | --- |
+| `POST /api/text/tasks` | `request_id`: 32 lowercase hexadecimal characters; `input`: exact `text` and an `attachments` array of exact `name`/`text` strings; `candidate`: installed `model`, pinned `digest`, `acknowledged: true`. Requires enabled Local AI/policy and owner-enabled candidate trials. Returns HTTP 202 and an owned task ID/state. |
+| `GET /api/text/tasks/<task_id>` | Native state, exact original input and pinned model identity. A completed `DRAFT` includes `platform_text_v2`, its input hash, unverified draft/uncertainties, requested settings, reported local usage and elapsed time. Refused, cancelled or expired work never becomes a successful draft. |
+| `POST /api/text/tasks/<task_id>/cancel` | `{}`; terminate/reap this app's runner if active. A completed task may already be done. Does not prove daemon work stopped. |
+
+Input is capped at 6,000 UTF-8 bytes of canonical JSON and eight text attachments;
+invalid UTF-8, binary NULs, extra fields and path-bearing file names are refused.
+The conservative context check can refuse smaller input without clipping.
+Original strings remain unchanged. Successful records are explicitly unqualified
+and unverified, with `final_answer_ready=false` and `requires_host_reasoning=true`.
+
+Repeating a retained request ID with the same exact input and candidate returns
+the existing task instead of running another model call. A conflict is refused.
+Expiry, eviction or service restart ends this deduplication guarantee. Text and
+source tasks share one active child and eight retained handles. Text preparation
+does not add an MCP tool, approve a project, invoke commands or contact a provider.
+See [recovery and export semantics](platform-text.md).
+
+### Existing source and service operations
 
 POST bodies are JSON objects with `Content-Type: application/json` and a positive Content-Length. The fields below are native HTTP fields; `/api/start`, `/api/result`, `/api/cancel`, `/api/pause`, `/api/models` and `/api/preferences` are browser JavaScript conveniences, not server endpoints. `/api/preferences` writes browser preferences locally.
 

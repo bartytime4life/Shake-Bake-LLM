@@ -1,5 +1,20 @@
 # Current source, validation and delivery
 
+## Stage 1 development candidate: dev39
+
+The [text workspace](platform-text.md) adds typed requests and explicit UTF-8
+attachments, editable review beside the exact original, unqualified local-model
+trials, copy/manual copy and text/JSON exports. It reuses the existing loopback
+server, supervised child and one-active-job/pause/cancel boundary. No new runtime
+dependency or provider client is added. Source/evidence workflows remain available.
+
+The [December 21 validation record](platform-text-validation-2026-12-21.md)
+identifies the isolated source, installed wheel, synthetic checks, browser
+walkthrough and missing actual-model acceptance. This is development work based
+on main `caeb57c`; it does not update the owner's original dirty checkout or
+qualify an installation, model, microphone, artwork, Lab or savings claim. The
+historical source observations below retain their original revisions and scope.
+
 ## December 21, 2026 source observation
 
 This refresh is based on remote main `38d924a` (PR #80), reporting dev38, and includes optional local prompt preview and compact handoff documentation. The installed application was not changed or requalified. [Platform/Lab direction](platform-vision.md) is planned: no microphone capture/transcription, original phoenix asset/animation, unified Lab dashboard or direct cloud-provider client was found in this baseline. Existing benchmark tools are not the planned integrated Lab. Prior validation below belongs to its recorded revisions.

@@ -1,0 +1,23 @@
+.platform main{padding:26px 0;min-width:0}
+.platform .workbench-header>a{font-size:.83rem}
+.platform .text-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.platform #text-files{max-width:100%;font-size:.8rem}
+.platform #text-size{overflow-wrap:anywhere}
+.platform #text-model{max-width:min(100%,390px)}
+.platform #text-status{min-height:1.5em;line-height:1.6;overflow-wrap:anywhere}
+.platform #text-attachments{list-style:none;padding:0}
+.platform #text-attachments li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.platform #text-review{border-top:1px solid var(--line);margin-top:26px;padding-top:25px}
+.platform .text-review-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.platform .text-review-grid>div,.platform .text-review-grid>details{min-width:0}
+.platform pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.79rem;line-height:1.6}
+.platform #text-outgoing{min-height:300px}
+.platform #text-model-summary{color:var(--muted);font-size:.75rem;margin-left:8px}
+.platform #text-participation{color:var(--amber)}
+.platform #text-uncertainties:empty{display:none}
+.platform .check-label{align-items:flex-start;white-space:normal;line-height:1.6}
+.platform .check-label input{margin-top:5px;flex-shrink:0}
+.platform summary{min-height:44px;padding:10px 0}
+.platform a{overflow-wrap:anywhere}
+@media(max-width:700px){.platform .text-review-grid{grid-template-columns:minmax(0,1fr)}.platform .text-controls{align-items:stretch}.platform .text-controls>select{max-width:100%}.platform .action-row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.platform *{transition:none!important}}

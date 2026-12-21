@@ -1,5 +1,7 @@
 # Prepare for ChatGPT or Claude
 
+For your own words and selected text files, use the new [text workspace](platform-text.md): `./scripts/run-workbench --platform`. The source/evidence workflow below remains available in the same service.
+
 **Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
 
 Current guidance for `0.4.0.dev38`. See [current status](current-status.md) for source, validation and delivery state; the [dev36 workbench review](workbench-usability-2026-11-11.md) and [dev37 recovery checks](captured-report-recovery-2026-11-11.md) retain their own evidence and limits.

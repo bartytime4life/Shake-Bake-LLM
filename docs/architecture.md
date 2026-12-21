@@ -6,6 +6,13 @@ Shake & Bake prepares a local Ollama junior developer handoff that the user past
 
 ## Current components
 
+The dev39 [text workspace design](platform-text-design.md) adds plain-text
+preparation alongside the source paths below. `text_prepare.py` owns its versioned
+input/draft contract; `web/platform.*` owns the tab-only editor and explicit handoff.
+The existing controller, helper session and bounded runner supervise both kinds
+of preparation with one active job. Text jobs are not fabricated source packets
+and are not added to the five-tool MCP contract. See [validation](platform-text-validation-2026-12-21.md).
+
 | Component | Implemented role |
 | --- | --- |
 | `collector.py` and `search.py` | Bounded read-only lexical discovery, anchored whole-line excerpt selection, controlling context, line ranges, hashes, cutoffs and refusals. |

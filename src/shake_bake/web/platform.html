@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shake &amp; Bake — Text workspace</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="platform.css">
+  <script src="platform.js" defer></script>
+</head>
+<body class="platform">
+<a class="skip" href="#text-workspace">Skip to workspace</a>
+<div class="shell">
+  <header class="workbench-header"><div class="brand">Shake &amp; Bake<span class="brand-tag">Local text workspace · Development preview</span></div><a href="/">Source &amp; evidence</a></header>
+  <main id="text-workspace">
+    <div class="connection-controls"><span id="text-connection" role="status">Connecting locally…</span><button id="text-reconnect" class="text-button" type="button">Retry connection</button></div>
+    <h1>Your words. A request you can review.</h1>
+    <p class="workflow-intro muted">Prepare with an installed Ollama model, check the draft, then copy it into ChatGPT or Claude. You decide what leaves this computer.</p>
+    <form id="text-form">
+      <label class="request-label" for="text-input">What do you need help with?</label>
+      <textarea id="text-input" rows="6" spellcheck="false" aria-describedby="text-privacy" placeholder="Describe the goal, what you know, and any constraints."></textarea>
+      <div class="text-controls"><label for="text-files">Text files (optional)</label><input type="file" id="text-files" multiple accept="text/*,.md,.log,.json,.csv,.py,.js,.ts"><span id="text-size" class="small muted"></span></div>
+      <ul id="text-attachments" aria-label="Selected text files"></ul>
+      <p id="text-privacy" class="small muted">Input and drafts stay in this tab until you copy or save them. Reloading discards them. UTF-8 text only, up to 6,000 bytes including file names and request framing. Oversize input is refused, never clipped.</p>
+      <details class="task-options" id="text-local-options"><summary>Local draft settings <span id="text-model-summary">No model used</span></summary>
+        <div class="options-content">
+          <label class="check-label"><input type="checkbox" id="text-local-ai">Enable Local AI for this service</label>
+          <p id="text-trial-gate" class="small muted"></p>
+          <div class="text-controls"><label for="text-model">Installed model</label><select id="text-model"><option value="">Refresh to choose a model</option></select><button id="text-refresh-models" type="button" class="secondary compact">Refresh models</button></div>
+          <p class="small muted">Installation is not qualification. No model is downloaded or run by refreshing. Only use a trusted local Ollama daemon with cloud features disabled. Metadata checks cannot attest its network policy.</p>
+          <label class="check-label"><input type="checkbox" id="text-trial-consent">I accept an unqualified local draft trial and will check for changed or missing requirements.</label>
+        </div>
+      </details>
+      <div class="action-row"><button type="submit" class="primary" id="text-prepare" disabled>Prepare locally</button><button type="button" class="secondary" id="text-original">Review original</button><button type="button" class="secondary" id="text-cancel" hidden>Cancel preparation</button><button type="button" class="secondary" id="text-check" hidden>Check local task</button><button type="button" class="secondary" id="text-retry" hidden>Retry same task</button></div>
+    </form>
+    <p id="text-status" role="status" aria-live="polite"></p>
+    <section id="text-review" hidden aria-labelledby="text-review-heading">
+      <h2 id="text-review-heading">Review before sharing</h2><p id="text-participation" class="small"></p>
+      <div class="text-review-grid">
+        <div><label class="request-label" for="text-outgoing">Editable outgoing request</label><textarea id="text-outgoing" rows="14" spellcheck="false"></textarea><button type="button" class="text-button" id="text-use-original">Use exact original and files</button></div>
+        <details open><summary>Exact original and selected files</summary><pre id="text-original-view"></pre></details>
+      </div>
+      <ul id="text-uncertainties" aria-label="Unverified model uncertainties"></ul>
+      <details class="technical"><summary>Preparation details</summary><p id="text-measurements" class="small"></p><pre id="text-receipt"></pre></details>
+      <div class="text-controls"><label for="text-destination">Continue in</label><select id="text-destination"><option>ChatGPT</option><option>Claude</option></select><button type="button" class="primary" id="text-copy">Copy reviewed request</button><button type="button" class="secondary" id="text-select">Select for manual copy</button><a id="text-open-chat" href="https://chatgpt.com/" target="_blank" rel="noreferrer noopener">Open ChatGPT</a></div>
+      <p id="text-copy-status" role="status" aria-live="polite" class="small">Paste and send it yourself. Opening a chat sends no request.</p>
+      <div class="text-controls"><button type="button" class="text-button" id="text-save">Save reviewed text</button><button type="button" class="text-button" id="text-export">Save original &amp; review as JSON</button></div>
+    </section>
+    <noscript>This local workspace requires JavaScript. The command-line evidence workflow remains available.</noscript>
+  </main>
+  <footer class="workspace-footer small muted">Local preparation is unverified. Text length and local usage do not establish conversation, quota or cost savings.</footer>
+</div>
+</body>
+</html>
