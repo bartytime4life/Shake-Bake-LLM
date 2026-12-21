@@ -144,10 +144,16 @@ time.sleep(20)
             self.assertTrue(marker.exists())
             child = int(marker.read_text()); parent.kill(); parent.wait(timeout=2)
             status = Path(f"/proc/{child}/stat")
+            def child_running():
+                try:
+                    return status.read_text().split()[2] != "Z"
+                except (FileNotFoundError, ProcessLookupError):
+                    # Exit/reaping can remove procfs between lookup and read.
+                    return False
             deadline = time.monotonic() + 2
-            while status.exists() and status.read_text().split()[2] != "Z" and time.monotonic() < deadline:
+            while child_running() and time.monotonic() < deadline:
                 time.sleep(.01)
-            self.assertTrue(not status.exists() or status.read_text().split()[2] == "Z")
+            self.assertFalse(child_running())
         finally:
             if parent.poll() is None:
                 parent.kill(); parent.wait(timeout=2)

@@ -94,3 +94,10 @@ and asserts `request_size`; the same large PCM payload still travels in full to
 the permitted voice route and must complete. No application limit or runtime
 boundary was weakened. Source/installed checks and the new hosted head are
 recorded separately from those retained failed runs.
+
+The isolated installed rerun confirmed the HTTP correction and exposed a second
+test-only exit race: procfs can disappear between `exists()` and `read_text()`
+when the owned child is reaped. The parent-exit assertion now treats only
+FileNotFoundError/ProcessLookupError as observed exit, still waits for a live
+child to terminate, and still fails if it remains live past the deadline. Other
+read failures remain errors. This does not change speech process supervision.
