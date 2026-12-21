@@ -1,5 +1,22 @@
 # Current source, validation and delivery
 
+## Teaching store foundation: dev43
+
+The [local SQL library and CLI](teaching-store.md) now retain immutable case/preset
+revisions, actual attempts, versioned observations, pending contributions and
+separate review decisions. The [design](teaching-store-design.md) and
+[validation](teaching-store-validation-2026-12-21.md) cover exact text, persistence,
+transactions, failure retention, reserved-case exclusion and explicit source roots.
+605 source/installed tests pass. A frozen synthetic-context walkthrough retained
+three real model attempts: Qwen 1.7B's malformed proposal was refused, while Qwen
+4B and GPT proposals remained pending. No proposal was approved or applied.
+
+This is an offline foundation, without a Lab screen, automatic model runner,
+provider client or Platform auto-save. GibberLink remains the primary planned
+microphone use; English transcription is auxiliary. Acoustic encode/decode,
+media controls, physical interoperability and full Platform/Lab acceptance remain
+open. This implementation does not establish model improvement or savings.
+
 ## Handoff integrity development candidate: dev42
 
 The [handoff correction](platform-handoff-integrity-design.md) constructs exact

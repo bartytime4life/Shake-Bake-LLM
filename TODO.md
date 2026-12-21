@@ -11,7 +11,8 @@ contributions. [Architecture and acceptance](docs/platform-teaching-and-gibberli
 are planned; no acoustic implementation or automatic learning is claimed.
 
 - [x] Implement and validate the dev42 [handoff integrity correction](docs/platform-handoff-integrity-design.md), including installed browser line-ending round trip and a separately frozen local/GPT development diagnostic. [Evidence and remaining gates](docs/platform-handoff-integrity-validation-2026-12-21.md) do not qualify the models or whole-task benefit.
-- [ ] Implement the SQL store foundation, deliberate save/export/delete, revision and transaction validation; then connect the same Platform pipeline to Lab.
+- [x] Implement the [SQL store/CLI foundation](docs/teaching-store.md), deliberate save/export/delete and revision/transaction validation. [Development checks](docs/teaching-store-validation-2026-12-21.md) include real local/GPT proposals retained pending review.
+- [ ] Connect deliberate Platform Save to Lab, the same preparation pipeline, model contribution review and comparative runs to the unified Lab screen. The offline SQL CLI does not complete this gate.
 - [ ] Pin and verify a local ggwave codec, then implement deliberate GibberLink packet encode/decode and media controls. Keep the owner's deferred hardware gate open.
 
 Stage 1 now has a [dev39 text workspace](docs/platform-text.md) with exact

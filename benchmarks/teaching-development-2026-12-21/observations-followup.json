@@ -1,0 +1,53 @@
+{
+  "schema": "teaching_observation_walkthrough_v1",
+  "scope": "Separate post-run persistence check; original model results/snapshot unchanged",
+  "observations": [
+    {
+      "observation_id": "82f8cd72979bfb861e645dddde74b80c",
+      "attempt_id": "fe44332263cf902ca12cca125439d30b",
+      "definition": "native.wall.v1",
+      "value": 2.084477
+    },
+    {
+      "observation_id": "0ca25ba20f1bc4d6bceeeb95ee0f33f2",
+      "attempt_id": "fe44332263cf902ca12cca125439d30b",
+      "definition": "contribution.schema.v1",
+      "value": "fail"
+    },
+    {
+      "observation_id": "5a1802a567cb7e8663f2b7de546364f3",
+      "attempt_id": "4981c2b1ee872e5710590ed03e8d8db6",
+      "definition": "native.wall.v1",
+      "value": 3.924828
+    },
+    {
+      "observation_id": "af6dd37fc57d6190fa123da357b4d796",
+      "attempt_id": "4981c2b1ee872e5710590ed03e8d8db6",
+      "definition": "contribution.schema.v1",
+      "value": "pass"
+    },
+    {
+      "observation_id": "d0749c0f82ab72c244e1ac9f85d9b3ff",
+      "attempt_id": "0a5b1f0c2beb4f26676bda469a933d6f",
+      "definition": "native.wall.v1",
+      "value": 7.193201
+    },
+    {
+      "observation_id": "90c0390ab4cc66c865be79ab9c7b23dc",
+      "attempt_id": "0a5b1f0c2beb4f26676bda469a933d6f",
+      "definition": "contribution.schema.v1",
+      "value": "pass"
+    }
+  ],
+  "reopened_counts": {
+    "revisions": 2,
+    "attempts": 3,
+    "observations": 6,
+    "contributions": 2,
+    "citations": 0,
+    "decisions": 0
+  },
+  "foreign_key_check": "passed",
+  "model_calls": 0,
+  "decisions": 0
+}

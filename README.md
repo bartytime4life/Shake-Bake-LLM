@@ -16,7 +16,7 @@
 
 ## Open the app
 
-**Linux · Python 3.11+ · Development source `0.4.0.dev42`**
+**Linux · Python 3.11+ · Development source `0.4.0.dev43`**
 Start with evidence alone. Ollama is optional and off on a fresh installation.
 
 ```bash
@@ -48,7 +48,11 @@ weights are downloaded by the app. Actual microphone acceptance remains pending.
 The [original phoenix](docs/platform-phoenix.md) now has a preserved static base,
 optional bounded effects and visible Ready/Listening/Preparing/Copied states.
 Reduced motion and the tab-only animation control keep the static artwork usable.
-The integrated Lab remains a later stage.
+The [local SQL teaching library](docs/teaching-store.md) now has an offline CLI
+foundation for versioned cases, attempts, measurements and pending model
+contributions. The integrated Lab screen remains a later stage. The microphone's
+primary planned purpose is [GibberLink sound-data exchange](docs/platform-teaching-and-gibberlink-design.md);
+the existing English speech preview is auxiliary and does not implement it.
 
 ## Prepare locally, then paste into your main developer chat
 

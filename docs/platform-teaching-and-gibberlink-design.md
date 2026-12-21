@@ -5,6 +5,11 @@ This design is not a claim that the store, acoustic transport or unified Lab shi
 The dev42 handoff correction is a prerequisite: test records must retain the exact
 original, raw local suggestion and actual outgoing context separately.
 
+Implementation update: dev43 adds the [offline SQL/CLI foundation](teaching-store.md)
+with separate [validation](teaching-store-validation-2026-12-21.md). The unified Lab
+screen, automatic experiments and acoustic transport remain planned. The design
+below retains the full intended scope; the CLI slice does not complete it.
+
 ## Local teaching store
 
 Use Python's standard-library SQLite on this computer, without a required hosted
