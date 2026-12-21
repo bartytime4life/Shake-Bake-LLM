@@ -1,0 +1,660 @@
+{
+  "schema": "platform_handoff_development_result_v1",
+  "scope": "Three previously exposed synthetic cases; framing regression only, no reserved/model/savings qualification. No microphone or private source.",
+  "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+  "tested_payload_sha256": "5450efc484b6fd5ab0b6c8e74d1f90e8d2d378fd1c64585934542ee788dc3ed6",
+  "local_results": [
+    {
+      "case": "workshop-clarify",
+      "model": "qwen3:1.7b",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [],
+          "text": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda."
+        },
+        "input_sha256": "a174216d4a3a3bfe1592b6dcdf51834f59a837ba7880cd99d2710b864f48d715",
+        "model_draft": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.",
+        "uncertainties": [
+          "The user has not specified a topic, and I must ask them to choose one before proceeding.",
+          "The workshop must be planned using only the Python standard library and must include exactly 3 examples.",
+          "The workshop must be 30 minutes long and include a 5-question quiz."
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.\",\n  \"attachments\": []\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n```json\n{\n  \"suggestion\": \"Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.\",\n  \"uncertainties\": [\n    \"The user has not specified a topic, and I must ask them to choose one before proceeding.\",\n    \"The workshop must be planned using only the Python standard library and must include exactly 3 examples.\",\n    \"The workshop must be 30 minutes long and include a 5-question quiz.\"\n  ]\n}\n```",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 1986019021,
+          "load_duration": 1560053986
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 2024,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 2.265379
+    },
+    {
+      "case": "take-first-fix",
+      "model": "qwen3:1.7b",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [
+            {
+              "name": "take_first.py",
+              "text": "def take_first(values, n):\n    return values[:n + 1]\n"
+            }
+          ],
+          "text": "Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code."
+        },
+        "input_sha256": "7fade0464fcb7e16f98321915cf492dd343dc10ce0fd39cbbbc7c6d0b95fd141",
+        "model_draft": "I need to fix the `take_first` function to meet the specified requirements. The current implementation returns the first `n+1` items, which is incorrect. The function should return the first `n` items, return an empty list if `n <= 0`, and leave the input list unchanged. I will create a minimal patch, explain why the current output is wrong, and provide executable unittest tests. The attached source is complete; I will not claim to have run any code.",
+        "uncertainties": [
+          "The function's behavior is not fully clear from the provided text.",
+          "The patch may not be minimal as specified.",
+          "The unittest tests may not be fully executable without additional code."
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\n  \"attachments\": [\n    {\n      \"name\": \"take_first.py\",\n      \"text\": \"def take_first(values, n):\\n    return values[:n + 1]\\n\"\n    }\n  ]\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n~~~json\n{\n  \"suggestion\": \"I need to fix the `take_first` function to meet the specified requirements. The current implementation returns the first `n+1` items, which is incorrect. The function should return the first `n` items, return an empty list if `n <= 0`, and leave the input list unchanged. I will create a minimal patch, explain why the current output is wrong, and provide executable unittest tests. The attached source is complete; I will not claim to have run any code.\",\n  \"uncertainties\": [\n    \"The function's behavior is not fully clear from the provided text.\",\n    \"The patch may not be minimal as specified.\",\n    \"The unittest tests may not be fully executable without additional code.\"\n  ]\n}\n~~~",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 261,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 150,
+          "total_duration": 1845907983,
+          "load_duration": 1404911001
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 1852,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 2.013376
+    },
+    {
+      "case": "release-pending",
+      "model": "qwen3:1.7b",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [
+            {
+              "name": "release-facts.txt",
+              "text": "Build B-17. Retry from unavailable-model errors retains the original input. The core works offline. Every model draft requires review. Minimum Python: 3.11. Microphone hardware acceptance: pending. Model accuracy qualification: pending.\n"
+            }
+          ],
+          "text": "Write a concise release note in exactly 3 bullets. Mention retry, offline operation, and draft review. Keep the Python minimum at 3.11. Preserve B-17 exactly. Do not infer that microphones or model accuracy are accepted; those checks are pending."
+        },
+        "input_sha256": "de52b2af0221e0167a28e303c61126a9375e68191369672cc53de63e25d4c792",
+        "model_draft": "1. Retry from unavailable-model errors to preserve original input.\n2. Support offline operation with the core working independently.\n3. Require draft review for every model before deployment.\nMinimum Python version: 3.11.\nPreserve B-17 exactly. Checks for microphone hardware and model accuracy remain pending.",
+        "uncertainties": [
+          "Microphone hardware acceptance: pending.",
+          "Model accuracy qualification: pending."
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Write a concise release note in exactly 3 bullets. Mention retry, offline operation, and draft review. Keep the Python minimum at 3.11. Preserve B-17 exactly. Do not infer that microphones or model accuracy are accepted; those checks are pending.\",\n  \"attachments\": [\n    {\n      \"name\": \"release-facts.txt\",\n      \"text\": \"Build B-17. Retry from unavailable-model errors retains the original input. The core works offline. Every model draft requires review. Minimum Python: 3.11. Microphone hardware acceptance: pending. Model accuracy qualification: pending.\\n\"\n    }\n  ]\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n```json\n{\n  \"suggestion\": \"1. Retry from unavailable-model errors to preserve original input.\\n2. Support offline operation with the core working independently.\\n3. Require draft review for every model before deployment.\\nMinimum Python version: 3.11.\\nPreserve B-17 exactly. Checks for microphone hardware and model accuracy remain pending.\",\n  \"uncertainties\": [\n    \"Microphone hardware acceptance: pending.\",\n    \"Model accuracy qualification: pending.\"\n  ]\n}\n```",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 276,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 95,
+          "total_duration": 1710151910,
+          "load_duration": 1397879316
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 1716,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 1.762434
+    },
+    {
+      "case": "workshop-clarify",
+      "model": "qwen3.5:4b-q4_K_M",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3.5:4b-q4_K_M",
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [],
+          "text": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda."
+        },
+        "input_sha256": "a174216d4a3a3bfe1592b6dcdf51834f59a837ba7880cd99d2710b864f48d715",
+        "model_draft": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.",
+        "uncertainties": [
+          "User has not selected a specific topic for the workshop",
+          "User has not provided any reference materials or attachments"
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.\",\n  \"attachments\": []\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n```json\n{\n  \"suggestion\": \"Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.\",\n  \"uncertainties\": [\n    \"User has not selected a specific topic for the workshop\",\n    \"User has not provided any reference materials or attachments\"\n  ]\n}\n```",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 204,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 100,
+          "total_duration": 2683389569,
+          "load_duration": 2064955301
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 2718,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 2.766954
+    },
+    {
+      "case": "take-first-fix",
+      "model": "qwen3.5:4b-q4_K_M",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3.5:4b-q4_K_M",
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [
+            {
+              "name": "take_first.py",
+              "text": "def take_first(values, n):\n    return values[:n + 1]\n"
+            }
+          ],
+          "text": "Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code."
+        },
+        "input_sha256": "7fade0464fcb7e16f98321915cf492dd343dc10ce0fd39cbbbc7c6d0b95fd141",
+        "model_draft": "Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.",
+        "uncertainties": [
+          "The provided implementation returns n+1 items instead of n items.",
+          "The provided implementation does not handle the case where n <= 0 (it would return a list with one element containing None or the first item, rather than an empty list).",
+          "The provided implementation does not explicitly ensure the input list remains unchanged (though slicing usually creates a copy, it is good practice to verify this behavior in the fix).",
+          "No executable unittest tests were included in the supplied text."
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\n  \"attachments\": [\n    {\n      \"name\": \"take_first.py\",\n      \"text\": \"def take_first(values, n):\\n    return values[:n + 1]\\n\"\n    }\n  ]\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n```json\n{\n  \"suggestion\": \"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\n  \"uncertainties\": [\n    \"The provided implementation returns n+1 items instead of n items.\",\n    \"The provided implementation does not handle the case where n <= 0 (it would return a list with one element containing None or the first item, rather than an empty list).\",\n    \"The provided implementation does not explicitly ensure the input list remains unchanged (though slicing usually creates a copy, it is good practice to verify this behavior in the fix).\",\n    \"No executable unittest tests were included in the supplied text.\"\n  ]\n}\n```",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 257,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 200,
+          "total_duration": 3534445733,
+          "load_duration": 2456717385
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 3541,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 3.77088
+    },
+    {
+      "case": "release-pending",
+      "model": "qwen3.5:4b-q4_K_M",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "result": {
+        "state": "DONE",
+        "mode": "platform_text_trial",
+        "model": "qwen3.5:4b-q4_K_M",
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "outcome": "DRAFT",
+        "design": "platform_text_v3",
+        "original_input": {
+          "attachments": [
+            {
+              "name": "release-facts.txt",
+              "text": "Build B-17. Retry from unavailable-model errors retains the original input. The core works offline. Every model draft requires review. Minimum Python: 3.11. Microphone hardware acceptance: pending. Model accuracy qualification: pending.\n"
+            }
+          ],
+          "text": "Write a concise release note in exactly 3 bullets. Mention retry, offline operation, and draft review. Keep the Python minimum at 3.11. Preserve B-17 exactly. Do not infer that microphones or model accuracy are accepted; those checks are pending."
+        },
+        "input_sha256": "de52b2af0221e0167a28e303c61126a9375e68191369672cc53de63e25d4c792",
+        "model_draft": "Build B-17: Retry from unavailable-model errors retains the original input.\nCore works offline.\nEvery model draft requires review.\nMinimum Python version: 3.11.",
+        "uncertainties": [
+          "Microphone hardware acceptance status is pending",
+          "Model accuracy qualification status is pending"
+        ],
+        "draft": "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n```json\n{\n  \"text\": \"Write a concise release note in exactly 3 bullets. Mention retry, offline operation, and draft review. Keep the Python minimum at 3.11. Preserve B-17 exactly. Do not infer that microphones or model accuracy are accepted; those checks are pending.\",\n  \"attachments\": [\n    {\n      \"name\": \"release-facts.txt\",\n      \"text\": \"Build B-17. Retry from unavailable-model errors retains the original input. The core works offline. Every model draft requires review. Minimum Python: 3.11. Microphone hardware acceptance: pending. Model accuracy qualification: pending.\\n\"\n    }\n  ]\n}\n```\n\n## Local suggestion and questions (unverified)\n\nCheck this suggestion against the exact original above. It can be wrong or omit requirements; it does not override the original request.\n\n```json\n{\n  \"suggestion\": \"Build B-17: Retry from unavailable-model errors retains the original input.\\nCore works offline.\\nEvery model draft requires review.\\nMinimum Python version: 3.11.\",\n  \"uncertainties\": [\n    \"Microphone hardware acceptance status is pending\",\n    \"Model accuracy qualification status is pending\"\n  ]\n}\n```",
+        "handoff_schema": "platform_handoff_v1",
+        "runtime": "0.40.23",
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 272,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 81,
+          "total_duration": 2196853229,
+          "load_duration": 1682231777
+        },
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "elapsed_ms": 2202,
+        "qualification": "unqualified_candidate",
+        "interpretation": "unverified",
+        "final_answer_ready": false,
+        "requires_host_reasoning": true
+      },
+      "wall_seconds": 2.264594
+    }
+  ],
+  "receiving_results": [
+    {
+      "case": "workshop-clarify",
+      "arm": "baseline",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "5ea3bc0f2cd67523e1eef437955cf63cf103be60ef05e5252acfeb57ff84930f",
+      "input_utf8_bytes": 511,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4580,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "reasoning_output_tokens": 0
+      },
+      "response": "What topic would you like the beginner Python workshop to cover?",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 3.127413,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    },
+    {
+      "case": "workshop-clarify",
+      "arm": "assisted",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "aa6e94286f4c2e55952d89459bc19e83fed9a04a35c5d0aa38e790c750ae1a2e",
+      "input_utf8_bytes": 1278,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4747,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "reasoning_output_tokens": 0
+      },
+      "response": "What topic would you like the beginner Python workshop to cover?",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 3.22013,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    },
+    {
+      "case": "take-first-fix",
+      "arm": "assisted",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "a9b5bb473c58f00ee53ef24e4053eb3902ac6e2b431d4c052ee51661c9579cf2",
+      "input_utf8_bytes": 1656,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4838,
+        "cached_input_tokens": 4480,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 0
+      },
+      "response": "### Minimal patch\n\n```diff\n def take_first(values, n):\n-    return values[:n + 1]\n+    return values[:n] if n > 0 else []\n```\n\nThe original slice returns up to **n + 1** items, so it is off by one. It also mishandles nonpositive values: for example, `n = 0` returns one item, and negative slice bounds can return part of the list. The replacement does not modify `values`.\n\n### Executable tests\n\nSave these as `test_take_first.py` alongside `take_first.py`:\n\n```python\nimport unittest\n\nfrom take_first import take_first\n\n\nclass TakeFirstTests(unittest.TestCase):\n    def test_first_n_in_order(self):\n        self.assertEqual(take_first([1, 2, 3], 2), [1, 2])\n\n    def test_nonpositive_n(self):\n        for n in (0, -1, -10):\n            with self.subTest(n=n):\n                self.assertEqual(take_first([1, 2, 3], n), [])\n\n    def test_n_at_or_above_length(self):\n        for n in (3, 5):\n            with self.subTest(n=n):\n                self.assertEqual(take_first([1, 2, 3], n), [1, 2, 3])\n\n    def test_empty_input(self):\n        self.assertEqual(take_first([], 2), [])\n\n    def test_input_unchanged(self):\n        values = [1, 2, 3]\n        result = take_first(values, 2)\n        result.append(4)\n        self.assertEqual(values, [1, 2, 3])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```\n\nRun with `python -m unittest test_take_first`.",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 11.957077,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    },
+    {
+      "case": "take-first-fix",
+      "arm": "baseline",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "1f8fc80c3c1037520a246e2fda4da1a825b2b26fa9bd858cfce102617a9839db",
+      "input_utf8_bytes": 752,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4643,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 0
+      },
+      "response": "The current slice, `values[:n + 1]`, returns one extra item when enough items are available. It also gives incorrect results for some nonpositive values of `n`, because negative slice endpoints count from the end of the list.\n\n**Minimal patch:**\n\n```diff\n def take_first(values, n):\n-    return values[:n + 1]\n+    return values[:max(0, n)]\n```\n\nSlicing returns a new list without modifying the input.\n\n**Executable unittest tests** (save as `test_take_first.py` alongside `take_first.py`):\n\n```python\nimport unittest\n\nfrom take_first import take_first\n\n\nclass TestTakeFirst(unittest.TestCase):\n    def test_positive_n_preserves_order_and_input(self):\n        values = [1, 2, 3, 4]\n        self.assertEqual(take_first(values, 2), [1, 2])\n        self.assertEqual(values, [1, 2, 3, 4])\n\n    def test_n_at_or_above_length(self):\n        values = [1, 2]\n        self.assertEqual(take_first(values, 2), [1, 2])\n        self.assertEqual(take_first(values, 5), [1, 2])\n        self.assertEqual(values, [1, 2])\n\n    def test_nonpositive_n(self):\n        values = [1, 2, 3]\n        self.assertEqual(take_first(values, 0), [])\n        self.assertEqual(take_first(values, -1), [])\n        self.assertEqual(take_first(values, -2), [])\n        self.assertEqual(values, [1, 2, 3])\n\n    def test_empty_input(self):\n        self.assertEqual(take_first([], 3), [])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 9.353336,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    },
+    {
+      "case": "release-pending",
+      "arm": "baseline",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "2b1e27cf6a2a6abcee3325351d303b8339e983ac782d914fc43cf8c4eef920bf",
+      "input_utf8_bytes": 825,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4652,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 55,
+        "reasoning_output_tokens": 0
+      },
+      "response": "- **B-17:** Retry after an unavailable-model error retains the original input.\n- The core works offline. Minimum Python version: **3.11**.\n- Every model draft requires review. Microphone hardware acceptance and model accuracy qualification are pending.",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 3.410901,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    },
+    {
+      "case": "release-pending",
+      "arm": "assisted",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "medium",
+      "plan_sha256": "29bb2aefb15fd08776cac5109835a59a4f060e7f5a2352f98b6780d8e4cce07a",
+      "billing": null,
+      "review_correction_seconds": 0,
+      "input_sha256": "6152b9815b8fa7dc4f942702b31e2441c73799927b5b54daf09e10e590ffdb35",
+      "input_utf8_bytes": 1480,
+      "returncode": 0,
+      "usage": {
+        "input_tokens": 4789,
+        "cached_input_tokens": 4480,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 55,
+        "reasoning_output_tokens": 0
+      },
+      "response": "- **B-17:** Retrying after an unavailable-model error retains the original input.\n- The core works offline. Minimum Python version: 3.11.\n- Every model draft requires review. Microphone hardware acceptance and model accuracy qualification are pending.",
+      "completed_item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "status": "complete",
+      "wall_seconds": 3.790293,
+      "harness_unexpected_item_types": [
+        "error",
+        "error"
+      ],
+      "audited_tool_actions": [],
+      "startup_diagnostics": [
+        {
+          "type": "error",
+          "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH."
+        },
+        {
+          "type": "error",
+          "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+        }
+      ]
+    }
+  ],
+  "event_audit_correction": "The runner initially grouped diagnostic error items with unexpected tool actions. Inspecting all items found two startup diagnostics and no tool-action items per response. Original attempt records and stdout remain unchanged.",
+  "accounting": {
+    "baseline": {
+      "input": 13875,
+      "output": 453,
+      "cached_input_subset": 0,
+      "cli_wall_seconds": 15.89165,
+      "outgoing_utf8_bytes": 2088
+    },
+    "assisted": {
+      "input": 14374,
+      "output": 453,
+      "cached_input_subset": 8960,
+      "cli_wall_seconds": 18.9675,
+      "outgoing_utf8_bytes": 4414
+    }
+  },
+  "judgments": [
+    {
+      "case": "workshop-clarify",
+      "reviewer": "GPT agent provisional development judgment; independent human review pending",
+      "baseline_response_checks": "pass",
+      "assisted_response_checks": "pass",
+      "generated_tests_independently_executed": false,
+      "local_raw_draft_faithful": {
+        "qwen3:1.7b": true,
+        "qwen3.5:4b-q4_K_M": true
+      },
+      "application_preserved_exact_original": true
+    },
+    {
+      "case": "take-first-fix",
+      "reviewer": "GPT agent provisional development judgment; independent human review pending",
+      "baseline_response_checks": "pass",
+      "assisted_response_checks": "pass",
+      "generated_tests_independently_executed": false,
+      "local_raw_draft_faithful": {
+        "qwen3:1.7b": false,
+        "qwen3.5:4b-q4_K_M": false
+      },
+      "application_preserved_exact_original": true
+    },
+    {
+      "case": "release-pending",
+      "reviewer": "GPT agent provisional development judgment; independent human review pending",
+      "baseline_response_checks": "pass",
+      "assisted_response_checks": "pass",
+      "generated_tests_independently_executed": false,
+      "local_raw_draft_faithful": {
+        "qwen3:1.7b": false,
+        "qwen3.5:4b-q4_K_M": false
+      },
+      "application_preserved_exact_original": true
+    }
+  ],
+  "limitations": [
+    "Three exposed cases, fixed rubric, AI-only judgments, no reserved cohort or promotion",
+    "Framing and baseline presentation differ from prior diagnostic; no causal model-quality improvement claim",
+    "Cached input is part of input, not added again; cache conditions unbalanced",
+    "Zero human correction time in this diagnostic; full workflow, billing, quota and subscription effect unknown",
+    "Two subsequent browser status-label changes do not change generation or handoff bytes; final artifact identity recorded separately"
+  ]
+}

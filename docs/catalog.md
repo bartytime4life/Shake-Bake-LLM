@@ -2,7 +2,7 @@
 
 Updated December 21, 2026. See [Platform/Lab direction](platform-vision.md), [current status](current-status.md) and the [refresh record](documentation-refresh-2026-12-21.md). Dated reports, fixtures and receipts retain their original scope. Legal notices retain their terms.
 
-This inventory covers 159 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
+This inventory covers 163 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
 
 - [AGENTS.md](../AGENTS.md)
 - [CONTRIBUTING.md](../CONTRIBUTING.md)
@@ -15,6 +15,7 @@ This inventory covers 159 Markdown files in this source tree, including this cat
 - [benchmarks/external-recall/README.md](../benchmarks/external-recall/README.md)
 - [benchmarks/native-preparation/README.md](../benchmarks/native-preparation/README.md)
 - [benchmarks/platform-development-2026-12-21/README.md](../benchmarks/platform-development-2026-12-21/README.md)
+- [benchmarks/platform-handoff-development-2026-12-21/README.md](../benchmarks/platform-handoff-development-2026-12-21/README.md)
 - [benchmarks/task-lab/README.md](../benchmarks/task-lab/README.md)
 - [benchmarks/task-lab/fixtures/boundary/readme.md](../benchmarks/task-lab/fixtures/boundary/readme.md)
 - [benchmarks/task-lab/fixtures/concurrency/readme.md](../benchmarks/task-lab/fixtures/concurrency/readme.md)
@@ -93,11 +94,14 @@ This inventory covers 159 Markdown files in this source tree, including this cat
 - [docs/per-pc-calibration-ui.md](per-pc-calibration-ui.md)
 - [docs/per-pc-calibration.md](per-pc-calibration.md)
 - [docs/planning/source-record.md](planning/source-record.md)
+- [docs/platform-handoff-integrity-design.md](platform-handoff-integrity-design.md)
+- [docs/platform-handoff-integrity-validation-2026-12-21.md](platform-handoff-integrity-validation-2026-12-21.md)
 - [docs/platform-native-model-trial-2026-12-21.md](platform-native-model-trial-2026-12-21.md)
 - [docs/platform-phoenix-design.md](platform-phoenix-design.md)
 - [docs/platform-phoenix-validation-2026-12-21.md](platform-phoenix-validation-2026-12-21.md)
 - [docs/platform-phoenix.md](platform-phoenix.md)
 - [docs/platform-roadmap.md](platform-roadmap.md)
+- [docs/platform-teaching-and-gibberlink-design.md](platform-teaching-and-gibberlink-design.md)
 - [docs/platform-text-design.md](platform-text-design.md)
 - [docs/platform-text-validation-2026-12-21.md](platform-text-validation-2026-12-21.md)
 - [docs/platform-text.md](platform-text.md)

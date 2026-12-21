@@ -1,5 +1,23 @@
 # Current source, validation and delivery
 
+## Handoff integrity development candidate: dev42
+
+The [handoff correction](platform-handoff-integrity-design.md) constructs exact
+original context independently of model advice and preserves source line endings
+through browser copy with lossless JSON strings. Raw local suggestions remain
+visible and unverified; review v3 marks user-edited outgoing text as unverified.
+The [installed/native validation](platform-handoff-integrity-validation-2026-12-21.md)
+records 582 tests, real browser round trips and a new exposed local/GPT diagnostic.
+Provisional receiving checks passed on 3/3 originals and 3/3 complete assisted
+handoffs; raw drafts still failed faithfulness on two cases per local candidate.
+Both models remain unqualified, and observed context/time did not establish savings.
+
+The owner's latest [clarification](planning/source-record.md#owner-clarification-december-21-2026-teaching-store-and-gibberlink)
+adds a SQL teaching store and makes GibberLink the microphone's primary purpose.
+[Their design](platform-teaching-and-gibberlink-design.md) is planned; the existing
+English speech slice is auxiliary. No database or acoustic transport is shipped
+by this handoff correction. Full Platform/Lab acceptance remains open.
+
 ## Stage 3 development candidate: dev41
 
 The [original phoenix](platform-phoenix.md) preserves the owner-authorized image
