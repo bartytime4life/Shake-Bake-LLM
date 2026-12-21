@@ -16,7 +16,7 @@
 
 ## Open the app
 
-**Linux · Python 3.11+ · Development source `0.4.0.dev38`**
+**Linux · Python 3.11+ · Development source `0.4.0.dev39`**
 Start with evidence alone. Ollama is optional and off on a fresh installation.
 
 ```bash
@@ -28,6 +28,20 @@ cd Shake-Bake-LLM
 The launcher chooses a supported installed Python and opens `http://127.0.0.1:8421`. Keep its terminal running; stop it with **Ctrl+C**. Opening the HTML file directly shows launch instructions rather than starting the service. No model, package installation or download happens automatically.
 
 [Quickstart guide](docs/quickstart.md) · [Model setup](docs/pc-readiness-and-trials.md) · [Local data and scope](#local-data-and-scope)
+
+### Prepare your own text
+
+`./scripts/run-workbench --platform` opens the new text workspace. Type a request
+or choose small UTF-8 text files, then review the exact original or an editable
+local draft. Copy the reviewed text and open your existing Claude or ChatGPT chat
+when ready. No request is sent automatically and no API key is needed.
+
+Local drafts remain explicitly unqualified trials: launch with
+`--platform --allow-candidate-trials`, enable Local AI, refresh installed models
+and accept a trial. Original-only review needs no model. See the
+[text guide and limits](docs/platform-text.md), [one-page design](docs/platform-text-design.md)
+and [validation record](docs/platform-text-validation-2026-12-21.md).
+Voice, original phoenix effects and the integrated Lab remain later stages.
 
 ## Prepare locally, then paste into your main developer chat
 

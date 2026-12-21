@@ -53,6 +53,7 @@ class Controller:
         self.disabled = not self._preferences.enabled if self._preferences is not None else False
         self.allow_trials = allow_trials
         self.records = {}
+        self.text_records = {}
         self.inventory_status = {"state": "not_checked", "models": []}
         self._queue = queue.Queue(maxsize=32)
         try:
@@ -176,6 +177,44 @@ class Controller:
         return started
 
     def _handle(self, operation, payload):
+        if operation == "text_state":
+            recent = []
+            for identifier in list(self.text_records):
+                try:
+                    result = self._session.get_result(identifier)
+                except Refusal:
+                    del self.text_records[identifier]
+                    continue
+                recent.append({"task_id": identifier, "state": result["state"],
+                               "request_id": self.text_records[identifier]["request_id"]})
+            return {"version": __version__, "local_ai_enabled": not self.disabled and self._policy()["enabled"],
+                    "allow_candidate_trials": self.allow_trials, "recent": recent,
+                    "input_bytes_cap": 6000, "qualification": "unqualified_candidate"}
+        if operation == "text_start":
+            if self.disabled or not self.allow_trials or not self._policy()["enabled"]:
+                raise Refusal("candidate_trial_not_allowed")
+            if (not isinstance(payload, dict) or set(payload) != {"input", "candidate", "request_id"}
+                    or not isinstance(payload["request_id"], str) or not re.fullmatch(r"[a-f0-9]{32}", payload["request_id"])):
+                raise Refusal("invalid_text_request")
+            from .text_prepare import input_identity, validate_candidate
+            identity = input_identity(payload["input"])
+            validate_candidate(payload["candidate"], self.ollama_port)
+            for identifier, record in self.text_records.items():
+                if record["request_id"] == payload["request_id"]:
+                    if record["input_sha256"] != identity or record["candidate"] != payload["candidate"]:
+                        raise Refusal("text_request_id_conflict")
+                    result = self._session.get_result(identifier)
+                    return {"task_id": identifier, "state": result["state"], "mode": "platform_text_trial"}
+            result = self._session.start_text_task(payload["input"], payload["candidate"])
+            self.text_records[result["task_id"]] = {"request_id": payload["request_id"], "input_sha256": identity,
+                                                    "candidate": dict(payload["candidate"])}
+            while len(self.text_records) > 8:
+                del self.text_records[next(iter(self.text_records))]
+            return result
+        if operation in ("text_result", "text_cancel"):
+            if not isinstance(payload, str) or payload not in self.text_records:
+                raise Refusal("unknown_or_expired_task")
+            return self._session.get_result(payload) if operation == "text_result" else self._session.cancel_task(payload)
         if operation == "adapter":
             return self._adapter(payload)
         if operation == "connect_project":
@@ -212,7 +251,7 @@ class Controller:
                     {"project_id", "error_output", "command", "working_directory"})
                     or not isinstance(payload["project_id"], str) or payload["project_id"] not in self.projects):
                 raise Refusal("project_not_allowed")
-            for identifier in self.records:
+            for identifier in (*self.records, *self.text_records):
                 try:
                     if self._session.get_result(identifier)["state"] == "RUNNING":
                         raise Refusal("helper_busy")
@@ -266,7 +305,7 @@ class Controller:
                     failure = error
             self.disabled = failure is not None or not payload["enabled"]
             if self.disabled:
-                for identifier in self.records:
+                for identifier in (*self.records, *self.text_records):
                     try:
                         self._session.cancel_task(identifier)
                     except Refusal:
@@ -443,11 +482,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, {"error": "host_not_allowed"}); return
         path = urlsplit(self.path).path
         static = {"/": ("index.html", "text/html; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/optimizer.js": ("optimizer.js", "text/javascript; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/troubleshoot.js": ("troubleshoot.js", "text/javascript; charset=utf-8")}
+        static.update({"/platform": ("platform.html", "text/html; charset=utf-8"),
+                       "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
+                       "/platform.css": ("platform.css", "text/css; charset=utf-8")})
         for name in ("folder", "clock", "document", "copy", "download", "chevron-down", "map-pin", "x-mark"):
             static[f"/icons/{name}.svg"] = (f"icons/{name}.svg", "image/svg+xml")
         if path in static:
             name, mime = static[path]
-            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path=="/"); return
+            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path in ("/", "/platform")); return
         if not self._allowed():
             self._send(403, {"error": "session_required"}); return
         try:
@@ -456,6 +498,10 @@ class Handler(BaseHTTPRequestHandler):
                 state["csrf_token"] = self.server.csrf_token
                 state["shared_native"] = self.server.adapter_token is not None
                 self._send(200, state)
+            elif path == "/api/text/state":
+                self._send(200, {**self.server.controller.call("text_state"), "csrf_token": self.server.csrf_token})
+            elif re.fullmatch(r"/api/text/tasks/[a-f0-9]{32}", path):
+                self._send(200, self.server.controller.call("text_result", path.rsplit("/", 1)[-1]))
             elif re.fullmatch(r"/api/tasks/[a-f0-9]{32}", path):
                 self._send(200, self.server.controller.call("result", path.rsplit("/", 1)[-1]))
             else:
@@ -498,6 +544,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"result": value})
             elif path == "/api/tasks":
                 self._send(202, self.server.controller.call("start", payload))
+            elif path == "/api/text/tasks":
+                self._send(202, self.server.controller.call("text_start", payload))
+            elif re.fullmatch(r"/api/text/tasks/[a-f0-9]{32}/cancel", path) and payload == {}:
+                self._send(200, self.server.controller.call("text_cancel", path.split("/")[-2]))
             elif path == "/api/projects":
                 self._send(200, self.server.controller.call("connect_project", payload))
             elif path == "/api/troubleshoot":
@@ -527,6 +577,7 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8421)
     parser.add_argument("--ollama-port", type=int, default=11434)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--platform", action="store_true", help="Open the stage-1 text workspace; local drafts require acknowledged candidate trials")
     parser.add_argument("--state-dir", type=Path, help="Private settings directory outside approved source; defaults to XDG state storage")
     parser.add_argument("--allow-candidate-trials", action="store_true", help="Allow acknowledged pinned model trials; never qualifies a candidate")
     parser.add_argument("--connection-file", type=Path, help="Publish a private local adapter connection file outside inspected projects")
@@ -560,7 +611,7 @@ def main(argv=None):
             return 2
         if args.connection_file is not None:
             publication = ConnectionPublication(args.connection_file, server.server_port, server.adapter_token, projects.values())
-        url = f"http://127.0.0.1:{server.server_port}"
+        url = f"http://127.0.0.1:{server.server_port}" + ("/platform" if args.platform else "")
         print(f"Local: {url}", flush=True)
         if publication is not None:
             print("Private assistant connection file ready. Actual host integration remains unqualified.", flush=True)

@@ -2,6 +2,10 @@
 
 Owner-requested direction, December 21, 2026. This specification defines the next product, not shipped behavior. See [current status](current-status.md) for the existing app and [delivery plan](platform-roadmap.md) for acceptance gates.
 
+The [dev39 text workspace](platform-text.md) is the first development slice.
+Its implementation and [validation](platform-text-validation-2026-12-21.md) do
+not establish acceptance of the complete Platform/Lab vision below.
+
 ## Purpose
 
 Use the user's own hardware and an already installed, locally running Ollama chat model to prepare better requests for Claude and ChatGPT. Reduce total frontier-model tokens, repeated work and completion time while preserving user intent and final-answer quality. These are goals to measure, not guaranteed savings. Local inference has no per-request provider fee, but hardware, electricity, model licenses and frontier services have their own costs and terms.

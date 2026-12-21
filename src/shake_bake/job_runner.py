@@ -33,6 +33,16 @@ def main() -> int:
         from .worker import parse_json
         from pathlib import Path
         request = parse_json(raw.decode("utf-8"))
+        if isinstance(request, dict) and set(request) == {"text_input", "candidate", "port"}:
+            from .text_prepare import prepare, RUNNER_SECONDS
+            signal.alarm(RUNNER_SECONDS)
+            try:
+                result = prepare(request["text_input"], request["candidate"], port=request["port"])
+            except Refusal as refusal:
+                result = {"outcome": "DENY", "code": refusal.code}
+            sys.stdout.buffer.write(encode_result(result))
+            sys.stdout.buffer.flush()
+            return 0
         base = {"root", "task", "model", "port"}
         routed = base | {"policy_path", "task_kind", "disabled"}
         if not isinstance(request, dict) or set(request) not in (base, routed, routed | {"candidate"}):

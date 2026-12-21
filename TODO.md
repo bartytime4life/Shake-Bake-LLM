@@ -4,6 +4,20 @@
 
 Follow the [Platform rebuild plan](docs/platform-roadmap.md): text flow, local voice, phoenix animation, then unified Lab. These priorities extend the existing junior/main-developer workflow. All four stages need their own acceptance evidence; the detailed gates below remain applicable.
 
+Stage 1 now has a [dev39 text workspace](docs/platform-text.md) with exact
+originals, editable local trial drafts, deliberate copy/export and shared job
+ownership. [Its design and acceptance criteria](docs/platform-text-design.md)
+separate implemented mechanics from model quality and actual-user acceptance.
+[Validation](docs/platform-text-validation-2026-12-21.md) covers synthetic
+transport, process and browser checks. After owner-delegated model choice, an isolated cloud-disabled runtime completed
+source and installed drafting walkthroughs, retaining earlier timeouts and an
+owned-runner cancellation. Model quality remains unqualified. Next:
+
+- [ ] Broaden real-model cold/warm, unavailable-model, cancellation and changed-requirement trials. The observed local development walkthrough is partial acceptance evidence; daemon GPU cancellation remains unproved.
+- [ ] Independently review faithfulness and the text boundary before normal-use promotion; no candidate has been qualified by this implementation.
+- [ ] Complete keyboard/assistive-technology and representative-device acceptance; the recorded narrow-screen smoke is a bounded development check.
+- [ ] Design and implement stage 2 local speech with explicit backend, retention and hardware evidence, followed by original-art effects and unified Lab.
+
 Product priority: **local Ollama as junior developer → reviewed compact copy/paste handoff → ChatGPT or Claude as main developer**. The merged dev38 source centers this journey, versions the role prompt and labels evidence-only fallback. See [purpose and acceptance](docs/product-purpose.md) and [implementation checks](docs/junior-main-workflow-2026-11-11.md). The [frozen local screening](docs/junior-model-screening-2026-11-11.md) completed forty main attempts, but both candidates failed its quality gate. Next, independently review the judgments and investigate the comparison/injection failures in a separately frozen development experiment. A passing candidate still needs new reserved cases before comparing final quality, all cloud usage and total time against direct chat and evidence-only preparation; no model promotion or subscription-savings claim follows from mechanics.
 
 Updated November 11, 2026 for `0.4.0.dev38`. The practical workbench now supports explicitly connected folders, Python/pytest/Node.js/TypeScript error locations, owner-selected working folders, captured project identity, stale-result protection and a copyable debugging handoff. Explicit connection retry can renew an expired browser session without reloading or resubmitting work, preserving failed-run inputs in the open tab. Node AggregateError checks keep supported members with their own messages; unsupported nested members stay unread and visibly incomplete. These locate current evidence; an actual cause and repair still require investigation and validation. See [the failed-run guide](docs/failed-run-workflow.md).

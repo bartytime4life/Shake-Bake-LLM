@@ -1,6 +1,10 @@
 # Platform rebuild delivery plan
 
-December 21, 2026. [Product specification](platform-vision.md); [existing source status](current-status.md). Every stage below remains pending acceptance. This documentation update implements no product feature.
+December 21, 2026. [Product specification](platform-vision.md); [source status](current-status.md).
+The dev39 text workspace implements a development slice of stage 1; real-model
+and representative-user acceptance remain pending. Later stages are still plans.
+See its [design](platform-text-design.md), [run guide](platform-text.md) and
+[validation record](platform-text-validation-2026-12-21.md).
 
 | Order | Deliverable | Completion evidence |
 | --- | --- | --- |
@@ -10,6 +14,6 @@ December 21, 2026. [Product specification](platform-vision.md); [existing source
 | 4 | Unified Lab | Same pipeline, versioned presets, reproducible paired tests, latency/usage/quality records, failure retention and CSV/JSON/readable exports. |
 | Later | Optional direct provider API delivery | Explicit opt-in, secure keys, reviewed payload, provider accounting, recovery and current official integration documentation. |
 
-Before implementation, review the existing architecture and dependencies and record a one-page design of screens, data flow, choices and reused components. After each stage, record how to run it, checks actually performed, observed limitations and remaining acceptance work. Do not discard prior diagnostics, source integrity or evaluation evidence to simplify the UI.
+Before each implementation stage, review the existing architecture and dependencies and record a one-page design of screens, data flow, choices and reused components. After each stage, record how to run it, checks actually performed, observed limitations and remaining acceptance work. Do not discard prior diagnostics, source integrity or evaluation evidence to simplify the UI.
 
 Installed-model discovery and a recommended default must not bypass existing qualification gates. Evolve those gates deliberately with compatibility tests, visible unqualified status, owner control and safe fallback. Preserve separate development, model-quality, owner-PC, provider and release evidence.
