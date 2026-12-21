@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shake-and-bake-assistant"
-version = "0.4.0.dev42"
+version = "0.4.0.dev43"
 description = "Local Ollama junior developer handoffs for ChatGPT or Claude"
 readme = "README.md"
 license = "MIT"
@@ -19,6 +19,7 @@ mcp = ["mcp==2.3.0"]
 shake-bake = "shake_bake.cli:main"
 shake-bake-mcp = "shake_bake.mcp_server:main"
 shake-bake-ui = "shake_bake.gui:main"
+shake-bake-lab = "shake_bake.lab_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

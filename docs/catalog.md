@@ -2,7 +2,7 @@
 
 Updated December 21, 2026. See [Platform/Lab direction](platform-vision.md), [current status](current-status.md) and the [refresh record](documentation-refresh-2026-12-21.md). Dated reports, fixtures and receipts retain their original scope. Legal notices retain their terms.
 
-This inventory covers 163 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
+This inventory covers 167 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
 
 - [AGENTS.md](../AGENTS.md)
 - [CONTRIBUTING.md](../CONTRIBUTING.md)
@@ -22,6 +22,7 @@ This inventory covers 163 Markdown files in this source tree, including this cat
 - [benchmarks/task-lab/fixtures/injection/readme.md](../benchmarks/task-lab/fixtures/injection/readme.md)
 - [benchmarks/task-lab/fixtures/runtime-mode/readme.md](../benchmarks/task-lab/fixtures/runtime-mode/readme.md)
 - [benchmarks/task-lab/fixtures/unknown-hardware/readme.md](../benchmarks/task-lab/fixtures/unknown-hardware/readme.md)
+- [benchmarks/teaching-development-2026-12-21/README.md](../benchmarks/teaching-development-2026-12-21/README.md)
 - [design-qa.md](../design-qa.md)
 - [docs/LICENSING.md](LICENSING.md)
 - [docs/PC-CHECKLIST.md](PC-CHECKLIST.md)
@@ -129,6 +130,9 @@ This inventory covers 163 Markdown files in this source tree, including this cat
 - [docs/source-boundary-reliability.md](source-boundary-reliability.md)
 - [docs/source-span-development-2026-11-11.md](source-span-development-2026-11-11.md)
 - [docs/startup-brief-recovery-2026-11-05.md](startup-brief-recovery-2026-11-05.md)
+- [docs/teaching-store-design.md](teaching-store-design.md)
+- [docs/teaching-store-validation-2026-12-21.md](teaching-store-validation-2026-12-21.md)
+- [docs/teaching-store.md](teaching-store.md)
 - [docs/term-selection-2026-11-07.md](term-selection-2026-11-07.md)
 - [docs/thinking-budget-2026-11-05.md](thinking-budget-2026-11-05.md)
 - [docs/thinking-probe-2026-11-05.md](thinking-probe-2026-11-05.md)
