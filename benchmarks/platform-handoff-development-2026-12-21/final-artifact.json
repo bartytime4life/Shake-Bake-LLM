@@ -1,0 +1,20 @@
+{
+  "schema": "handoff_final_artifact_v1",
+  "version": "0.4.0.dev42",
+  "package_files": 56,
+  "payload_sha256": "f232eb8561d9cfd9c96a578d6833916675f5452fae7218abe8159b38584410a9",
+  "wheel_sha256": "ce958928b1dc4b1ad6627b3babd402220a6ecc41a09251dd68a5092b2b5c9277",
+  "source_python_312_tests": 582,
+  "installed_python_312_tests": 582,
+  "source_python_314_tests": 582,
+  "platform_event_checks": 12,
+  "voice_event_checks": 12,
+  "phoenix_event_checks": 7,
+  "sdk_stdio_tools": 5,
+  "sdk_model_calls": 0,
+  "sdk_cloud_calls": 0,
+  "installed_browser_final_original_copy_equals_pre_label_change": true,
+  "actual_microphone_test": false,
+  "acoustic_transport_implemented": false,
+  "teaching_store_implemented": false
+}

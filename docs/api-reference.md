@@ -24,7 +24,7 @@ return input content or run a model. The text view shares the existing
 | Method/path | Contract |
 | --- | --- |
 | `POST /api/text/tasks` | `request_id`: 32 lowercase hexadecimal characters; `input`: exact `text` and an `attachments` array of exact `name`/`text` strings; `candidate`: installed `model`, pinned `digest`, `acknowledged: true`. Requires enabled Local AI/policy and owner-enabled candidate trials. Returns HTTP 202 and an owned task ID/state. |
-| `GET /api/text/tasks/<task_id>` | Native state, exact original input and pinned model identity. A completed `DRAFT` includes `platform_text_v2`, its input hash, unverified draft/uncertainties, requested settings, reported local usage and elapsed time. Refused, cancelled or expired work never becomes a successful draft. |
+| `GET /api/text/tasks/<task_id>` | Native state, exact original input and pinned model identity. A completed dev42 `DRAFT` includes `platform_text_v3`, its input hash, raw unverified `model_draft`/`uncertainties`, `handoff_schema: platform_handoff_v1`, the application-built complete `draft`, requested settings, reported local usage and elapsed time. The parent reconstructs the handoff from its original input before accepting it. Refused, cancelled or expired work never becomes a successful draft. |
 | `POST /api/text/tasks/<task_id>/cancel` | `{}`; terminate/reap this app's runner if active. A completed task may already be done. Does not prove daemon work stopped. |
 
 Input is capped at 6,000 UTF-8 bytes of canonical JSON and eight text attachments;
@@ -39,6 +39,14 @@ Expiry, eviction or service restart ends this deduplication guarantee. Text and
 source tasks share one active child and eight retained handles. Text preparation
 does not add an MCP tool, approve a project, invoke commands or contact a provider.
 See [recovery and export semantics](platform-text.md).
+
+Dev42 embeds the exact original strings in JSON reference blocks so browser
+newline normalization cannot alter file line endings after decoding. It refuses
+an outgoing handoff above 96,000 UTF-8 bytes rather than clipping. The receiving
+model's context limit remains a separate concern. Review export `platform_review_v3`
+retains raw model result, original, outgoing text and applied voice history; its
+`context_status` distinguishes complete default, original-only and user-edited
+unverified context. Historical v1/v2 exports retain their original semantics.
 
 ### Platform voice tasks (dev40)
 
@@ -63,9 +71,10 @@ separate bounded result handles. No speech MCP tool is added.
 
 The three-minute worker deadline covers identity checks and transcription.
 Anonymous audio/output descriptors close when the owned worker ends, independently
-of browser polling. Browser JSON review exports now use `platform_review_v2` and
+of browser polling. The dev40 browser JSON review export used `platform_review_v2` and
 include explicitly applied raw/corrected voice history. Prior v1 exports remain
-historical files; neither format authorizes a command or claims provider usage.
+historical files; no review format authorizes a command or claims provider usage.
+Dev42 advances this to v3 as described in the text contract above.
 See [retention and recovery](platform-voice.md) and [validation limits](platform-voice-validation-2026-12-21.md).
 
 ### Existing source and service operations

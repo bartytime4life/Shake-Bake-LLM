@@ -56,6 +56,8 @@
         <div><label class="request-label" for="text-outgoing">Editable outgoing request</label><textarea id="text-outgoing" rows="14" spellcheck="false"></textarea><button type="button" class="text-button" id="text-use-original">Use exact original and files</button></div>
         <details open><summary>Exact original and selected files</summary><pre id="text-original-view"></pre></details>
       </div>
+      <p class="small muted">The outgoing context includes your original request and files. Line endings are encoded so they survive copying. Editing can remove that context; check your changes before sharing.</p>
+      <details id="text-local-suggestion" hidden><summary>Local suggestion (unverified)</summary><pre id="text-local-draft"></pre></details>
       <ul id="text-uncertainties" aria-label="Unverified model uncertainties"></ul>
       <details class="technical"><summary>Preparation details</summary><p id="text-measurements" class="small"></p><pre id="text-receipt"></pre></details>
       <div class="text-controls"><label for="text-destination">Continue in</label><select id="text-destination"><option>ChatGPT</option><option>Claude</option></select><button type="button" class="primary" id="text-copy">Copy reviewed request</button><button type="button" class="secondary" id="text-select">Select for manual copy</button><a id="text-open-chat" href="https://chatgpt.com/" target="_blank" rel="noreferrer noopener">Open ChatGPT</a></div>

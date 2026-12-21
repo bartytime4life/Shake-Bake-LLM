@@ -14,6 +14,8 @@ const flush = async () => { for (let i = 0; i < 15; i++) await Promise.resolve()
 
 class Element {
   constructor(id = "") { this.id = id; this.value = ""; this.textContent = ""; this.listeners = {}; this.children = []; this.files = []; this.checked = false; this.disabled = false; this.hidden = false; }
+  set value(value) { this._value = this.id === "text-outgoing" ? String(value).replace(/\r\n?/g, "\n") : value; }
+  get value() { return this._value; }
   addEventListener(name, callback) { (this.listeners[name] ||= []).push(callback); }
   async fire(name) { await Promise.all((this.listeners[name] || []).map(callback => callback({preventDefault() {}}))); }
   replaceChildren(...items) { this.children = items; }
@@ -31,7 +33,8 @@ async function harness(withVoice = false, withPhoenix = false) {
   const requests = [], timers = new Map(); let nextTimer = 0;
   const state = {csrf_token: "test", local_ai_enabled: true, allow_candidate_trials: true, recent: []};
   const h = {nodes, requests, state, start: null, read: null, clipboard: null, cancel: null, voiceHistory: [], phoenixEvents: []};
-  h.result = () => ({state: "DONE", outcome: "DRAFT", draft: "Synthetic local draft", uncertainties: [],
+  h.result = () => ({state: "DONE", outcome: "DRAFT", draft: "Synthetic complete outgoing context", model_draft: "Synthetic local draft", uncertainties: [],
+    design: "platform_text_v3", handoff_schema: "platform_handoff_v1",
     // Deliberately reorder keys, as the real Python validator does.
     original_input: {attachments: h.start.input.attachments, text: h.start.input.text},
     model: "synthetic:latest", digest, interpretation: "unverified", usage: {}, elapsed_ms: 1});
@@ -73,13 +76,22 @@ async function harness(withVoice = false, withPhoenix = false) {
 async function main() {
   let passed = 0;
   async function check(name, run) {await run(); passed++; console.log("PASS " + name);}
+  const context = outgoing => JSON.parse(outgoing.match(/^(?:`{3,}|~{3,})json\n([\s\S]*?)\n(?:`{3,}|~{3,})$/m)[1]);
   await check("Python key order does not reject the matching exact original", async () => {
     const h = await harness(); await h.ready(); await h.nodes["text-form"].fire("submit");
     assert.match(h.nodes["text-status"].textContent, /Draft ready/);
     assert.equal(h.nodes["text-review"].hidden, false);
     assert.equal(h.nodes["text-original-view"].textContent, "  Exact request 世界\n");
+    assert.equal(h.nodes["text-outgoing"].value, "Synthetic complete outgoing context");
+    assert.equal(h.nodes["text-local-draft"].textContent, "Synthetic local draft");
+    assert.equal(h.nodes["text-local-suggestion"].hidden, false);
     assert.match(h.nodes["text-measurements"].textContent, /input: unknown; output: unknown/);
     assert(h.requests.every(call => call.url.startsWith("/api/")));
+    await h.nodes["text-use-original"].fire("click");
+    assert.equal(h.nodes["text-local-suggestion"].hidden, true);
+    assert.equal(h.nodes["text-local-draft"].textContent, "");
+    assert.match(h.nodes["text-measurements"].textContent, /No local model draft is included/);
+    assert.doesNotMatch(h.nodes["text-measurements"].textContent, /No model ran/);
   });
   await check("late result cannot replace edited input", async () => {
     const h = await harness(); await h.ready(); h.read = deferred();
@@ -131,7 +143,7 @@ async function main() {
     const copying = h.nodes["text-copy"].fire("click");
     h.nodes["text-outgoing"].value = "Later outgoing edit"; await h.nodes["text-outgoing"].fire("input");
     h.clipboard.resolve(); await copying;
-    assert.equal(h.copied, "  Exact request 世界\n");
+    assert.equal(context(h.copied).text, "  Exact request 世界\n");
     assert.match(h.nodes["text-copy-status"].textContent, /Outgoing text edited/);
     assert.equal(h.phoenixEvents.filter(event => event.type === "copied").length, 0);
     h.clipboard = null; await h.nodes["text-copy"].fire("click");
@@ -150,6 +162,9 @@ async function main() {
     h.nodes["text-files"].files = [{name: "bad.txt", size: 1, arrayBuffer: async () => new Uint8Array([255]).buffer}];
     await h.nodes["text-files"].fire("change");
     assert.match(h.nodes["text-status"].textContent, /Files were not replaced/);
+    await h.nodes["text-original"].fire("click"); await h.nodes["text-copy"].fire("click");
+    assert.equal(context(h.copied).attachments[0].text, "\ufeffExact\r\n");
+    assert(!h.copied.includes("\r"), "Line endings must be losslessly encoded before textarea normalization");
     await h.nodes["text-form"].fire("submit");
     assert.equal(h.start.input.attachments[0].text, "\ufeffExact\r\n");
     assert.equal(h.start.input.attachments[0].name, "note.txt");
@@ -180,15 +195,28 @@ async function main() {
     h.voiceCallbacks.setState("ready"); assert.equal(h.phoenixEvents.at(-1).preparing, false);
     h.voiceCallbacks.setBusy(false); assert.equal(h.nodes["text-prepare"].disabled, false);
   });
-  await check("review v2 explicitly exports raw and corrected voice history and Discard removes metadata", async () => {
+  await check("review v3 exports exact context, edit status and corrected voice history", async () => {
     const h = await harness(true); await h.ready();
     h.voiceHistory = [{raw_transcript: "Recognized 4", corrected_transcript: "Requested 3", receipt: {interpretation: "unverified"}}];
     await h.nodes["text-original"].fire("click"); await h.nodes["text-export"].fire("click");
     const result = JSON.parse(await h.savedBlob.text());
-    assert.equal(result.schema, "platform_review_v2"); assert.deepEqual(result.voice_history, h.voiceHistory); assert.equal(result.provider_usage, null);
+    assert.equal(result.schema, "platform_review_v3"); assert.deepEqual(result.voice_history, h.voiceHistory); assert.equal(result.provider_usage, null);
+    assert.equal(result.context_status, "exact_original_only");
     const text = h.nodes["text-outgoing"].value; h.voiceHistory = []; h.voiceCallbacks.clearHistory();
     await h.nodes["text-export"].fire("click"); assert.deepEqual(JSON.parse(await h.savedBlob.text()).voice_history, []);
     assert.equal(h.nodes["text-outgoing"].value, text);
+    h.nodes["text-outgoing"].value = "User removed context"; await h.nodes["text-outgoing"].fire("input");
+    await h.nodes["text-export"].fire("click"); const edited = JSON.parse(await h.savedBlob.text());
+    assert.equal(edited.context_status, "user_edited_not_verified"); assert.equal(edited.edited, true);
+  });
+  await check("older raw-only result is refused while original review remains available", async () => {
+    const h = await harness(); await h.ready(); const result = h.result;
+    h.result = () => ({...result(), design: "platform_text_v2"});
+    await h.nodes["text-form"].fire("submit");
+    assert.match(h.nodes["text-status"].textContent, /Unsupported handoff format/);
+    assert(h.nodes["text-review"].hidden); assert(!h.nodes["text-original"].disabled);
+    await h.nodes["text-original"].fire("click");
+    assert.equal(context(h.nodes["text-outgoing"].value).text, h.nodes["text-input"].value);
   });
   console.log(`${passed} Platform event/transport checks passed; no browser or real model qualification.`);
 }

@@ -4,6 +4,16 @@
 
 Follow the [Platform rebuild plan](docs/platform-roadmap.md): text flow, local voice, phoenix animation, then unified Lab. These priorities extend the existing junior/main-developer workflow. All four stages need their own acceptance evidence; the detailed gates below remain applicable.
 
+Owner clarification, December 21: prioritize **GibberLink** for the microphone;
+English transcription remains auxiliary. Add a local SQLite teaching store to Lab
+for versioned cases, actual runs, critiques and reviewed local/frontier model
+contributions. [Architecture and acceptance](docs/platform-teaching-and-gibberlink-design.md)
+are planned; no acoustic implementation or automatic learning is claimed.
+
+- [x] Implement and validate the dev42 [handoff integrity correction](docs/platform-handoff-integrity-design.md), including installed browser line-ending round trip and a separately frozen local/GPT development diagnostic. [Evidence and remaining gates](docs/platform-handoff-integrity-validation-2026-12-21.md) do not qualify the models or whole-task benefit.
+- [ ] Implement the SQL store foundation, deliberate save/export/delete, revision and transaction validation; then connect the same Platform pipeline to Lab.
+- [ ] Pin and verify a local ggwave codec, then implement deliberate GibberLink packet encode/decode and media controls. Keep the owner's deferred hardware gate open.
+
 Stage 1 now has a [dev39 text workspace](docs/platform-text.md) with exact
 originals, editable local trial drafts, deliberate copy/export and shared job
 ownership. [Its design and acceptance criteria](docs/platform-text-design.md)

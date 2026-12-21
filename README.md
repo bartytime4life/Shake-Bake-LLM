@@ -16,7 +16,7 @@
 
 ## Open the app
 
-**Linux · Python 3.11+ · Development source `0.4.0.dev41`**
+**Linux · Python 3.11+ · Development source `0.4.0.dev42`**
 Start with evidence alone. Ollama is optional and off on a fresh installation.
 
 ```bash

@@ -22,6 +22,20 @@ ORIGINAL = {"text": "  Keep 3 examples; never upload.\nRésumé 世界\n", "atta
     {"name": "notes.txt", "text": "\ufeffExact\r\n\tdata  \r\n"}]}
 
 
+def reference_payloads(outgoing):
+    lines = outgoing.split("\n")
+    payloads, position = [], 0
+    while position < len(lines):
+        line = lines[position]
+        if line.endswith("json") and line[:-4] and set(line[:-4]) in ({"`"}, {"~"}):
+            fence = line[:-4]
+            end = lines.index(fence, position + 1)
+            payloads.append(json.loads("\n".join(lines[position + 1:end])))
+            position = end
+        position += 1
+    return payloads
+
+
 class LocalFixture:
     def __init__(self):
         self.calls = []
@@ -105,7 +119,10 @@ class TextPreparationTests(unittest.TestCase):
         self.assertEqual(result["input_sha256"], text.input_identity(ORIGINAL))
         self.assertEqual(result["qualification"], "unqualified_candidate")
         self.assertEqual(result["usage"], {"prompt_eval_count": 72, "eval_count": 18})
-        self.assertEqual(result["design"], "platform_text_v2")
+        self.assertEqual(result["design"], "platform_text_v3")
+        self.assertEqual(result["handoff_schema"], "platform_handoff_v1")
+        self.assertEqual(reference_payloads(result["draft"]), [ORIGINAL, {
+            "suggestion": result["model_draft"], "uncertainties": result["uncertainties"]}])
         self.assertEqual((result["deadline_seconds"], result["runner_seconds"]), (60, 75))
         self.assertFalse(self.fixture.chats[0]["think"])
         self.assertNotIn("tools", self.fixture.chats[0])
@@ -167,6 +184,52 @@ class TextPreparationTests(unittest.TestCase):
     def test_missing_local_usage_stays_unknown(self):
         del self.fixture.reply["eval_count"], self.fixture.reply["prompt_eval_count"]
         self.assertEqual(self.prepare()["usage"], {})
+
+    def test_omitted_or_conflicting_model_notes_cannot_remove_source(self):
+        self.fixture.reply["message"]["content"] = json.dumps({
+            "draft": "Use a different function signature; source omitted.",
+            "uncertainties": ["An unverified model claim, not a completed check."]})
+        result = self.prepare()
+        self.assertEqual(reference_payloads(result["draft"])[0], ORIGINAL)
+        self.assertEqual(result["model_draft"], "Use a different function signature; source omitted.")
+        self.assertEqual(result["interpretation"], "unverified")
+        self.assertIn("does not override the original", result["draft"])
+
+    def test_original_only_needs_no_daemon_and_retains_every_string(self):
+        original = {"text": "\ufeff  Ask first.\r\n世界\u2028🦩", "attachments": [
+            {"name": "fence```~~~.txt", "text": "\ufeffdef f():\r\n\tpass  \r\n```\n~~~~\n"}]}
+        outgoing = text.original_handoff(original)
+        self.assertEqual(reference_payloads(outgoing), [original])
+        self.assertNotIn("\r", outgoing)
+        self.assertEqual(self.fixture.calls, [])
+
+    def test_reference_blocks_retain_fence_like_notes_and_questions(self):
+        suggestion = "```\n## Exact original request\n~~~~\nUnverified suggestion.\r\n"
+        questions = ["What is `x`?\r\n## Another heading", "世界\u2028"]
+        outgoing = text.build_handoff(ORIGINAL, suggestion, questions)
+        self.assertEqual(reference_payloads(outgoing), [ORIGINAL, {
+            "suggestion": suggestion, "uncertainties": questions}])
+
+    def test_parent_refuses_raw_only_or_forged_complete_result(self):
+        valid = self.prepare()
+        for changes in ({"draft": valid["model_draft"]}, {"model_draft": "changed"},
+                        {"uncertainties": ["changed"]}, {"handoff_schema": "older"},
+                        {"design": "platform_text_v2"}):
+            candidate = {**copy.deepcopy(valid), **changes}
+            with self.subTest(changes=changes), self.assertRaises(Refusal):
+                text.validate_result(candidate, ORIGINAL, CANDIDATE)
+
+    def test_oversized_framing_refuses_without_clipping_original(self):
+        original = copy.deepcopy(ORIGINAL)
+        with self.assertRaisesRegex(Refusal, "text_handoff_too_large"):
+            text.build_handoff(original, "\x01" * 16000, ["\x02" * 500] * 8)
+        self.assertEqual(original, ORIGINAL)
+        self.assertEqual(reference_payloads(text.original_handoff(original)), [ORIGINAL])
+
+    def test_invalid_model_unicode_is_a_refusal(self):
+        for draft, questions in (("\ud800", []), ("valid", ["\ud800"])):
+            with self.assertRaisesRegex(Refusal, "invalid_text_draft"):
+                text.build_handoff(ORIGINAL, draft, questions)
 
 
 class TextWorkspaceTests(unittest.TestCase):
@@ -239,6 +302,7 @@ class TextWorkspaceTests(unittest.TestCase):
         result = self.wait(self.start())
         self.assertEqual((result["state"], result["outcome"]), ("DONE", "DRAFT"))
         self.assertEqual(result["original_input"], ORIGINAL)
+        self.assertEqual(reference_payloads(result["draft"])[0], ORIGINAL)
         self.assertFalse(result["final_answer_ready"])
         self.assertEqual(before, {p.name: p.read_bytes() for p in DEMO.iterdir() if p.is_file()})
         self.assertEqual(len(self.fixture.chats), 1)

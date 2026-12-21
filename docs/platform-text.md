@@ -5,6 +5,15 @@ first implementation of the [Platform roadmap](platform-roadmap.md), with its
 own [design](platform-text-design.md) and
 [validation limits](platform-text-validation-2026-12-21.md).
 
+Dev42 [handoff integrity](platform-handoff-integrity-design.md) changes the outgoing
+default: it includes the exact original request/files as lossless JSON strings
+and labels local advice as an unverified suggestion. Escaped line endings preserve
+CRLF, BOM and whitespace after decoding, including through browser copy. Inspect
+the raw suggestion separately. Editing the outgoing text may remove context;
+review v3 exports record that edited state as unverified. Original-only review
+uses the same exact-context format without model advice. No token-saving or
+model-qualification claim follows from this correction.
+
 ## Start
 
 ```sh
