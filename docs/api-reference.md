@@ -1,5 +1,7 @@
 # Local workbench HTTP reference
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 This is the internal loopback browser/bridge contract in dev37, not a public or multi-user API. `gui.py` binds `127.0.0.1`; use [official stdio/shared setup](shared-coordinator.md) for an assistant host. See [current status](current-status.md), [architecture](architecture.md) and [helper methods](helper-contract.md) for the corresponding source identity and boundaries.
 
 ## Browser session

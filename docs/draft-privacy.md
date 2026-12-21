@@ -1,5 +1,7 @@
 # Control browser task drafts
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current guidance for `0.4.0.dev37`. See [current status](current-status.md) for source, validation and delivery state. The [dev36 workbench review](workbench-usability-2026-11-11.md) and [dev37 recovery record](captured-report-recovery-2026-11-11.md) describe their scoped checks; the November 9 results below remain dated evidence.
 
 In **Prepare source brief → Options → Task draft**, **Save this task draft in this browser** controls whether the workbench remembers the current request, project and task type in browser storage. Saving is on by default unless this browser origin has a saved opt-out. These controls do not save the **Diagnose a failed run** form.

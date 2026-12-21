@@ -1,5 +1,7 @@
 # Per-PC model calibration
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Implementation status refreshed for the reviewed `0.4.0.dev37` source. See [current status](current-status.md) for source, validation and delivery identity, and [the workbench guide](visual-workbench.md) for active controls. Manual thinking-budget experiments and their limits remain in [evaluation status](evaluation-status.md); this documentation refresh adds no model trials, automatic tuning or changed worker settings.
 
 Explicit capability/model metadata checks and per-call runtime stability were introduced in dev6; see the dated [validation](validation-0.4.0.dev6.md). They remain implemented. **Options → Model details → This computer & selected model** offers **Check this computer** and **Check selected model**. The computer check reads bounded local metadata without commands or Ollama; the selected-model check requires Local AI on and sends no source or generation. Unknown VRAM, measured memory fit and task accuracy remain unknown.

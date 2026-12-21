@@ -1,5 +1,7 @@
 # Getting ready for an actual local-model trial
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Updated November 11, 2026 for the reviewed `0.4.0.dev38` code. Read [current
 status](current-status.md) for revision, hosted-check and installation states,
 and [evaluation status](evaluation-status.md) for dated owner-PC/model outcomes.

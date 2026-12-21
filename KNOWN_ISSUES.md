@@ -1,5 +1,7 @@
 # Known issues and release expectations
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](docs/platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Updated November 11, 2026 · applies to the 0.4.0.dev37 development build.
 
 This register applies to the documented source, with [current source/delivery identity and validation](docs/current-status.md) recorded separately. It separates implemented controls from open engineering work and unverified behavior. An open security qualification gap is not a confirmed exploitable vulnerability. No complete independent security audit, real-model accuracy qualification or production-readiness sign-off has been completed. Program tests cover specific contracts only; the [November 9 integration record](docs/publication-2026-11-09.md) remains historical evidence for that build.

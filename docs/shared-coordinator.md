@@ -1,5 +1,7 @@
 # Shared local coordinator
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Reviewed November 11, 2026 against the documented dev37 source candidate. [Current status](current-status.md) distinguishes that source from recorded main, hosted delivery and the owner's installed application. Shared Local AI persistence was introduced in dev7; see [preference boundaries](local-ai-preferences.md). The original dev4 evidence below retains its historical scope. SDK 2.3.0 transport and an [actual Codex evidence-only synthetic handoff/cancellation](codex-host-handoff.md) have separate scoped evidence; broader host behavior and actual Claude/consumer ChatGPT remain unqualified.
 
 Shared mode connects the GUI and prepared assistant adapter to one real owner-thread/controller and one routed HelperSession. Projects, single-job admission, captured results, task categories, model-policy gates and this session's pause state are shared. Native loopback and installed SDK clients are tested; actual-host qualification remains limited to the synthetic Codex check above.

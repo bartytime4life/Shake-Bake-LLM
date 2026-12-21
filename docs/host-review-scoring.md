@@ -1,5 +1,7 @@
 # Receipt-bound public host review
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current offline tooling guidance for the [documented source](current-status.md). It validates receipt/review identity; it does not supply a new host-quality result or refresh the historical public trials.
 
 `benchmarks/public_host_review.py` closes a reporting gap in the public

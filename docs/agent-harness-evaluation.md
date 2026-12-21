@@ -1,5 +1,7 @@
 # Shake & Bake harness evaluation plan
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Test whether a better handoff improves the completed task with the same main
 developer model. Use the [harness playbook](agent-harness-playbook.md) to choose
 one change. The first candidate is a compact brief that shows the primary

@@ -1,5 +1,7 @@
 # Draft model qualification questions
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](../docs/platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 This is an exposed development set, not a blind held-out benchmark. These prose questions are not a separate scored trial. Related runnable Task Lab cases now have retained model results in [evaluation status](../docs/evaluation-status.md). The expected findings below are grading keys; they must not be included in model prompts. Reserve new cases and different implementations for held-out qualification.
 
 The first two questions use the self-contained before/after guards in `task-lab/fixtures/change-review/`. The runnable ten-case set and separate grading keys are in `task-lab/`. These questions are development material, not a model-accuracy result.

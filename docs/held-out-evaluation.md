@@ -1,5 +1,7 @@
 # External evaluation datasets
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Guidance refreshed November 11, 2026. [Current build status](current-status.md)
 identifies the reviewed dev37 code and its mechanical verification;
 [evaluation status](evaluation-status.md) records development and previously

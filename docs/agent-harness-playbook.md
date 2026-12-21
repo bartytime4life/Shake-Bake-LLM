@@ -1,5 +1,7 @@
 # Shake & Bake agent harness playbook
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Shake & Bake prepares an inspectable local evidence packet. An optional Ollama
 junior developer drafts advice. The user reviews and manually transfers the
 brief to ChatGPT or Claude, where the main developer independently verifies

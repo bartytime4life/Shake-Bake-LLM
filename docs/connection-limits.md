@@ -1,5 +1,7 @@
 # Local web connection limits
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 The dev37 source retains the controls introduced in dev3 below. See [current status](current-status.md) for the reviewed source and later validation, and [the HTTP reference](api-reference.md) for current endpoints/authentication. These controls bound selected local-web failure modes; they are not a complete denial-of-service defense, a multi-user authorization boundary or a completed security qualification.
 
 ## Implemented behavior

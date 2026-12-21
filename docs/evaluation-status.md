@@ -1,5 +1,7 @@
 # Current evaluation status
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Updated November 11, 2026 for the reviewed `0.4.0.dev38` code. No local model profile is qualified for automatic selection.
 
 [Current build and verification status](current-status.md) separates the reviewed

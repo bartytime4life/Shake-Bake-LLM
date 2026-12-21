@@ -1,5 +1,7 @@
 # Visual workbench
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current guidance for `0.4.0.dev38`. [Current status](current-status.md) records the source, validation and delivery state. The [dev36 workbench review](workbench-usability-2026-11-11.md) and [dev37 capture-recovery record](captured-report-recovery-2026-11-11.md) retain dated checks, screenshots and qualification limits.
 
 The standalone workbench opens **Prepare source brief**, centered on an Ollama junior developer handoff for ChatGPT or Claude as the main developer. **Diagnose a failed run** is a supporting evidence-only job. The visible Local AI control and **Model details** expose model setup; see [the purpose and roles](product-purpose.md). It uses the recovered application's controller and bounded child, Python's standard library and bundled HTML/CSS/JavaScript/SVG. No external frontend service, fonts, icon service or business application is required. Exact source stays separate from optional, unverified model notes.

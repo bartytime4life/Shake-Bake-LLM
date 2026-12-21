@@ -1,5 +1,9 @@
 # Current source, validation and delivery
 
+## December 21, 2026 source observation
+
+This refresh is based on remote main `38d924a` (PR #80), reporting dev38, and includes optional local prompt preview and compact handoff documentation. The installed application was not changed or requalified. [Platform/Lab direction](platform-vision.md) is planned: no microphone capture/transcription, original phoenix asset/animation, unified Lab dashboard or direct cloud-provider client was found in this baseline. Existing benchmark tools are not the planned integrated Lab. Prior validation below belongs to its recorded revisions.
+
 This guide covers the merged `0.4.0.dev38` purpose-alignment source and its local model screening, and preserves earlier delivery observations below. Use the [quickstart](quickstart.md) to run it, [architecture](architecture.md) for boundaries and [evaluation status](evaluation-status.md) for model/host experiments. Historical counts and research remain attached to their original versions in the [documentation catalog](catalog.md).
 
 ## Current reviewed source and screening

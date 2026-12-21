@@ -1,5 +1,7 @@
 # Local AI across restarts
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current service behavior for the [documented dev38 source](current-status.md). Browser task drafts and model/layout choices are separate from this one persisted service setting; see [draft controls](draft-privacy.md).
 
 The normal GUI launch stores only the Local AI on/off choice in a private settings directory. A launch with no saved choice starts **off**. Turning it on is an explicit owner action; starting a task cannot turn it on. The GUI and shared adapter use the same service choice. Evidence-only tasks remain available while paused.

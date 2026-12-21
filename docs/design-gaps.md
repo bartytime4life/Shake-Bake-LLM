@@ -1,5 +1,7 @@
 # Gaps to resolve before calling the helper useful
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Open product/qualification gaps, refreshed for the reviewed `0.4.0.dev37` source. [Current status](current-status.md) records source, validation and delivery separately; [the workbench guide](visual-workbench.md) describes implemented controls. Explicit session folder connection, job-first failure/source workflows, actual shared preparation activity, draft saving/opt-out/clear and selected retry/reconnect repairs already exist. The gaps below are remaining limits, not a claim that these controls are missing.
 
 | Gap | Why it matters | Test or decision |

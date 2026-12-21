@@ -1,5 +1,7 @@
 # Goal-first model selection
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Implementation status refreshed for the reviewed `0.4.0.dev37` source. See [current status](current-status.md) for source/validation/delivery identity and [the workbench guide](visual-workbench.md) for active controls. The owner-controlled policy engine and `assist` CLI remain available. Automated setup, learned task classification, persisted per-PC calibration and independent model qualification remain pending. No real profile is qualified for automatic selection; the historical shortlist below is not a new recommendation.
 
 The user chooses the work and the desired quality. The system chooses a local model/profile only after that profile has qualified for the task. Accuracy is the default; speed and token counts cannot excuse unsupported answers or critical misses. Model confidence is not a selection certificate.

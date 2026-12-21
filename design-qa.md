@@ -1,5 +1,7 @@
 # Design QA
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](docs/platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 ## Current scope: 0.4.0.dev37
 
 The current workbench has two compact workflows, **Diagnose a failed run** and **Prepare source brief**. **Connect folder** sits beside each project selector and opens the shared connection form. Optional command/working-folder inputs are in **Run details (optional)**; general source-check limitations are in **Source-check boundaries**. Required caution, missing evidence and cutoff notices remain visible. A shared actual preparation notice and **View preparation** retain access to status and the existing Stop action across workflows.
