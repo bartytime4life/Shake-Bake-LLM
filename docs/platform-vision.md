@@ -6,6 +6,11 @@ The [dev39 text workspace](platform-text.md) and [dev40 voice preview](platform-
 are development slices. Their implementation and validation do not establish
 acceptance of the complete Platform/Lab vision below.
 
+December 21 implementation update: the owner supplied and authorized the original
+phoenix, now byte-preserved in the [dev41 art/effects slice](platform-phoenix.md).
+The original requirements below retain their intended acceptance scope; bounded
+development observations and open gates are in its [validation record](platform-phoenix-validation-2026-12-21.md).
+
 ## Purpose
 
 Use the user's own hardware and an already installed, locally running Ollama chat model to prepare better requests for Claude and ChatGPT. Reduce total frontier-model tokens, repeated work and completion time while preserving user intent and final-answer quality. These are goals to measure, not guaranteed savings. Local inference has no per-request provider fee, but hardware, electricity, model licenses and frontier services have their own costs and terms.

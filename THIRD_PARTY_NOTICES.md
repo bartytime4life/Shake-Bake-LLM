@@ -25,3 +25,15 @@ When vendoring or redistributing actual third-party code/binaries, add their exa
 ## Bundled interface icons
 
 Heroicons outline SVGs are bundled under their MIT license, copyright Tailwind Labs, Inc. The unmodified license is in `src/shake_bake/web/icons/LICENSE`. Assets were retrieved from immutable upstream revision `616b7a4dbbf3d011760af8066262cd5c6b3868f3`; no icon service or runtime dependency is used.
+
+## Original phoenix artwork
+
+The owner confirmed on December 21, 2026 that the original prototype's
+`src/shake_bake/web/phoenix.webp` is the intended original and may be included in
+the public repository and distributed with this app. The 2022 × 778 image is
+retained unchanged (236,966 bytes; SHA-256
+`2f87c4bc23b2a139a36e1dc0a524e49df386eb3e1dc5e8820d85a79bdc315e3f`).
+Effects are separate application layers. This records owner authorization for
+that inclusion/distribution; no artist identity, third-party attribution or
+additional artwork license was supplied or independently verified. It does not
+relicense the artwork as original application code.

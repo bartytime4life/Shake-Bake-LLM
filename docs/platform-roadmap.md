@@ -5,7 +5,12 @@ The dev39 text workspace implements a development slice of stage 1; real-model
 quality and representative-user acceptance remain pending. The dev40
 [voice preview](platform-voice.md) adds a development slice of stage 2, with
 [design](platform-voice-design.md) and [validation](platform-voice-validation-2026-12-21.md).
-Actual microphone acceptance remains pending. Stages 3 and 4 are still plans.
+Actual microphone acceptance remains pending. Stage 3 now has a dev41
+[original-art development slice](platform-phoenix.md), [design](platform-phoenix-design.md)
+and [validation](platform-phoenix-validation-2026-12-21.md); actual hidden-window,
+broader contention and representative-user acceptance remain open. Stage 4 is
+still planned. The [native model diagnostic](platform-native-model-trial-2026-12-21.md)
+retains current local/GPT responses and quality failures without model promotion.
 See its [design](platform-text-design.md), [run guide](platform-text.md) and
 [validation record](platform-text-validation-2026-12-21.md).
 

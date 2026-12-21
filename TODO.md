@@ -18,7 +18,17 @@ owned-runner cancellation. Model quality remains unqualified. Next:
 - [ ] Complete keyboard/assistive-technology and representative-device acceptance; the recorded narrow-screen smoke is a bounded development check.
 - [x] Implement the bounded stage 2 [local voice development slice](docs/platform-voice.md), with its [design](docs/platform-voice-design.md), explicit backend, correction and discard controls.
 - [ ] Complete actual microphone/browser/owner hardware acceptance, English recognition quality, representative-user correction and retention walkthroughs. The owner deferred the hardware test; synthetic and public-sample runs do not close it.
-- [ ] Deliver the original-art effects and unified Lab with their own designs and acceptance evidence.
+- [x] Implement the bounded stage 3 [original-art effects](docs/platform-phoenix.md), with preserved bytes, controllable motion, semantic states and a recorded installed development trial.
+- [ ] Complete real hidden-window/assistive-technology and broader counterbalanced inference-contention acceptance. The IAB visibility probes left `document.hidden=false`; synthetic hidden-state checks do not close that gate.
+- [ ] Deliver unified Lab with its own design and acceptance evidence.
+
+The [December 21 native diagnostic](docs/platform-native-model-trial-2026-12-21.md)
+completed six local drafts across two pinned Qwen models and six receiving GPT
+responses after two retained Claude authentication setup failures. AI review found
+faithful drafts in only two of six local cases; receiving responses met the fixed
+checks on 3/3 originals versus 1/3 unedited assisted requests. These exposed
+development cases do not promote a model or establish savings. Preserve exact
+source and intent in future handoff work; do not optimize away missing context.
 
 Product priority: **local Ollama as junior developer → reviewed compact copy/paste handoff → ChatGPT or Claude as main developer**. The merged dev38 source centers this journey, versions the role prompt and labels evidence-only fallback. See [purpose and acceptance](docs/product-purpose.md) and [implementation checks](docs/junior-main-workflow-2026-11-11.md). The [frozen local screening](docs/junior-model-screening-2026-11-11.md) completed forty main attempts, but both candidates failed its quality gate. Next, independently review the judgments and investigate the comparison/injection failures in a separately frozen development experiment. A passing candidate still needs new reserved cases before comparing final quality, all cloud usage and total time against direct chat and evidence-only preparation; no model promotion or subscription-savings claim follows from mechanics.
 
