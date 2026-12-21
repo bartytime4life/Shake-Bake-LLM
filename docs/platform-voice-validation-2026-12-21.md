@@ -83,3 +83,14 @@ are recorded with the draft PR rather than inferred from configured CI steps.
 Actual microphone and representative-user acceptance, recognition quality,
 independent boundary review, resource measurements, original-art animation,
 unified Lab and paired full-task quality/savings evidence remain open.
+
+## Hosted CI follow-up
+
+Initial head `20b8713` exposed a client-side race in the oversized-body HTTP test:
+three jobs returned BrokenPipeError while writing the deliberately oversized text
+request. The handler had already refused its Content-Length before reading a
+body. The corrected test sends only those headers, reads the actual 400 response
+and asserts `request_size`; the same large PCM payload still travels in full to
+the permitted voice route and must complete. No application limit or runtime
+boundary was weakened. Source/installed checks and the new hosted head are
+recorded separately from those retained failed runs.

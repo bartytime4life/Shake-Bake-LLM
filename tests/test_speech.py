@@ -294,8 +294,18 @@ time.sleep(20)
         self.addCleanup(thread.join, 2); self.addCleanup(server.server_close); self.addCleanup(server.shutdown)
         connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=3)
         self.addCleanup(connection.close)
-        def send(method, path, payload=None, headers=None):
-            connection.request(method, path, json.dumps(payload) if payload is not None else None, headers or {})
+        def send(method, path, payload=None, headers=None, *, headers_only=False):
+            body = json.dumps(payload) if payload is not None else None
+            if headers_only:
+                # An oversized length is refused before reading the body. Do not
+                # race that early close by eagerly sending a large test payload.
+                connection.putrequest(method, path)
+                for name, value in (headers or {}).items():
+                    connection.putheader(name, value)
+                connection.putheader("Content-Length", str(len(body.encode("utf-8"))))
+                connection.endheaders()
+            else:
+                connection.request(method, path, body, headers or {})
             response = connection.getresponse(); return response.status, response, response.read()
         status, response, _ = send("GET", "/platform")
         self.assertEqual(status, 200)
@@ -305,7 +315,9 @@ time.sleep(20)
         self.assertIn("microphone=(self)", response.getheader("Permissions-Policy"))
         self.assertEqual(send("POST", "/api/voice/tasks", request())[0], 403)
         self.assertEqual(send("POST", "/api/voice/tasks", request(), {**auth, "Origin": "https://example.invalid"})[0], 403)
-        self.assertEqual(send("POST", "/api/text/tasks", request(b"\0\1"*200000), auth)[0], 400)
+        status, _, raw = send("POST", "/api/text/tasks", request(b"\0\1"*200000), auth, headers_only=True)
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(raw)["error"], "request_size")
         status, _, raw = send("POST", "/api/voice/tasks", request(b"\0\1"*200000), auth)
         self.assertEqual(status, 202, raw)
         identifier = json.loads(raw)["task_id"]
