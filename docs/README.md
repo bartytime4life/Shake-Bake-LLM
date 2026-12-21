@@ -1,5 +1,9 @@
 # Documentation guide
 
+The dev40 [local voice preview](platform-voice.md), [one-page design](platform-voice-design.md)
+and [validation record](platform-voice-validation-2026-12-21.md) extend text input
+without claiming actual microphone or recognition-quality acceptance.
+
 ## December 21 Platform and Lab direction
 
 Start with [product specification](platform-vision.md), [staged delivery plan](platform-roadmap.md) and [current implementation status](current-status.md). The [engineering manual](wiki/Home.md) follows a synthetic failure through [source selection](wiki/Evidence.md), [session recovery](wiki/Session-Protocol.md) and [verification](wiki/Verification.md). Existing operating instructions remain valid for the text/source workbench; dated records are preserved as evidence, not rewritten as current results.

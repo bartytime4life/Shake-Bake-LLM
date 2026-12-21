@@ -1,8 +1,8 @@
 # Local workbench HTTP reference
 
-**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; text and voice are development slices; microphone acceptance, phoenix effects and unified Lab remain open.
 
-This is the internal loopback browser/bridge contract in dev39, not a public or multi-user API. `gui.py` binds `127.0.0.1`; use [official stdio/shared setup](shared-coordinator.md) for an assistant host. See [current status](current-status.md), [architecture](architecture.md) and [helper methods](helper-contract.md) for the corresponding source identity and boundaries.
+This is the internal loopback browser/bridge contract in dev40, not a public or multi-user API. `gui.py` binds `127.0.0.1`; use [official stdio/shared setup](shared-coordinator.md) for an assistant host. See [current status](current-status.md), [architecture](architecture.md) and [helper methods](helper-contract.md) for the corresponding source identity and boundaries.
 
 ## Browser session
 
@@ -39,6 +39,34 @@ Expiry, eviction or service restart ends this deduplication guarantee. Text and
 source tasks share one active child and eight retained handles. Text preparation
 does not add an MCP tool, approve a project, invoke commands or contact a provider.
 See [recovery and export semantics](platform-text.md).
+
+### Platform voice tasks (dev40)
+
+Voice uses the same browser authentication/CSRF boundary. Both speech launch
+paths are selected by the owner, never by an HTTP request or model output.
+
+| Method/path | Contract |
+| --- | --- |
+| `GET /api/voice/state` | Configured backend's names/hashes/fixed settings or `null`, Local AI gate, duration/retention bounds and recent task/request IDs. No audio/transcript or absolute backend paths. |
+| `POST /api/voice/tasks` | Exact `request_id` (32 lowercase hex) and `audio` object with `format: "pcm_s16le"`, integer `sample_rate: 16000`, integer `channels: 1`, and strict `pcm_base64`. Between 0.25 and 120 seconds. Local AI/policy must be enabled and no other service job active. HTTP 202 returns task ID/state. |
+| `GET /api/voice/tasks/<task_id>` | `RUNNING`/`CANCELLING`, or terminal `DONE`/`ERROR`/`TIMED_OUT`/`DISCARDED`, code and `audio_discarded`. Only a successful unverified result includes `transcript` and pinned backend receipt. |
+| `POST /api/voice/tasks/<task_id>/discard` | `{}`; remove transcript content, request owned-process cancellation and return its current cleanup state. `CANCELLING` is not yet confirmed cleanup. |
+
+Only the exact voice start route accepts the larger, bounded base64-PCM body.
+Other routes keep their previous request budgets. No audio path, command or
+backend argument is accepted in a body. A retained request ID with identical PCM
+is deduplicated; conflicting PCM is refused. There are at most eight speech
+handles, expired by a sweeper five minutes after completion. Expiry/eviction or
+restart ends deduplication. Speech shares the controller's active-work gate and
+Local AI pause with source/text/troubleshooting/shared starts, while retaining
+separate bounded result handles. No speech MCP tool is added.
+
+The three-minute worker deadline covers identity checks and transcription.
+Anonymous audio/output descriptors close when the owned worker ends, independently
+of browser polling. Browser JSON review exports now use `platform_review_v2` and
+include explicitly applied raw/corrected voice history. Prior v1 exports remain
+historical files; neither format authorizes a command or claims provider usage.
+See [retention and recovery](platform-voice.md) and [validation limits](platform-voice-validation-2026-12-21.md).
 
 ### Existing source and service operations
 

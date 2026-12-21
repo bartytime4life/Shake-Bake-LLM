@@ -1,6 +1,6 @@
 # Develop and verify
 
-**Product direction (December 21, 2026):** see the [Platform and Lab specification](docs/platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](docs/platform-vision.md). The [voice preview](docs/platform-voice.md) is a development slice; phoenix effects, unified Lab and microphone acceptance remain open.
 
 Use Linux and Python 3.11+. The examples use Python 3.12 explicitly; an unsupported default `python3` can produce misleading failures. The core uses only the standard library; tests use temporary synthetic projects and simulated model services. No Ollama installation, cloud account, optional SDK or other application is needed for core checks. [Current status](docs/current-status.md) pins the documented dev37 source and separates previous validation, merge and installed state.
 
@@ -11,7 +11,10 @@ PYTHONPATH=src python3.12 -B benchmarks/evaluate_selection.py
 PYTHONPATH=src python3.12 -B benchmarks/run_task_lab.py --evidence-only
 node --check src/shake_bake/web/app.js
 node --check src/shake_bake/web/platform.js
+node --check src/shake_bake/web/voice.js
+node --check src/shake_bake/web/voice-worklet.js
 node scripts/platform_state_test.cjs
+node scripts/voice_state_test.cjs
 node --check src/shake_bake/web/troubleshoot.js
 node scripts/frontend_smoke.cjs
 node scripts/file_launch_test.cjs

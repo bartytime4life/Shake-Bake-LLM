@@ -2,7 +2,10 @@
 
 December 21, 2026. [Product specification](platform-vision.md); [source status](current-status.md).
 The dev39 text workspace implements a development slice of stage 1; real-model
-and representative-user acceptance remain pending. Later stages are still plans.
+quality and representative-user acceptance remain pending. The dev40
+[voice preview](platform-voice.md) adds a development slice of stage 2, with
+[design](platform-voice-design.md) and [validation](platform-voice-validation-2026-12-21.md).
+Actual microphone acceptance remains pending. Stages 3 and 4 are still plans.
 See its [design](platform-text-design.md), [run guide](platform-text.md) and
 [validation record](platform-text-validation-2026-12-21.md).
 

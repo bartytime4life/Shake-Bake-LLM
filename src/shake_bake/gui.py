@@ -41,7 +41,10 @@ CONTROLLER_TIMEOUT_SECONDS = 8
 class Controller:
     """One persistent owner thread supervises children across short HTTP requests."""
 
-    def __init__(self, projects, policy_path=DEFAULT_POLICY, port=11434, *, allow_trials=False, state_directory=None):
+    def __init__(self, projects, policy_path=DEFAULT_POLICY, port=11434, *, allow_trials=False, state_directory=None,
+                 speech_executable=None, speech_model=None):
+        if (speech_executable is None) != (speech_model is None):
+            raise Refusal("speech_configuration_pair_required")
         self.projects = dict(projects)
         self.project_labels = {name: name.replace("-", " ").title() for name in projects}
         self._protected_paths = [Path(policy_path).resolve()]
@@ -66,6 +69,17 @@ class Controller:
         # those exact roots for browser state and failure checks too; retaining
         # a launch-time symlink here would disagree with the source-brief scope.
         self.projects = self._session.approved_project_roots()
+        try:
+            from .speech import SpeechBackend, SpeechSession
+            backend = SpeechBackend(speech_executable, speech_model, roots=self.projects.values()) if speech_executable else None
+            self._speech = SpeechSession(backend, self._session._scratch)
+            if backend:
+                self._protected_paths.extend(backend.paths)
+        except Exception:
+            self._session.close()
+            if self._preferences is not None:
+                self._preferences.close()
+            raise
         self._thread = threading.Thread(target=self._run, daemon=True, name="shake-bake-owner")
         self._thread.start()
 
@@ -77,17 +91,25 @@ class Controller:
                     break
                 future, operation, payload = item
                 if not future.set_running_or_notify_cancel():
+                    item = future = payload = None
                     continue
                 try:
                     future.set_result(self._handle(operation, payload))
                 except Exception as error:
                     future.set_exception(error)
+                finally:
+                    # Do not retain the previous request (including voice PCM)
+                    # in an idle owner-thread frame while waiting for new work.
+                    item = future = payload = None
         finally:
             try:
-                self._session.close()
+                self._speech.close()
             finally:
-                if self._preferences is not None:
-                    self._preferences.close()
+                try:
+                    self._session.close()
+                finally:
+                    if self._preferences is not None:
+                        self._preferences.close()
 
     def call(self, operation, payload=None):
         if not self._thread.is_alive():
@@ -169,6 +191,8 @@ class Controller:
         candidate = payload.get("candidate")
         if candidate is not None and (not self.allow_trials or self.disabled or not self._policy()["enabled"]):
             raise Refusal("candidate_trial_not_allowed")
+        if self._speech.busy():
+            raise Refusal("helper_busy")
         started = self._session.start_task(payload["project_id"], payload["task"], task_kind=payload["task_kind"], disabled=self.disabled, candidate=candidate)
         self.records[started["task_id"]] = {"project_id": payload["project_id"], "task_kind": payload["task_kind"],
                                            "task": payload["task"], "created": time.time(), "entry_point": entry_point}
@@ -177,6 +201,23 @@ class Controller:
         return started
 
     def _handle(self, operation, payload):
+        if operation == "voice_state":
+            return {**self._speech.state(), "local_ai_enabled": not self.disabled and self._policy()["enabled"]}
+        if operation == "voice_start":
+            if self.disabled or not self._policy()["enabled"]:
+                raise Refusal("local_ai_disabled")
+            for identifier in (*self.records, *self.text_records):
+                try:
+                    if self._session.get_result(identifier)["state"] == "RUNNING":
+                        raise Refusal("helper_busy")
+                except Refusal as error:
+                    if error.code == "helper_busy":
+                        raise
+            return self._speech.start(payload)
+        if operation == "voice_result":
+            return self._speech.get(payload)
+        if operation == "voice_discard":
+            return self._speech.discard(payload)
         if operation == "text_state":
             recent = []
             for identifier in list(self.text_records):
@@ -205,6 +246,8 @@ class Controller:
                         raise Refusal("text_request_id_conflict")
                     result = self._session.get_result(identifier)
                     return {"task_id": identifier, "state": result["state"], "mode": "platform_text_trial"}
+            if self._speech.busy():
+                raise Refusal("helper_busy")
             result = self._session.start_text_task(payload["input"], payload["candidate"])
             self.text_records[result["task_id"]] = {"request_id": payload["request_id"], "input_sha256": identity,
                                                     "candidate": dict(payload["candidate"])}
@@ -246,6 +289,8 @@ class Controller:
             return {**descriptor, "project_id": name, "label": label, "read_only": True,
                     "persistent": False}
         if operation == "troubleshoot":
+            if self._speech.busy():
+                raise Refusal("helper_busy")
             if (not isinstance(payload, dict) or set(payload) not in (
                     {"project_id", "error_output", "command"},
                     {"project_id", "error_output", "command", "working_directory"})
@@ -305,6 +350,7 @@ class Controller:
                     failure = error
             self.disabled = failure is not None or not payload["enabled"]
             if self.disabled:
+                self._speech.pause()
                 for identifier in (*self.records, *self.text_records):
                     try:
                         self._session.cancel_task(identifier)
@@ -449,6 +495,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "microphone=(self), camera=(), display-capture=()")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
             self.send_header("Set-Cookie", f"{self.server.session_cookie_name}={self.server.session_token}; HttpOnly; SameSite=Strict; Path=/")
@@ -484,6 +531,8 @@ class Handler(BaseHTTPRequestHandler):
         static = {"/": ("index.html", "text/html; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/optimizer.js": ("optimizer.js", "text/javascript; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/troubleshoot.js": ("troubleshoot.js", "text/javascript; charset=utf-8")}
         static.update({"/platform": ("platform.html", "text/html; charset=utf-8"),
                        "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
+                       "/voice.js": ("voice.js", "text/javascript; charset=utf-8"),
+                       "/voice-worklet.js": ("voice-worklet.js", "text/javascript; charset=utf-8"),
                        "/platform.css": ("platform.css", "text/css; charset=utf-8")})
         for name in ("folder", "clock", "document", "copy", "download", "chevron-down", "map-pin", "x-mark"):
             static[f"/icons/{name}.svg"] = (f"icons/{name}.svg", "image/svg+xml")
@@ -502,6 +551,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {**self.server.controller.call("text_state"), "csrf_token": self.server.csrf_token})
             elif re.fullmatch(r"/api/text/tasks/[a-f0-9]{32}", path):
                 self._send(200, self.server.controller.call("text_result", path.rsplit("/", 1)[-1]))
+            elif path == "/api/voice/state":
+                self._send(200, self.server.controller.call("voice_state"))
+            elif re.fullmatch(r"/api/voice/tasks/[a-f0-9]{32}", path):
+                self._send(200, self.server.controller.call("voice_result", path.rsplit("/", 1)[-1]))
             elif re.fullmatch(r"/api/tasks/[a-f0-9]{32}", path):
                 self._send(200, self.server.controller.call("result", path.rsplit("/", 1)[-1]))
             else:
@@ -525,7 +578,11 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
                 raise Refusal("json_required")
             length = int(self.headers.get("Content-Length", "0"))
-            request_limit = MAX_FAILURE_INPUT_BYTES if urlsplit(self.path).path == "/api/troubleshoot" else MAX_TASK_INPUT_BYTES
+            path = urlsplit(self.path).path
+            request_limit = MAX_FAILURE_INPUT_BYTES if path == "/api/troubleshoot" else MAX_TASK_INPUT_BYTES
+            if path == "/api/voice/tasks":
+                from .speech import MAX_REQUEST_BYTES
+                request_limit = MAX_REQUEST_BYTES
             if not 0 < length <= request_limit:
                 raise Refusal("request_size")
             self.connection.settimeout(3)
@@ -546,6 +603,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(202, self.server.controller.call("start", payload))
             elif path == "/api/text/tasks":
                 self._send(202, self.server.controller.call("text_start", payload))
+            elif path == "/api/voice/tasks":
+                self._send(202, self.server.controller.call("voice_start", payload))
+            elif re.fullmatch(r"/api/voice/tasks/[a-f0-9]{32}/discard", path) and payload == {}:
+                self._send(200, self.server.controller.call("voice_discard", path.split("/")[-2]))
             elif re.fullmatch(r"/api/text/tasks/[a-f0-9]{32}/cancel", path) and payload == {}:
                 self._send(200, self.server.controller.call("text_cancel", path.split("/")[-2]))
             elif path == "/api/projects":
@@ -577,7 +638,9 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8421)
     parser.add_argument("--ollama-port", type=int, default=11434)
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--platform", action="store_true", help="Open the stage-1 text workspace; local drafts require acknowledged candidate trials")
+    parser.add_argument("--platform", action="store_true", help="Open the Platform workspace; local drafts require acknowledged candidate trials")
+    parser.add_argument("--speech-executable", type=Path, help="Absolute path to trusted local whisper.cpp whisper-cli; requires --speech-model")
+    parser.add_argument("--speech-model", type=Path, help="Absolute path to local GGML speech weights; no automatic download")
     parser.add_argument("--state-dir", type=Path, help="Private settings directory outside approved source; defaults to XDG state storage")
     parser.add_argument("--allow-candidate-trials", action="store_true", help="Allow acknowledged pinned model trials; never qualifies a candidate")
     parser.add_argument("--connection-file", type=Path, help="Publish a private local adapter connection file outside inspected projects")
@@ -587,6 +650,8 @@ def main(argv=None):
         parser.error("--port and --ollama-port must be between 1 and 65535")
     if args.adapter_project and args.connection_file is None:
         parser.error("--adapter-project requires --connection-file")
+    if (args.speech_executable is None) != (args.speech_model is None):
+        parser.error("--speech-executable and --speech-model must be provided together")
     projects = {"starter-demo": DEMO}
     for entry in args.project or []:
         name, separator, path = entry.partition("=")
@@ -595,7 +660,8 @@ def main(argv=None):
         projects[name] = Path(path)
     try:
         controller = Controller(projects, args.policy, args.ollama_port, allow_trials=args.allow_candidate_trials,
-                                state_directory=args.state_dir if args.state_dir is not None else default_state_directory())
+                                state_directory=args.state_dir if args.state_dir is not None else default_state_directory(),
+                                speech_executable=args.speech_executable, speech_model=args.speech_model)
         if args.connection_file is not None:
             controller._protected_paths.append(args.connection_file.resolve())
     except Refusal as error:

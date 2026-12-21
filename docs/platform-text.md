@@ -98,10 +98,14 @@ is included in the destination URL. Clipboard success does not establish deliver
 
 **Save reviewed text** exports that editor. **Save original & review as JSON**
 also preserves the exact captured input, model receipt, edited flag and unknown
-provider usage. Review exports before sharing.
+provider usage. In dev40 its `platform_review_v2` schema additionally preserves
+raw/corrected voice entries explicitly added to the request. Review exports
+before sharing. [Voice retention and discard](platform-voice.md) are separate
+from the typed-text path.
 
 Preparation details distinguish elapsed local time and daemon-reported local
 token counts. Missing counts stay unknown. No provider call is made, so there is
-no provider usage receipt or evidence of total-conversation savings. Voice, original
+no provider usage receipt or evidence of total-conversation savings. The
+[voice development preview](platform-voice.md) extends this path in dev40. Original
 phoenix effects, hardware-aware suggestions, integrated Lab, cross-tab coordination,
 durable recovery and direct API delivery remain outside this slice.

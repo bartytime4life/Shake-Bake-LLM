@@ -17,6 +17,13 @@ output/
 *.gguf
 *.safetensors
 *.onnx
+ggml-*.bin
+*.wav
+*.pcm
+*.webm
+*.m4a
+*.mp3
+*.ogg
 *connection*.json
 
 # Private workstation settings, credentials and signing material

@@ -2,9 +2,9 @@
 
 Owner-requested direction, December 21, 2026. This specification defines the next product, not shipped behavior. See [current status](current-status.md) for the existing app and [delivery plan](platform-roadmap.md) for acceptance gates.
 
-The [dev39 text workspace](platform-text.md) is the first development slice.
-Its implementation and [validation](platform-text-validation-2026-12-21.md) do
-not establish acceptance of the complete Platform/Lab vision below.
+The [dev39 text workspace](platform-text.md) and [dev40 voice preview](platform-voice.md)
+are development slices. Their implementation and validation do not establish
+acceptance of the complete Platform/Lab vision below.
 
 ## Purpose
 

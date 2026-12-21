@@ -33,7 +33,10 @@ jobs:
           node --check src/shake_bake/web/app.js
           node --check src/shake_bake/web/troubleshoot.js
           node --check src/shake_bake/web/platform.js
+          node --check src/shake_bake/web/voice.js
+          node --check src/shake_bake/web/voice-worklet.js
           node scripts/platform_state_test.cjs
+          node scripts/voice_state_test.cjs
           node scripts/frontend_smoke.cjs
           node scripts/file_launch_test.cjs
           node scripts/model_readiness_test.cjs
@@ -71,6 +74,7 @@ jobs:
           node "$GITHUB_WORKSPACE/scripts/request_timeout_test.cjs" /tmp/shake-bake-installed/lib/python3.12/site-packages/shake_bake/web/app.js
           node "$GITHUB_WORKSPACE/scripts/file_launch_test.cjs" /tmp/shake-bake-installed/lib/python3.12/site-packages/shake_bake/web/app.js
           node "$GITHUB_WORKSPACE/scripts/platform_state_test.cjs" /tmp/shake-bake-installed/lib/python3.12/site-packages/shake_bake/web/platform.js
+          node "$GITHUB_WORKSPACE/scripts/voice_state_test.cjs" /tmp/shake-bake-installed/lib/python3.12/site-packages/shake_bake/web
       - name: Verify optional official SDK over stdio and shared service
         run: |
           /tmp/shake-bake-installed/bin/python -m pip install --require-hashes -r requirements/mcp.lock
