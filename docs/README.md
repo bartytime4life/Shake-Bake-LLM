@@ -2,7 +2,7 @@
 
 ## December 21 Platform and Lab direction
 
-Start with [product specification](platform-vision.md), [staged delivery plan](platform-roadmap.md) and [current implementation status](current-status.md). [Wiki source pages](wiki/Home.md) mirror this distinction. Existing operating instructions remain valid for the text/source workbench; dated records are preserved as evidence, not rewritten as current results.
+Start with [product specification](platform-vision.md), [staged delivery plan](platform-roadmap.md) and [current implementation status](current-status.md). The [engineering manual](wiki/Home.md) follows a synthetic failure through [source selection](wiki/Evidence.md), [session recovery](wiki/Session-Protocol.md) and [verification](wiki/Verification.md). Existing operating instructions remain valid for the text/source workbench; dated records are preserved as evidence, not rewritten as current results.
 
 Start with [the quickstart](quickstart.md), [failed-run source checks](failed-run-workflow.md) and the root [README](../README.md). [Current source/delivery status](current-status.md) identifies the merged dev38 source, its model screening and earlier baseline observations, the recorded main state and the boundaries of code, CI, installed and real-machine evidence. [TODO](../TODO.md), [Known Issues](../KNOWN_ISSUES.md) and [evaluation status](evaluation-status.md) distinguish implemented behavior, measured results and remaining work. The [complete catalog](catalog.md) covers all 135 documentation/text files, including plans, research and fixed inputs. Dated reports
 below retain the exact scope of earlier checks; an older test count or pending

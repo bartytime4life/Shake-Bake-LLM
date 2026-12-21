@@ -1,6 +1,7 @@
 ![Shake & Bake — Prepare on your PC. Choose what to share.](docs/visuals/phoenix.svg)
 
 <p align="center">
+  <a href="docs/wiki/Home.md"><strong>Engineering manual</strong></a>　·　
   <a href="#open-the-app"><strong>Quick start</strong></a>　·　
   <a href="#gather-evidence-for-a-failed-run">Debug a failure</a>　·　
   <a href="docs/current-status.md">Current status</a>　·　
