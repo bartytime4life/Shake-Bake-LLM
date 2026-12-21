@@ -533,6 +533,9 @@ class Handler(BaseHTTPRequestHandler):
                        "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
                        "/voice.js": ("voice.js", "text/javascript; charset=utf-8"),
                        "/voice-worklet.js": ("voice-worklet.js", "text/javascript; charset=utf-8"),
+                       "/phoenix.js": ("phoenix.js", "text/javascript; charset=utf-8"),
+                       "/phoenix.css": ("phoenix.css", "text/css; charset=utf-8"),
+                       "/phoenix.webp": ("phoenix.webp", "image/webp"),
                        "/platform.css": ("platform.css", "text/css; charset=utf-8")})
         for name in ("folder", "clock", "document", "copy", "download", "chevron-down", "map-pin", "x-mark"):
             static[f"/icons/{name}.svg"] = (f"icons/{name}.svg", "image/svg+xml")

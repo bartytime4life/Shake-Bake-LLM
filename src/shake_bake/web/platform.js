@@ -8,7 +8,9 @@
   const originalText = input => input.text + input.attachments.map(file => `\n\n--- Attached text: ${file.name} ---\n${file.text}`).join("");
   let state = null, files = [], models = [], review = null, pending = null;
   let revision = 0, selection = 0, reading = false, busy = false, polling = false, copyRevision = 0;
-  let voice = null, voiceBusy = false;
+  let voice = null, voiceBusy = false, voiceListening = false, voiceTranscribing = false;
+  const phoenix = globalThis.ShakeBakePhoenix?.();
+  const phoenixState = () => phoenix?.sync({listening: voiceListening, preparing: busy || voiceTranscribing});
   const input = () => ({text: $("text-input").value, attachments: files.map(file => ({...file}))});
   const status = text => { $("text-status").textContent = text; };
   const explain = code => ({
@@ -47,9 +49,11 @@
     $("text-outgoing").disabled = blocked;
     $("text-open-chat").hidden = blocked || !review;
     voice?.sync({connected: !!state, enabled: !!state?.local_ai_enabled, preparing: busy});
+    phoenixState();
   }
   function changed() {
     revision++; copyRevision++;
+    phoenix?.invalidate();
     review = null; $("text-review").hidden = true;
     $("text-copy-status").textContent = "Review the current request before copying.";
     status(busy ? "Input changed. The current run cannot replace your new words. Cancel it or check its status." : "Input stays in this tab. Prepare locally or review the original.");
@@ -82,6 +86,7 @@
     controls();
   }
   function showReview(value, result = null) {
+    phoenix?.invalidate();
     review = {input: value, result, initial: result ? result.draft : originalText(value), voice: voice?.history() || []};
     $("text-outgoing").value = review.initial;
     $("text-original-view").textContent = originalText(value);
@@ -195,18 +200,19 @@
   });
   $("text-original").addEventListener("click", () => { if (valid() && !busy && !voiceBusy) { showReview(input()); status("Original ready for review. No local model ran."); } });
   $("text-use-original").addEventListener("click", () => { if (review && !busy && !voiceBusy) { showReview(review.input); status("Outgoing request restored from the exact original and files. No model draft is used."); } });
-  $("text-outgoing").addEventListener("input", () => { copyRevision++; $("text-copy-status").textContent = "Outgoing text edited. Review it before copying again."; });
+  $("text-outgoing").addEventListener("input", () => { copyRevision++; phoenix?.invalidate(); $("text-copy-status").textContent = "Outgoing text edited. Review it before copying again."; });
   $("text-copy").addEventListener("click", async () => {
     const text = $("text-outgoing").value, version = ++copyRevision;
-    try { await navigator.clipboard.writeText(text); if (version === copyRevision && text === $("text-outgoing").value) $("text-copy-status").textContent = "Copied the displayed request. Paste and send it in your chat. Delivery is not confirmed."; }
+    phoenix?.invalidate();
+    try { await navigator.clipboard.writeText(text); if (version === copyRevision && text === $("text-outgoing").value) { $("text-copy-status").textContent = "Copied the displayed request. Paste and send it in your chat. Delivery is not confirmed."; phoenix?.copied(); } }
     catch { if (version === copyRevision) { $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Automatic copy unavailable. Text selected; use your keyboard's Copy command."; } }
   });
-  $("text-select").addEventListener("click", () => { $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Text selected. Use your keyboard's Copy command, then paste into your chat."; });
+  $("text-select").addEventListener("click", () => { phoenix?.invalidate(); $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Text selected. Use your keyboard's Copy command, then paste into your chat."; });
   $("text-destination").addEventListener("change", () => { const name = $("text-destination").value; $("text-open-chat").href = name === "Claude" ? "https://claude.ai/" : "https://chatgpt.com/"; $("text-open-chat").textContent = `Open ${name}`; });
   function save(name, text, type) { const url = URL.createObjectURL(new Blob([text], {type})), link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   $("text-save").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-reviewed-request.txt", $("text-outgoing").value, "text/plain;charset=utf-8"); });
   $("text-export").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-text-review.json", JSON.stringify({schema: "platform_review_v2", original_input: review.input, outgoing_request: $("text-outgoing").value, edited: $("text-outgoing").value !== review.initial, model_result: review.result, voice_history: review.voice, provider_usage: null}, null, 2), "application/json"); });
-  voice = globalThis.ShakeBakeVoice?.({api, setBusy: active => { voiceBusy = active; controls(); }, clearHistory: () => { if (review) review.voice = []; }, appendTranscript: text => {
+  voice = globalThis.ShakeBakeVoice?.({api, setState: phase => { voiceListening = phase === "listening"; voiceTranscribing = phase === "preparing"; phoenixState(); }, setBusy: active => { voiceBusy = active; controls(); }, clearHistory: () => { if (review) review.voice = []; }, appendTranscript: text => {
     const next = $("text-input").value + ($("text-input").value ? "\n\n" : "") + text;
     if (bytes(JSON.stringify({...input(), text: next})) > 6000 || text.includes("\0")) return false;
     $("text-input").value = next; changed(); return true;

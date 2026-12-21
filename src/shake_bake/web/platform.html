@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shake &amp; Bake — Platform workspace</title>
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="platform.css">
-  <script src="voice.js" defer></script><script src="platform.js" defer></script>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="platform.css"><link rel="stylesheet" href="phoenix.css">
+  <script src="phoenix.js" defer></script><script src="voice.js" defer></script><script src="platform.js" defer></script>
 </head>
 <body class="platform">
 <a class="skip" href="#text-workspace">Skip to workspace</a>
@@ -16,13 +16,22 @@
     <p class="workflow-intro muted">Prepare with an installed Ollama model, check the draft, then copy it into ChatGPT or Claude. You decide what leaves this computer.</p>
     <form id="text-form">
       <section class="voice-panel" aria-label="Local voice input">
-        <div class="voice-heading"><strong>Speak, then check your words</strong><span id="voice-timer" class="small muted"></span></div>
+        <div class="phoenix-scene" id="phoenix-scene" data-phoenix-state="ready">
+          <img class="phoenix-art" id="phoenix-art" src="phoenix.webp" width="2022" height="778" alt="" aria-hidden="true">
+          <canvas id="phoenix-effects" aria-hidden="true"></canvas>
+          <div class="phoenix-caption"><span class="eyebrow">A little fire. Your words.</span><p id="phoenix-state" role="status" aria-live="polite">Ready</p><span class="small muted">Speak or type.<br>Review before sharing.</span></div>
+          <div class="phoenix-capture"><button type="button" class="primary" id="voice-record" disabled>Record microphone</button><button type="button" class="primary" id="voice-stop" hidden>Stop recording</button><span id="voice-timer" class="small muted"></span></div>
+        </div>
+        <div class="voice-panel-content">
+        <div class="voice-heading"><strong>Speak, then check your words</strong><label class="phoenix-toggle"><input id="phoenix-animate" type="checkbox" checked aria-describedby="phoenix-motion-note">Animate phoenix</label></div>
+        <p id="phoenix-motion-note" class="small muted">Animation affects this tab only.</p>
         <p id="voice-backend" class="small muted">Checking local speech readiness…</p>
-        <div class="action-row"><button type="button" class="secondary" id="voice-record" disabled>Record microphone</button><button type="button" class="primary" id="voice-stop" hidden>Stop recording</button><button type="button" class="primary" id="voice-transcribe" hidden>Transcribe locally</button><button type="button" class="secondary" id="voice-discard" hidden>Discard voice data</button><button type="button" class="secondary" id="voice-check" hidden>Check transcription</button><button type="button" class="text-button" id="voice-refresh">Refresh speech readiness</button></div>
+        <div class="action-row"><button type="button" class="primary" id="voice-transcribe" hidden>Transcribe locally</button><button type="button" class="secondary" id="voice-discard" hidden>Discard voice data</button><button type="button" class="secondary" id="voice-check" hidden>Check transcription</button><button type="button" class="text-button" id="voice-refresh">Refresh speech readiness</button></div>
         <p id="voice-status" class="small" role="status">Recording starts only when you choose Record and allow microphone access.</p>
         <p class="small muted">English preview · Two-minute maximum. Audio goes only to this local app when you choose Transcribe. Temporary audio is discarded when its worker ends; server transcripts expire after five minutes. Discard clears voice data from this tab and requests server cleanup. Review exports include applied raw and corrected transcripts. Transcription can be wrong.</p>
         <div id="voice-review" hidden><label for="voice-corrected">Check and correct your transcript</label><textarea id="voice-corrected" rows="4" spellcheck="false"></textarea><details><summary>Original recognizer transcript (unverified)</summary><pre id="voice-raw"></pre></details><button id="voice-add" type="button" class="secondary">Add corrected transcript to request</button></div>
         <details><summary>Local speech setup</summary><p class="small muted">Use a trusted local build of whisper.cpp's whisper-cli and a local GGML Whisper model. Restart this app with both <code>--speech-executable /absolute/path/to/whisper-cli</code> and <code>--speech-model /absolute/path/to/ggml-model.bin</code>. Enable Local AI below, then refresh speech readiness. The app never installs or downloads speech software or weights. Typing and original-only review work without speech setup.</p></details>
+        </div>
       </section>
       <label class="request-label" for="text-input">What do you need help with?</label>
       <textarea id="text-input" rows="6" spellcheck="false" aria-describedby="text-privacy" placeholder="Describe the goal, what you know, and any constraints."></textarea>

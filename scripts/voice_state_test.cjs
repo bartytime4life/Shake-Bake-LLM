@@ -16,7 +16,7 @@ async function harness() {
   const nodes = Object.fromEntries([...page.matchAll(/id="([^"]+)"/g)].map(match => [match[1], new Element()]));
   const timers = new Map(), docEvents = {}, globalEvents = {}, calls = [], contexts = [], audioNodes = [];
   let counter = 0;
-  const h = {nodes, timers, calls, contexts, audioNodes, text: "Typed original", appended: [], reads: [], taskID: "1".repeat(32),
+  const h = {nodes, timers, calls, contexts, audioNodes, text: "Typed original", appended: [], reads: [], phases: [], taskID: "1".repeat(32),
     state: {backend: {model: "ggml-synthetic.bin"}, local_ai_enabled: true, recent: []},
     result: {state: "DONE", audio_discarded: true, transcript: " Keep 3 examples.\n", receipt: {interpretation: "unverified"}}};
   const track = {stopped: false, stop() {this.stopped = true;}, addEventListener() {}};
@@ -53,6 +53,7 @@ async function harness() {
       return h.reads.length ? h.reads.shift().promise : h.result;
     },
     setBusy: active => {h.busy = active;}, clearHistory: () => {h.cleared = true;},
+    setState: phase => h.phases.push(phase),
     appendTranscript: text => {if (h.tooLarge) return false; h.appended.push(text); h.text += "\n\n" + text; return true;}
   });
   h.voice.sync({connected: true, enabled: true, preparing: false}); await flush();
@@ -69,9 +70,12 @@ async function main() {
   async function check(name, run) {await run(); console.log("PASS " + name); passed++;}
   await check("no capture at load; Stop, transcription, correction and append are explicit", async () => {
     const h = await harness(); assert.equal(h.micCalls, undefined); assert.equal(h.nodes["voice-record"].disabled, false);
-    await h.record(); assert(h.busy); await h.stop(); assert(h.track.stopped); assert.equal(h.contexts[0].state, "closed"); assert.equal(h.busy, false);
+    assert.deepEqual(h.phases, ["ready"]);
+    await h.record(); assert(h.busy); assert.equal(h.phases.at(-1), "listening");
+    await h.stop(); assert(h.track.stopped); assert.equal(h.contexts[0].state, "closed"); assert.equal(h.busy, false); assert.equal(h.phases.at(-1), "ready");
     assert.equal(h.calls.filter(call => call.url === "/api/voice/tasks").length, 0);
     await h.transcribe(); assert.equal(h.text, "Typed original"); assert.equal(h.nodes["voice-raw"].textContent, " Keep 3 examples.\n");
+    assert(h.phases.includes("preparing")); assert.equal(h.phases.at(-1), "ready");
     h.text = "Newer typed original"; h.nodes["voice-corrected"].value = "Keep exactly 3 examples; offline.";
     await h.nodes["voice-corrected"].fire("input"); await h.nodes["voice-add"].fire("click");
     assert.equal(h.text, "Newer typed original\n\nKeep exactly 3 examples; offline.");
@@ -82,7 +86,7 @@ async function main() {
   });
   await check("cancelled pending permission releases a later granted stream", async () => {
     const h = await harness(); h.permission = deferred(); const waiting = h.nodes["voice-record"].fire("click"); await flush();
-    assert.equal(h.micCalls, 1); await h.nodes["voice-discard"].fire("click");
+    assert.equal(h.micCalls, 1); assert.deepEqual(h.phases, ["ready"]); await h.nodes["voice-discard"].fire("click");
     h.permission.resolve(h.stream); await waiting;
     assert(h.track.stopped); assert.equal(h.contexts[0].state, "closed"); assert.equal(h.audioNodes.length, 0); assert.equal(h.busy, false);
   });

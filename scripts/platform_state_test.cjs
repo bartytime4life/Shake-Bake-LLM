@@ -25,12 +25,12 @@ class Element {
   remove() { this.removed = true; }
 }
 
-async function harness(withVoice = false) {
+async function harness(withVoice = false, withPhoenix = false) {
   const nodes = Object.fromEntries([...page.matchAll(/id="([^"]+)"/g)].map(match => [match[1], new Element(match[1])]));
   nodes["text-review"].hidden = true;
   const requests = [], timers = new Map(); let nextTimer = 0;
   const state = {csrf_token: "test", local_ai_enabled: true, allow_candidate_trials: true, recent: []};
-  const h = {nodes, requests, state, start: null, read: null, clipboard: null, cancel: null, voiceHistory: []};
+  const h = {nodes, requests, state, start: null, read: null, clipboard: null, cancel: null, voiceHistory: [], phoenixEvents: []};
   h.result = () => ({state: "DONE", outcome: "DRAFT", draft: "Synthetic local draft", uncertainties: [],
     // Deliberately reorder keys, as the real Python validator does.
     original_input: {attachments: h.start.input.attachments, text: h.start.input.text},
@@ -56,6 +56,7 @@ async function harness(withVoice = false) {
     Option: class extends Element { constructor(text, value) {super(); this.textContent = text; this.value = value;} },
     fetch, navigator: {clipboard: {writeText: text => {h.copied = text; return h.clipboard?.promise || Promise.resolve();}}},
     ShakeBakeVoice: withVoice ? callbacks => {h.voiceCallbacks = callbacks; return {sync: value => {h.voiceState = value;}, history: () => JSON.parse(JSON.stringify(h.voiceHistory))};} : undefined,
+    ShakeBakePhoenix: withPhoenix ? () => ({sync: value => h.phoenixEvents.push({type: "sync", ...value}), invalidate: () => h.phoenixEvents.push({type: "invalidate"}), copied: () => h.phoenixEvents.push({type: "copied"})}) : undefined,
     Blob, URL: {createObjectURL: blob => {h.savedBlob = blob; return "blob:synthetic";}, revokeObjectURL() {}}, console});
   await flush();
   h.change = async value => {nodes["text-input"].value = value; await nodes["text-input"].fire("input");};
@@ -126,12 +127,20 @@ async function main() {
     assert.match(h.nodes["text-status"].textContent, /No new draft was applied/);
   });
   await check("delayed clipboard success cannot claim newer text was copied", async () => {
-    const h = await harness(); await h.ready(); await h.nodes["text-original"].fire("click"); h.clipboard = deferred();
+    const h = await harness(false, true); await h.ready(); await h.nodes["text-original"].fire("click"); h.clipboard = deferred();
     const copying = h.nodes["text-copy"].fire("click");
     h.nodes["text-outgoing"].value = "Later outgoing edit"; await h.nodes["text-outgoing"].fire("input");
     h.clipboard.resolve(); await copying;
     assert.equal(h.copied, "  Exact request 世界\n");
     assert.match(h.nodes["text-copy-status"].textContent, /Outgoing text edited/);
+    assert.equal(h.phoenixEvents.filter(event => event.type === "copied").length, 0);
+    h.clipboard = null; await h.nodes["text-copy"].fire("click");
+    assert.equal(h.phoenixEvents.at(-1).type, "copied");
+    await h.nodes["text-select"].fire("click");
+    assert.equal(h.phoenixEvents.at(-1).type, "invalidate");
+    assert.equal(h.phoenixEvents.filter(event => event.type === "copied").length, 1);
+    await h.change("Changed input revokes copied feedback");
+    assert(h.phoenixEvents.slice(-2).some(event => event.type === "invalidate"));
   });
   await check("invalid UTF-8 keeps earlier exact attached text including BOM and CRLF", async () => {
     const h = await harness(); await h.ready();
@@ -159,13 +168,16 @@ async function main() {
     assert.deepEqual(h.start.input.attachments, []);
   });
   await check("voice append preserves typed text, rejects overflow and shares handoff busy state", async () => {
-    const h = await harness(true); await h.ready();
+    const h = await harness(true, true); await h.ready();
     const before = h.nodes["text-input"].value;
     assert.equal(h.voiceCallbacks.appendTranscript("x".repeat(6000)), false);
     assert.equal(h.nodes["text-input"].value, before);
     assert.equal(h.voiceCallbacks.appendTranscript("Corrected voice words 世界"), true);
     assert.equal(h.nodes["text-input"].value, before + "\n\nCorrected voice words 世界");
     h.voiceCallbacks.setBusy(true); assert(h.nodes["text-original"].disabled); assert(h.nodes["text-prepare"].disabled);
+    h.voiceCallbacks.setState("listening"); assert.equal(h.phoenixEvents.at(-1).listening, true);
+    h.voiceCallbacks.setState("preparing"); assert.equal(h.phoenixEvents.at(-1).preparing, true);
+    h.voiceCallbacks.setState("ready"); assert.equal(h.phoenixEvents.at(-1).preparing, false);
     h.voiceCallbacks.setBusy(false); assert.equal(h.nodes["text-prepare"].disabled, false);
   });
   await check("review v2 explicitly exports raw and corrected voice history and Discard removes metadata", async () => {

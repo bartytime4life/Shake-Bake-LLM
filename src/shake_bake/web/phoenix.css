@@ -1,0 +1,49 @@
+/* The original artwork is a full, static image. Effects live on a separate canvas. */
+.platform .voice-panel{padding:0;overflow:hidden;background:#171815;border-color:#555144;margin:22px 0 28px}
+.platform .phoenix-scene{position:relative;isolation:isolate;min-width:0;background:#000}
+.platform .phoenix-art{display:block;width:100%;height:auto;aspect-ratio:2022/778;object-fit:contain;filter:none;border:0}
+.platform #phoenix-effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.platform .phoenix-caption{position:absolute;left:26px;top:25px;max-width:38%;pointer-events:none}
+.platform .phoenix-caption .eyebrow{font-size:.58rem;letter-spacing:.16em;color:#e1bd85}
+.platform #phoenix-state{font:400 clamp(1.65rem,3.2vw,2.4rem)/1.18 Georgia,'Times New Roman',serif;letter-spacing:-.025em;margin:13px 0 12px;color:#fff3dc;overflow-wrap:anywhere}
+.platform .phoenix-caption>.small{font-size:.8rem;line-height:1.6;color:#d4cdc0}
+.platform .phoenix-capture{position:absolute;left:25px;bottom:21px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 50px)}
+.platform .phoenix-capture button{box-shadow:0 0 0 5px #080806c9;min-height:48px}
+.platform .phoenix-capture #voice-timer{padding:3px 6px;background:#080806db;color:#eee4d5}
+.platform .phoenix-capture #voice-timer:empty{display:none}
+.platform .voice-panel-content{padding:20px 24px 13px;border-top:1px solid #39392f}
+.platform .voice-heading{align-items:center;gap:10px 20px}
+.platform .voice-heading strong{font-weight:500;font-size:.94rem}
+.platform .phoenix-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;color:#d3ccbd;min-height:44px;line-height:1.5}
+.platform .phoenix-toggle input{width:17px;height:17px;accent-color:var(--amber);margin:0;flex-shrink:0}
+.platform #phoenix-motion-note{font-size:.72rem;margin:0 0 13px}
+.platform #voice-backend{margin-bottom:4px}
+.platform .voice-panel-content .action-row{margin:8px 0 6px;gap:12px}
+.platform .voice-panel-content>details{border-top:1px solid #39392f;margin-top:15px}
+.platform .voice-panel-content>details summary{font-size:.8rem;color:#d3ccbd}
+.platform .voice-panel-content #voice-review{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.platform .voice-panel-content #voice-review>label{display:block;font-size:.87rem;margin-bottom:9px}
+.platform .voice-panel-content #voice-review>details{margin-top:8px}
+.platform .voice-panel-content #voice-review>button{margin:8px 0}
+@media(max-width:700px){
+  .platform .phoenix-caption{left:17px;top:16px;max-width:37%}
+  .platform .phoenix-caption .eyebrow{font-size:.52rem;letter-spacing:.1em}
+  .platform #phoenix-state{font-size:1.65rem;margin:9px 0}
+  .platform .phoenix-caption>.small{font-size:.72rem}
+  .platform .phoenix-capture{left:17px;bottom:16px;max-width:calc(100% - 34px)}
+  .platform .voice-panel-content{padding:15px 17px 10px}
+}
+@media(max-width:500px){
+  .platform .phoenix-caption{position:relative;inset:auto;max-width:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 17px 0}
+  .platform .phoenix-caption .eyebrow{font-size:.55rem;max-width:17ch;line-height:1.6}
+  .platform #phoenix-state{font-size:1.45rem;margin:0;text-align:right}
+  .platform .phoenix-caption>.small{display:none}
+  .platform .phoenix-capture{position:relative;inset:auto;max-width:none;padding:15px 17px 18px;gap:10px}
+  .platform .phoenix-capture button{font-size:.82rem;min-height:46px;box-shadow:none}
+  .platform .phoenix-capture #voice-timer{font-size:.72rem;padding:0}
+  .platform .phoenix-art{position:relative}
+  .platform #phoenix-effects{height:auto;aspect-ratio:2022/778}
+  .platform .voice-heading{align-items:flex-start}
+  .platform .phoenix-toggle{min-height:38px;font-size:.73rem}
+  .platform .voice-heading strong{padding-top:9px;font-size:.87rem}
+}

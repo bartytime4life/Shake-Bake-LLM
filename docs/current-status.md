@@ -1,5 +1,22 @@
 # Current source, validation and delivery
 
+## Stage 3 development candidate: dev41
+
+The [original phoenix](platform-phoenix.md) preserves the owner-authorized image
+and adds bounded, optional canvas effects with visible activity/copy labels.
+Hidden/reduced/off states stop drawing; copy feedback never confirms delivery.
+See [design](platform-phoenix-design.md) and
+[development validation](platform-phoenix-validation-2026-12-21.md).
+This candidate initially started from voice PR #86 head `20b8713` and includes
+its test-race follow-ups through `ba6944e`; merge/CI state, installed
+validation, model quality and owner acceptance remain distinct. Unified Lab and
+whole-task savings remain open.
+
+The [native model diagnostic](platform-native-model-trial-2026-12-21.md) completed
+both local-model transports and the owner-authorized receiving GPT fallback.
+Quality regressed on unedited assisted requests; neither local candidate is
+qualified and no provider/subscription saving is established.
+
 ## Stage 2 development candidate: dev40
 
 The [local voice preview](platform-voice.md) adds explicit microphone capture,
@@ -13,7 +30,7 @@ automatically downloaded. See [design](platform-voice-design.md) and the
 This slice starts from merged PR #85, main `90815af`. The owner deferred actual
 microphone testing. Synthetic tests and a real backend on a public upstream sample
 do not qualify microphone hardware, recognition quality or complete stage 2.
-Phoenix artwork/effects, unified Lab, independent model quality and whole-task
+At that revision, phoenix artwork/effects, unified Lab, independent model quality and whole-task
 savings remain open; the original dirty checkout is preserved.
 
 ## Stage 1 development candidate: dev39
