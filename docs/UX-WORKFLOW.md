@@ -1,5 +1,7 @@
 # Whole-workflow user experience
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Original design plan: November 4, 2026. Implementation status refreshed November 11 for the reviewed `0.4.0.dev38` source. [Current status](current-status.md) separates that source and its validation from delivery to main or an owner installation. Use the [workbench guide](visual-workbench.md) for active instructions and [evaluation status](evaluation-status.md) for model/host evidence.
 
 This plan joins setup, local preparation, evidence review, assistant handoff and recovery into one product journey. It separates implemented controls from proposed calibration, dashboards, durable recovery and connected delivery. The earlier blocked cloud-browser inspection remains a historical limitation of that attempt. Later [installed readiness](pc-readiness-2026-11-05.md) and [copy recovery](copy-and-screening-2026-11-05.md) cover their stated versions and selected flows.

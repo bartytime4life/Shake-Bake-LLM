@@ -1,5 +1,7 @@
 # Helper contract: correctness before savings
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Shake & Bake prepares exact evidence and optional local-model notes for an existing AI chat. The workbench also locates source for pasted failed runs without calling a model. The host still makes the demanding judgment and final answer. A valid JSON response, evidence reference or confidence claim does not establish semantic correctness. See [current source and delivery status](current-status.md) and [architecture](architecture.md).
 
 ## Implemented session interface

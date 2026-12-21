@@ -1,5 +1,7 @@
 # What still needs proving
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Reviewed November 11, 2026 against the documented dev37 source candidate. [Current status](current-status.md) separates this source from recorded main, hosted delivery, installed state and historical validation. The November 5 dev8 observations below remain historical evidence; current program/browser checks do not replace the following qualification trials.
 
 [Known Issues](../KNOWN_ISSUES.md) tracks explicit security/reliability qualification gaps and release blockers. The [PC checklist](PC-CHECKLIST.md) contains the corresponding pending gates. These records do not claim a completed independent security audit or newly validated vulnerabilities.

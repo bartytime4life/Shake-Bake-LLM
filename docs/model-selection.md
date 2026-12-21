@@ -1,5 +1,7 @@
 # Model candidates and tuning plan
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Historical candidate research checked 2026-11-04; registry facts and published
 scores below have not been refreshed for this documentation update. These
 observations are not a current inventory or qualified recommendation. Read

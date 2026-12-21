@@ -1,5 +1,7 @@
 # Your computer & tuning: GUI plan
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Status refreshed for the reviewed `0.4.0.dev37` source. [Current status](current-status.md) separates source, validation and delivery; [the workbench guide](visual-workbench.md) describes active controls. The full navigation/dashboard, automatic calibration, durable test recovery, comparisons and saved per-PC profiles below remain planned. Historical model/candidate observations and trials remain in [evaluation status](evaluation-status.md); this documentation audit adds no research, recommendation or tuning controls.
 
 The implemented subset is **Options → Model details → This computer & selected model**, with explicit **Check this computer** and **Check selected model** metadata actions, detected/unknown values, model/pipeline identity and **Published statistics & local results**. These are readiness facts, not measured fit, task accuracy or an authenticated per-PC profile. Preparation mode waits until initial connection and saved choices are ready; no automatic calibration or model download follows.

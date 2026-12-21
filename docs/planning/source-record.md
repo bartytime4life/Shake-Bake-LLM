@@ -1,5 +1,9 @@
 # Recovered planning record
 
+## December 21, 2026 owner direction
+
+The owner requested a usable, simple platform that uses local hardware and installed Ollama models to improve speed and reduce frontier-model tokens; microphone interaction; animated fire preserving the current phoenix artwork; and an easy-to-tune, test and report Lab. The subsequent request was to update documentation and wiki. The [product specification](../platform-vision.md) operationalizes that direction. The [delivery plan](../platform-roadmap.md) uses the staged sequence proposed in the conversation; its details are design choices, not completed implementation or measured benefit. The older recovered record below remains historical authority for its original scope.
+
 The implementation brief is *Shake and Bake LLM Assistant — Local Work Engine and Cloud Escalation Plan* (private owner document), modified November 4, 2026 (America/Chicago), retrieved November 4, 2026.
 
 The source describes a standalone Python application that prepares exact local evidence for Claude and ChatGPT. Its priorities are correctness, source coverage, explicit uncertainty, local execution for mechanical operations, and measured cloud assistance. Ollama is optional. No external business application is a required dependency.

@@ -1,5 +1,7 @@
 # Failed-run source checks
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current guidance for the [documented dev37 source](current-status.md). [The recovery record](captured-report-recovery-2026-11-11.md) retains its earlier checks, while [the HTTP reference](api-reference.md) describes the internal request and session contract.
 
 The workbench starts with a concrete job: match a pasted Python, pytest, Node.js or TypeScript failure to current local source. It preserves the original output and optional command, locates exact reported paths inside the selected folder, and compares Python and pytest statements with current source. Node.js and TypeScript provide reported line/column locations; they do not prove the source statement matches the failed run. It reports Python chained exceptions, missing files, source mismatches and bounded next checks for common errors such as missing modules, syntax errors and missing files.

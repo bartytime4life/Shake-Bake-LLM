@@ -1,5 +1,7 @@
 # Repository instructions
 
+The December 21 owner direction in `docs/platform-vision.md` and `docs/platform-roadmap.md` governs the planned Platform/Lab rebuild. Keep existing implementation instructions separate from future voice, animation, Lab and opt-in provider integration. No silent cloud fallback, audio upload, download or qualification promotion. Preserve historical evidence and fixture bytes.
+
 Shake & Bake is a standalone local evidence preparation application. The owner brief is recorded in `docs/planning/source-record.md`; implementation status and next gates are in `TODO.md`. Do not add dependencies on another application or infer integration from the chat/project where this work was discussed.
 
 The product's primary purpose is local Ollama junior developer preparation followed by a compact, reviewable handoff the user pastes into ChatGPT or Claude as the main developer. Keep the original request, exact evidence, uncertainties and next questions in that handoff. The main developer owns final reasoning and implementation decisions; neither a model draft nor the handoff authorizes commands. Evidence-only collection and failed-run checks support this workflow and must disclose when no Ollama draft was used. Optimize for less total paid-model context and repeated work, with correctness first; do not equate a smaller prompt with proven subscription, quota or billing savings. See `docs/product-purpose.md`.

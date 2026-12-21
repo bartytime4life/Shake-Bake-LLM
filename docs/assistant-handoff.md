@@ -1,5 +1,7 @@
 # Continue in Claude or ChatGPT
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Current guidance for `0.4.0.dev38`. See [current status](current-status.md) for source, validation and delivery state. The [dev36 workbench review](workbench-usability-2026-11-11.md) and [dev37 capture-recovery record](captured-report-recovery-2026-11-11.md) retain dated evidence; the earlier follow-ups below describe their own versions.
 
 The primary journey is a local Ollama junior developer handoff that you paste into ChatGPT or Claude as your main developer. The local model prepares cited notes and questions; the main developer reviews them, makes final decisions and proposes implementation and verification. See [product purpose and role boundaries](product-purpose.md). Evidence-only preparation explicitly says when no Ollama draft was used.

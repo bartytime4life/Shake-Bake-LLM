@@ -1,5 +1,7 @@
 # Shake & Bake
 
+**New product direction — December 21, 2026:** build a simple local-first Platform for text and microphone requests, a detailed Lab for tuning and measurement, and animated fire over the original phoenix artwork. Read the [Platform specification](docs/platform-vision.md) and [staged roadmap](docs/platform-roadmap.md). Voice, phoenix animation, unified Lab and direct provider APIs are planned; the instructions below describe the current text/source workbench.
+
 Use a locally running Ollama model as your **junior developer**, then paste its compact handoff into **ChatGPT or Claude as your main developer**. Ollama prepares source-backed notes, relevant code locations, questions and suggested next checks. The main developer reviews that work, makes the final decisions and helps implement and verify the solution.
 
 The purpose is to reduce paid-model context and repeated preparation. Token reduction and subscription cost savings still require whole-task measurement. The app preserves your original request, exact source and gaps; nothing is sent to either chat service automatically. See [the product purpose and developer roles](docs/product-purpose.md).

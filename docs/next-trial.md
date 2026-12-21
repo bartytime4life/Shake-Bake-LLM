@@ -1,5 +1,7 @@
 # Next trial: does the whole helper improve the work?
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Planning guidance refreshed November 11, 2026. [Current build
 status](current-status.md) identifies the merged dev38 code and its
 verification scope; this guide starts no model, host or user study. The

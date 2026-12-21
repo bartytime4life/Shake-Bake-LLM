@@ -1,5 +1,7 @@
 # Licensing and distribution plan
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Reviewed November 4, 2026. This records the starter's existing terms and remaining distribution work. It does not certify all third-party rights or change the existing LICENSE file.
 
 The [current status record](current-status.md) identifies dev37 source/package verification. No dependencies, model weights or frontend assets were added by the documentation refresh. The upstream observations and legal interpretation below retain their November 4 review date; this pass does not refresh external terms or close LIC-01. Use the [packaging checks](../CONTRIBUTING.md#build-and-verify-a-wheel) for the actual artifact being reviewed.

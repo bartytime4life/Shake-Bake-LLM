@@ -1,5 +1,7 @@
 # Develop and verify
 
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](docs/platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+
 Use Linux and Python 3.11+. The examples use Python 3.12 explicitly; an unsupported default `python3` can produce misleading failures. The core uses only the standard library; tests use temporary synthetic projects and simulated model services. No Ollama installation, cloud account, optional SDK or other application is needed for core checks. [Current status](docs/current-status.md) pins the documented dev37 source and separates previous validation, merge and installed state.
 
 ```bash
