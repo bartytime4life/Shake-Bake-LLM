@@ -2,7 +2,7 @@
 
 Updated December 21, 2026. See [Platform/Lab direction](platform-vision.md), [current status](current-status.md) and the [refresh record](documentation-refresh-2026-12-21.md). Dated reports, fixtures and receipts retain their original scope. Legal notices retain their terms.
 
-This inventory covers 151 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
+This inventory covers 154 Markdown files in this source tree, including this catalog. It does not claim feature acceptance or live wiki publication.
 
 - [AGENTS.md](../AGENTS.md)
 - [CONTRIBUTING.md](../CONTRIBUTING.md)
@@ -97,6 +97,9 @@ This inventory covers 151 Markdown files in this source tree, including this cat
 - [docs/platform-text-validation-2026-12-21.md](platform-text-validation-2026-12-21.md)
 - [docs/platform-text.md](platform-text.md)
 - [docs/platform-vision.md](platform-vision.md)
+- [docs/platform-voice-design.md](platform-voice-design.md)
+- [docs/platform-voice-validation-2026-12-21.md](platform-voice-validation-2026-12-21.md)
+- [docs/platform-voice.md](platform-voice.md)
 - [docs/primary-selection-2026-11-08.md](primary-selection-2026-11-08.md)
 - [docs/product-purpose.md](product-purpose.md)
 - [docs/project-improvements-2026-11-09.md](project-improvements-2026-11-09.md)

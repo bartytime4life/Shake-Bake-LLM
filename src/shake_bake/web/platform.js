@@ -8,6 +8,7 @@
   const originalText = input => input.text + input.attachments.map(file => `\n\n--- Attached text: ${file.name} ---\n${file.text}`).join("");
   let state = null, files = [], models = [], review = null, pending = null;
   let revision = 0, selection = 0, reading = false, busy = false, polling = false, copyRevision = 0;
+  let voice = null, voiceBusy = false;
   const input = () => ({text: $("text-input").value, attachments: files.map(file => ({...file}))});
   const status = text => { $("text-status").textContent = text; };
   const explain = code => ({
@@ -33,17 +34,19 @@
     return !reading && (value.text.trim() || files.some(file => file.text.trim())) && bytes(JSON.stringify(value)) <= 6000;
   };
   function controls() {
-    $("text-prepare").disabled = busy || !valid() || !state?.local_ai_enabled || !state?.allow_candidate_trials || !$("text-trial-consent").checked || !$("text-model").value;
-    $("text-original").disabled = busy || !valid();
+    const blocked = busy || voiceBusy;
+    $("text-prepare").disabled = blocked || !valid() || !state?.local_ai_enabled || !state?.allow_candidate_trials || !$("text-trial-consent").checked || !$("text-model").value;
+    $("text-original").disabled = blocked || !valid();
     $("text-cancel").hidden = !busy || !pending?.task_id;
     $("text-check").hidden = !busy;
     $("text-retry").hidden = !busy || !pending?.retryable;
     $("text-local-ai").disabled = !state;
     $("text-refresh-models").disabled = busy || !state?.local_ai_enabled;
     $("text-size").textContent = `${bytes(JSON.stringify(input()))} / 6,000 bytes with framing`;
-    for (const id of ["text-copy", "text-select", "text-save", "text-export", "text-use-original"]) $(id).disabled = busy || !review;
-    $("text-outgoing").disabled = busy;
-    $("text-open-chat").hidden = busy || !review;
+    for (const id of ["text-copy", "text-select", "text-save", "text-export", "text-use-original"]) $(id).disabled = blocked || !review;
+    $("text-outgoing").disabled = blocked;
+    $("text-open-chat").hidden = blocked || !review;
+    voice?.sync({connected: !!state, enabled: !!state?.local_ai_enabled, preparing: busy});
   }
   function changed() {
     revision++; copyRevision++;
@@ -79,7 +82,7 @@
     controls();
   }
   function showReview(value, result = null) {
-    review = {input: value, result, initial: result ? result.draft : originalText(value)};
+    review = {input: value, result, initial: result ? result.draft : originalText(value), voice: voice?.history() || []};
     $("text-outgoing").value = review.initial;
     $("text-original-view").textContent = originalText(value);
     $("text-participation").textContent = result ? `Unverified draft · ${result.model} · Unqualified candidate. Check it against your original.` : "Original only · No Ollama draft was used.";
@@ -190,8 +193,8 @@
     try { await api(`/api/text/tasks/${identifier}/cancel`, {}); if (pending === run && run.task_id === identifier) finish("Preparation cancelled. Original kept. Stopping the app's runner does not prove Ollama stopped computing."); }
     catch (error) { if (pending === run && run.task_id === identifier) status(`Cancellation not confirmed: ${error.message}. Check local task.`); }
   });
-  $("text-original").addEventListener("click", () => { if (valid() && !busy) { showReview(input()); status("Original ready for review. No local model ran."); } });
-  $("text-use-original").addEventListener("click", () => { if (review && !busy) { showReview(review.input); status("Outgoing request restored from the exact original and files. No model draft is used."); } });
+  $("text-original").addEventListener("click", () => { if (valid() && !busy && !voiceBusy) { showReview(input()); status("Original ready for review. No local model ran."); } });
+  $("text-use-original").addEventListener("click", () => { if (review && !busy && !voiceBusy) { showReview(review.input); status("Outgoing request restored from the exact original and files. No model draft is used."); } });
   $("text-outgoing").addEventListener("input", () => { copyRevision++; $("text-copy-status").textContent = "Outgoing text edited. Review it before copying again."; });
   $("text-copy").addEventListener("click", async () => {
     const text = $("text-outgoing").value, version = ++copyRevision;
@@ -201,8 +204,13 @@
   $("text-select").addEventListener("click", () => { $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Text selected. Use your keyboard's Copy command, then paste into your chat."; });
   $("text-destination").addEventListener("change", () => { const name = $("text-destination").value; $("text-open-chat").href = name === "Claude" ? "https://claude.ai/" : "https://chatgpt.com/"; $("text-open-chat").textContent = `Open ${name}`; });
   function save(name, text, type) { const url = URL.createObjectURL(new Blob([text], {type})), link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  $("text-save").addEventListener("click", () => { if (review && !busy) save("shake-bake-reviewed-request.txt", $("text-outgoing").value, "text/plain;charset=utf-8"); });
-  $("text-export").addEventListener("click", () => { if (review && !busy) save("shake-bake-text-review.json", JSON.stringify({schema: "platform_review_v1", original_input: review.input, outgoing_request: $("text-outgoing").value, edited: $("text-outgoing").value !== review.initial, model_result: review.result, provider_usage: null}, null, 2), "application/json"); });
+  $("text-save").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-reviewed-request.txt", $("text-outgoing").value, "text/plain;charset=utf-8"); });
+  $("text-export").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-text-review.json", JSON.stringify({schema: "platform_review_v2", original_input: review.input, outgoing_request: $("text-outgoing").value, edited: $("text-outgoing").value !== review.initial, model_result: review.result, voice_history: review.voice, provider_usage: null}, null, 2), "application/json"); });
+  voice = globalThis.ShakeBakeVoice?.({api, setBusy: active => { voiceBusy = active; controls(); }, clearHistory: () => { if (review) review.voice = []; }, appendTranscript: text => {
+    const next = $("text-input").value + ($("text-input").value ? "\n\n" : "") + text;
+    if (bytes(JSON.stringify({...input(), text: next})) > 6000 || text.includes("\0")) return false;
+    $("text-input").value = next; changed(); return true;
+  }}) || null;
   if (location.protocol === "file:") { status("Start the local application: ./scripts/run-workbench --platform. Open the printed local address; this page file cannot run preparation."); controls(); }
   else connect();
 })();

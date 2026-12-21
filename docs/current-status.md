@@ -1,5 +1,21 @@
 # Current source, validation and delivery
 
+## Stage 2 development candidate: dev40
+
+The [local voice preview](platform-voice.md) adds explicit microphone capture,
+Stop/Discard, local CPU transcription using owner-configured whisper.cpp files,
+raw/corrected transcript review and deliberate append to the request. It shares
+Local AI pause and the service's active-job gate, with bounded subprocesses and
+temporary-audio cleanup. No speech backend, weights or dependency is bundled or
+automatically downloaded. See [design](platform-voice-design.md) and the
+[validation record](platform-voice-validation-2026-12-21.md).
+
+This slice starts from merged PR #85, main `90815af`. The owner deferred actual
+microphone testing. Synthetic tests and a real backend on a public upstream sample
+do not qualify microphone hardware, recognition quality or complete stage 2.
+Phoenix artwork/effects, unified Lab, independent model quality and whole-task
+savings remain open; the original dirty checkout is preserved.
+
 ## Stage 1 development candidate: dev39
 
 The [text workspace](platform-text.md) adds typed requests and explicit UTF-8

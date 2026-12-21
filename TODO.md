@@ -16,7 +16,9 @@ owned-runner cancellation. Model quality remains unqualified. Next:
 - [ ] Broaden real-model cold/warm, unavailable-model, cancellation and changed-requirement trials. The observed local development walkthrough is partial acceptance evidence; daemon GPU cancellation remains unproved.
 - [ ] Independently review faithfulness and the text boundary before normal-use promotion; no candidate has been qualified by this implementation.
 - [ ] Complete keyboard/assistive-technology and representative-device acceptance; the recorded narrow-screen smoke is a bounded development check.
-- [ ] Design and implement stage 2 local speech with explicit backend, retention and hardware evidence, followed by original-art effects and unified Lab.
+- [x] Implement the bounded stage 2 [local voice development slice](docs/platform-voice.md), with its [design](docs/platform-voice-design.md), explicit backend, correction and discard controls.
+- [ ] Complete actual microphone/browser/owner hardware acceptance, English recognition quality, representative-user correction and retention walkthroughs. The owner deferred the hardware test; synthetic and public-sample runs do not close it.
+- [ ] Deliver the original-art effects and unified Lab with their own designs and acceptance evidence.
 
 Product priority: **local Ollama as junior developer → reviewed compact copy/paste handoff → ChatGPT or Claude as main developer**. The merged dev38 source centers this journey, versions the role prompt and labels evidence-only fallback. See [purpose and acceptance](docs/product-purpose.md) and [implementation checks](docs/junior-main-workflow-2026-11-11.md). The [frozen local screening](docs/junior-model-screening-2026-11-11.md) completed forty main attempts, but both candidates failed its quality gate. Next, independently review the judgments and investigate the comparison/injection failures in a separately frozen development experiment. A passing candidate still needs new reserved cases before comparing final quality, all cloud usage and total time against direct chat and evidence-only preparation; no model promotion or subscription-savings claim follows from mechanics.
 

@@ -16,7 +16,7 @@
 
 ## Open the app
 
-**Linux · Python 3.11+ · Development source `0.4.0.dev39`**
+**Linux · Python 3.11+ · Development source `0.4.0.dev40`**
 Start with evidence alone. Ollama is optional and off on a fresh installation.
 
 ```bash
@@ -41,7 +41,11 @@ Local drafts remain explicitly unqualified trials: launch with
 and accept a trial. Original-only review needs no model. See the
 [text guide and limits](docs/platform-text.md), [one-page design](docs/platform-text-design.md)
 and [validation record](docs/platform-text-validation-2026-12-21.md).
-Voice, original phoenix effects and the integrated Lab remain later stages.
+Optional [local voice input](docs/platform-voice.md) now has a development preview:
+configure a trusted local whisper.cpp executable and GGML model, then explicitly
+record, stop, transcribe, correct and add the transcript. No speech software or
+weights are downloaded by the app. Actual microphone acceptance remains pending;
+the original phoenix effects and integrated Lab remain later stages.
 
 ## Prepare locally, then paste into your main developer chat
 

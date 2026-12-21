@@ -1,6 +1,6 @@
 # Standalone architecture
 
-**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; planned voice, phoenix effects and unified Lab capabilities are not implied to be available.
+**Product direction (December 21, 2026):** see the [Platform and Lab specification](platform-vision.md). This guide retains its existing implementation or acceptance scope; text and voice are development slices; microphone acceptance, phoenix effects and unified Lab remain open.
 
 Shake & Bake prepares a local Ollama junior developer handoff that the user pastes into ChatGPT or Claude as the main developer. It owns its configuration and policy and requires no other application's code, service or dataset. The primary journey is source preparation, review and manual copy/paste. Evidence-only collection and failed-run source checks support that journey. The main developer owns final reasoning and implementation decisions; the local worker has no action authority. See [product purpose, component responsibilities and acceptance](product-purpose.md) and [current source, delivery and validation status](current-status.md). Versioned experiment and validation records retain their original scope.
 
@@ -12,6 +12,16 @@ input/draft contract; `web/platform.*` owns the tab-only editor and explicit han
 The existing controller, helper session and bounded runner supervise both kinds
 of preparation with one active job. Text jobs are not fabricated source packets
 and are not added to the five-tool MCP contract. See [validation](platform-text-validation-2026-12-21.md).
+
+The dev40 [voice design](platform-voice-design.md) adds local AudioWorklet capture
+and an explicitly configured `SpeechSession`/`speech_runner.py` path. The owner
+controller excludes concurrent source/text/failure/shared starts and cancels
+speech on Local AI pause. Pinned executable/model descriptors, anonymous audio
+and bounded output stay outside approved source. A supervised local process
+performs CPU transcription; a background worker/sweeper handles deadline,
+cleanup and five-minute transcript expiry. No browser recognizer, cloud endpoint,
+backend discovery/download or new MCP tool is added. Actual microphone and
+quality acceptance remain open. See [operation and retention](platform-voice.md).
 
 | Component | Implemented role |
 | --- | --- |
