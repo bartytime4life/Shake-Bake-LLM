@@ -1,16 +1,22 @@
+![Shake & Bake — Prepare on your PC. Choose what to share.](docs/visuals/phoenix.svg)
+
+<p align="center">
+  <a href="#open-the-app"><strong>Quick start</strong></a>　·　
+  <a href="#gather-evidence-for-a-failed-run">Debug a failure</a>　·　
+  <a href="docs/current-status.md">Current status</a>　·　
+  <a href="docs/platform-roadmap.md">Roadmap</a>
+</p>
+
 # Shake & Bake
 
-**New product direction — December 21, 2026:** build a simple local-first Platform for text and microphone requests, a detailed Lab for tuning and measurement, and animated fire over the original phoenix artwork. Read the [Platform specification](docs/platform-vision.md) and [staged roadmap](docs/platform-roadmap.md). Voice, phoenix animation, unified Lab and direct provider APIs are planned; the instructions below describe the current text/source workbench.
+**Turn a source folder and a question into a brief you can check before sharing.** Shake & Bake reads the folder you approve, keeps your original request and shows the exact source behind its suggestions. You choose what to paste into **ChatGPT or Claude**.
 
-Use a locally running Ollama model as your **junior developer**, then paste its compact handoff into **ChatGPT or Claude as your main developer**. Ollama prepares source-backed notes, relevant code locations, questions and suggested next checks. The main developer reviews that work, makes the final decisions and helps implement and verify the solution.
-
-The purpose is to reduce paid-model context and repeated preparation. Token reduction and subscription cost savings still require whole-task measurement. The app preserves your original request, exact source and gaps; nothing is sent to either chat service automatically. See [the product purpose and developer roles](docs/product-purpose.md).
-**Optional prompt preview.** Turn on [Preview a shorter prompt](docs/prompt-optimizer.md) to review local suggestions while typing. You choose whether to shorten the opening of each prepared text brief.
-
-
-**Development source: `0.4.0.dev38`. Linux and Python 3.11+ are required.** [Current status](docs/current-status.md) distinguishes this local candidate, recorded validation and installation boundaries.
+![Select read-only source, prepare a local draft, review the evidence and gaps, then paste into ChatGPT or Claude.](docs/visuals/handoff.svg)
 
 ## Open the app
+
+**Linux · Python 3.11+ · Development source `0.4.0.dev38`**
+Start with evidence alone. Ollama is optional and off on a fresh installation.
 
 ```bash
 git clone https://github.com/bartytime4life/Shake-Bake-LLM.git
@@ -20,7 +26,15 @@ cd Shake-Bake-LLM
 
 The launcher chooses a supported installed Python and opens `http://127.0.0.1:8421`. Keep its terminal running; stop it with **Ctrl+C**. Opening the HTML file directly shows launch instructions rather than starting the service. No model, package installation or download happens automatically.
 
+[Quickstart guide](docs/quickstart.md) · [Model setup](docs/pc-readiness-and-trials.md) · [Local data and scope](#local-data-and-scope)
+
 ## Prepare locally, then paste into your main developer chat
+
+Use a locally running Ollama model as your **junior developer**. It drafts notes, finds relevant locations and flags missing context. **ChatGPT or Claude is the main developer** you ask to verify the advice and decide what to change. [How the roles work](docs/product-purpose.md)
+
+<details>
+<summary><strong>Walk through your first brief</strong></summary>
+
 
 1. Start in **Prepare source brief**. Select **Connect folder** beside **Project** and approve the folder to inspect read-only.
 2. Describe the task in your own words. The handoff retains this request unchanged.
@@ -30,7 +44,19 @@ The launcher chooses a supported installed Python and opens `http://127.0.0.1:84
 
 **Starting points (default)** keeps the handoff compact. **Full evidence, cited answer** includes every captured excerpt. **Review & export** provides manual copying and text/JSON saves. Neither model can authorize commands, change project scope or apply repairs through this app. Ollama's draft is unverified advice.
 
+</details>
+
+[Preview a shorter prompt](docs/prompt-optimizer.md) offers optional local suggestions while you type. A shorter opening alone cannot establish whole-task token or subscription savings.
+
 ## Gather evidence for a failed run
+
+![Synthetic example. A KeyError for price points to cart.py line 42, where the source reads item’s price. The caller still needs investigation.](docs/visuals/trace.svg)
+
+In this example, the traceback matches the statement on line 42. That tells you **where** Python looked for the missing price. It leaves an important question open. Which caller supplied the incomplete item?
+
+<details>
+<summary><strong>Trace an error to source and copy a debugging brief</strong></summary>
+
 
 1. Select **Connect folder** beside Project to open **Connect project folder**, enter the absolute folder path containing the failing code, and confirm the connection. This approves read-only inspection for the running session.
 2. Paste the complete error output, or select **Load error file** for a saved UTF-8 `.txt` or `.log` up to 64 KiB. Expand **Run details (optional)** to record the command that failed; it is never executed.
@@ -55,7 +81,16 @@ Loading a file stays in the open tab until **Find failing source**. Original fil
 
 The optional **Try a labelled example** uses invented errors and bundled inert source. It does not demonstrate a failure on your computer. See [the quickstart](docs/quickstart.md) and [supported formats and limits](docs/failed-run-workflow.md).
 
+</details>
+
+## What’s next
+
+The phoenix above previews the visual direction. The current workbench handles text and source. **Voice input, in-app fire animation, a unified Lab and direct provider APIs are planned.** The [Platform specification](docs/platform-vision.md) and [staged roadmap](docs/platform-roadmap.md) describe how each step will be tested.
+
 ## Selection and model limits
+
+<details>
+<summary>How evidence is selected and bounded</summary>
 
 When there is no traceback, choose **Prepare source brief**, select your connected project and ask a concrete question, such as “Where is the retry limit applied after a failed sign-in?” Inspect the collected source before copying the brief into your AI chat. An empty result cannot be copied as a successful source handoff.
 
@@ -67,7 +102,12 @@ If surrounding lines exceed the source-byte limit, a window can be shortened aro
 
 Ollama supplies the junior developer draft for source briefs. It is separate from failed-run evidence checks, which make no model call. Evidence-only preparation is available when Local AI is off, unavailable or unqualified. Existing installations retain their saved Local AI choice. Read [model setup and trial boundaries](docs/pc-readiness-and-trials.md), [routing](docs/routing-implementation.md) and [evaluation status](docs/evaluation-status.md) before enabling model trials. The dev38 role prompt has a new identity and has not been qualified on real models; earlier prompt results do not qualify it.
 
+</details>
+
 ## Local data and scope
+
+<details>
+<summary>What stays on your computer</summary>
 
 - Connected folders are session-only. A restart requires reconnecting folders unless supplied at launch. Use **Retry connection** to reconnect without reloading: entered failures and captured reports stay in the open tab. Missing project approvals make the old report outdated; reconnect the folder and check again. Closing or reloading the tab discards its failure text and reports; save an export you need.
 - Failed error checks preserve the last accepted report. **Download captured JSON report** saves that displayed capture even while a new check runs or inputs are outdated; copy and text export wait for an idle check with matching inputs. Source-brief history distinguishes failed tasks from prepared/incomplete captures and restores the latest usable capture on page load. See [recovery behavior and checks](docs/captured-report-recovery-2026-11-11.md).
@@ -85,7 +125,12 @@ You can preconnect a folder at launch:
 
 Use `--port 8422` for a different local port, `--no-browser` to leave browser opening to you, and `--state-dir /absolute/private/folder` for isolated settings. Policies and private settings must stay outside inspected source. The offline exported preview is an inert recorded-demo inspector and cannot start new work.
 
+</details>
+
 ## Command line and assistant connection
+
+<details>
+<summary>Commands, examples and integration options</summary>
 
 With a supported Python interpreter, inspect a saved UTF-8 error without running its command:
 
@@ -140,7 +185,12 @@ PYTHONPATH=src python3 -B benchmarks/compact_trial.py --model qwen3:8b --include
 
 The optional `mcp` extra supplies the official-SDK `shake-bake-mcp` stdio adapter. See [shared GUI/assistant setup](docs/shared-coordinator.md) and [actual host check boundaries](docs/codex-host-handoff.md). This standalone application does not depend on another project.
 
+</details>
+
 ## Development and limits
+
+<details>
+<summary>Validation, known issues and project links</summary>
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers core tests, isolated wheel verification and browser checks. Committed workflow tests use disposable synthetic source. Passing them verifies mechanics and source integrity, not general diagnostic accuracy, security certification or model savings.
 
@@ -149,3 +199,5 @@ Source reads use descriptor-relative paths, reject symlinks and selected sensiti
 Use [the documentation guide](docs/README.md) for current instructions, [the complete catalog](docs/catalog.md) for plans and historical evidence, [the HTTP reference](docs/api-reference.md) for internal endpoints, [TODO.md](TODO.md) for priorities, [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for open release gates and [SECURITY.md](SECURITY.md) for reporting. The [original import](docs/import/2026-11-05.md) retains its own byte-preservation record.
 
 The application uses the [MIT license](LICENSE). Dependencies and model weights have separate terms; see [third-party notices](THIRD_PARTY_NOTICES.md), [model licenses](MODEL_LICENSES.json) and [the licensing plan](docs/LICENSING.md).
+
+</details>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 268" width="1200" height="268" role="img">
+<title>From source to chat</title><desc>Select a folder, prepare locally, check the evidence and paste the reviewed brief yourself.</desc>
+<defs>
+<linearGradient id="night"><stop stop-color="#0d0e17"/><stop offset="1" stop-color="#1c1017"/></linearGradient><linearGradient id="gold"><stop stop-color="#ffe7aa"/><stop offset="1" stop-color="#fc793c"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffdd87"/><stop offset=".23" stop-color="#ff8025" stop-opacity=".65"/><stop offset="1" stop-color="#ff3900" stop-opacity="0"/></radialGradient>
+<path id="star" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10Z" fill="#ffce86"/>
+</defs>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#fff2da}
+.mono{font-family:'DejaVu Sans Mono',monospace;letter-spacing:3px;font-weight:600;fill:#ffbb7c}
+@media (prefers-reduced-motion:no-preference){
+.orbit{animation:spin 112s linear infinite;transform-origin:820px 211px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.breathe{animation:pulse 4s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.14}to{opacity:.65}}
+.spark{animation:rise 6s linear infinite}
+@keyframes rise{0%{transform:translate(0,32px);opacity:0}28%{opacity:.95}73%{opacity:.55}100%{transform:translate(24px,-95px);opacity:0}}
+.trail{animation:draw 5s linear infinite;stroke-dasharray:12 88}
+@keyframes draw{0%{stroke-dashoffset:15;opacity:0}18%,72%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+}
+</style>
+<rect x=".8" y=".8" width="1198.4" height="266.4" rx="25" fill="url(#night)" stroke="#613b30"/>
+<path stroke="#72422c" stroke-width="2" d="M150 92H1050"/>
+<path class="trail" opacity=".5" d="M150 92H1050" pathLength="100" stroke="url(#gold)" stroke-width="3"/>
+<g transform="translate(150 92)" text-anchor="middle">
+<circle r="76" fill="url(#light)" opacity=".28" class="breathe" style="animation-delay:-0s"/>
+<circle r="47" stroke="#b96b3a" fill="#22171a"/><circle r="52" stroke="#ffb564" stroke-dasharray="1 6" fill="none"/>
+<path d="M-22 -14H-6L1 -7H22V17H-22Z M-14 1H9M-14 9H3" fill="none" stroke="#ffd09a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text class="mono" font-size="17" y="92">01 / SELECT</text>
+<text font-size="23" y="131">Read-only source</text></g><g transform="translate(450 92)" text-anchor="middle">
+<circle r="76" fill="url(#light)" opacity=".28" class="breathe" style="animation-delay:-1.25s"/>
+<circle r="47" stroke="#b96b3a" fill="#22171a"/><circle r="52" stroke="#ffb564" stroke-dasharray="1 6" fill="none"/>
+<path d="M-18 -18H18V18H-18ZM-8 -8H8V8H-8ZM-7 -24V-18M7 -24V-18M-7 24V18M7 24V18M-24 -7H-18M-24 7H-18M24 -7H18M24 7H18" fill="none" stroke="#ffd09a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text class="mono" font-size="17" y="92">02 / PREPARE</text>
+<text font-size="23" y="131">Local draft</text></g><g transform="translate(750 92)" text-anchor="middle">
+<circle r="76" fill="url(#light)" opacity=".28" class="breathe" style="animation-delay:-2.5s"/>
+<circle r="47" stroke="#b96b3a" fill="#22171a"/><circle r="52" stroke="#ffb564" stroke-dasharray="1 6" fill="none"/>
+<path d="M-19 -20H12V-3M-19 -20V20H1M-10 -10H4M-10 0H-5M-2 11L5 18L23 -3" fill="none" stroke="#ffd09a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text class="mono" font-size="17" y="92">03 / REVIEW</text>
+<text font-size="23" y="131">Evidence &amp; gaps</text></g><g transform="translate(1050 92)" text-anchor="middle">
+<circle r="76" fill="url(#light)" opacity=".28" class="breathe" style="animation-delay:-3.75s"/>
+<circle r="47" stroke="#b96b3a" fill="#22171a"/><circle r="52" stroke="#ffb564" stroke-dasharray="1 6" fill="none"/>
+<path d="M-22 -17H22V13H-3L-16 23V13H-22ZM-12 -6H11M-12 3H4" fill="none" stroke="#ffd09a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text class="mono" font-size="17" y="92">04 / PASTE</text>
+<text font-size="23" y="131">ChatGPT or Claude</text></g></svg>

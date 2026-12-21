@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 308" width="1200" height="308" role="img">
+<title>Illustrative traceback</title><desc>A reported line matches the source. The cause of the missing price is still an open question.</desc>
+<defs>
+<linearGradient id="night"><stop stop-color="#0d0e17"/><stop offset="1" stop-color="#1c1017"/></linearGradient><linearGradient id="gold"><stop stop-color="#ffe7aa"/><stop offset="1" stop-color="#fc793c"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffdd87"/><stop offset=".23" stop-color="#ff8025" stop-opacity=".65"/><stop offset="1" stop-color="#ff3900" stop-opacity="0"/></radialGradient>
+<path id="star" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10Z" fill="#ffce86"/>
+</defs>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#fff2da}
+.mono{font-family:'DejaVu Sans Mono',monospace;letter-spacing:3px;font-weight:600;fill:#ffbb7c}
+@media (prefers-reduced-motion:no-preference){
+.orbit{animation:spin 112s linear infinite;transform-origin:820px 211px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.breathe{animation:pulse 4s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.14}to{opacity:.65}}
+.spark{animation:rise 6s linear infinite}
+@keyframes rise{0%{transform:translate(0,32px);opacity:0}28%{opacity:.95}73%{opacity:.55}100%{transform:translate(24px,-95px);opacity:0}}
+.trail{animation:draw 5s linear infinite;stroke-dasharray:12 88}
+@keyframes draw{0%{stroke-dashoffset:15;opacity:0}18%,72%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+}
+</style>
+<rect x=".8" y=".8" width="1198.4" height="306.4" rx="25" fill="url(#night)" stroke="#613b30"/>
+<style>
+.code{font-family:'DejaVu Sans Mono',monospace;font-size:21px;fill:#e8dcd9}
+@media (prefers-reduced-motion:no-preference){
+.scan{animation:scan 6s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-42px);opacity:0}18%,72%{transform:translateY(0);opacity:1}90%{opacity:0;transform:translateY(42px)}}
+.trace{animation:travel 6s ease-in-out infinite;stroke-dasharray:9 91}
+@keyframes travel{0%,14%{stroke-dashoffset:12;opacity:0}25%,52%{opacity:1}65%,100%{stroke-dashoffset:-100;opacity:0}}
+.match{animation:match 6s ease-in-out infinite}
+@keyframes match{0%,38%,100%{opacity:.1}58%,78%{opacity:.85}}
+}</style>
+<ellipse cx="610" cy="166" rx="210" ry="160" opacity=".12" fill="url(#light)"/>
+<g fill="#11121c" stroke="#50383a"><rect x="26" y="26" width="485" height="256" rx="17"/><rect x="683" y="26" width="490" height="256" rx="17"/></g>
+<g stroke="#6a4340"><path d="M26 85H511M683 85H1173"/></g>
+<text class="mono" font-size="17" x="53" y="62">01   /   PYTHON TRACEBACK</text>
+<text class="mono" font-size="17" x="710" y="62">02   /   CART.PY</text>
+<rect x="43" y="146" width="453" height="41" fill="#fd852e" opacity=".13" rx="6"/>
+<rect class="scan" x="43" y="146" width="4" height="41" fill="#ff9a58" rx="2"/>
+<rect x="699" y="146" rx="6" width="456" height="41" fill="#53dabb" opacity=".11"/>
+<rect class="match" x="699" y="146" width="4" height="41" fill="#7affcf" rx="2"/>
+<g class="code">
+<text x="55" y="131" class="code">Traceback (most recent call last)</text>
+<text x="55" y="174" class="code" style="fill:#ffbd85">File "cart.py", line 42, in total</text>
+<text x="55" y="217" class="code">return item["price"] * qty</text>
+<text x="55" y="256" class="code" style="fill:#ff998a">KeyError: 'price'</text>
+<text x="717" y="131" class="code">41  def total(item, qty):</text>
+<text x="717" y="174" class="code" style="fill:#98f2cd" xml:space="preserve">42      return item["price"] * qty</text>
+<text x="717" y="222" font-size="21" style="fill:#90d7c9">Statement matches</text>
+<text x="717" y="254" font-size="20" style="fill:#c8c2cc">What supplied the item?</text></g>
+<path d="M511 166H683" stroke="#99654a"/><path d="M511 166H683" stroke-width="4" stroke="url(#gold)" pathLength="100" class="trace"/>
+<circle cx="597" cy="166" r="29" fill="#20161b" stroke="#d58b57"/><use xlink:href="#star" transform="translate(597 166) scale(1.6)"/></svg>
