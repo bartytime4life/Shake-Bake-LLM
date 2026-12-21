@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 425" width="1200" height="425" role="img" aria-labelledby="title">
+<title id="title">Session control, supervised work and owner review</title>
+<defs>
+ <radialGradient id="sky"><stop stop-color="#402016"/><stop offset="1" stop-color="#0e0f17"/></radialGradient>
+ <pattern id="pins" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#ffb68a" opacity=".16"/></pattern>
+ <linearGradient id="heat"><stop stop-color="#fa6635"/><stop offset="1" stop-color="#ffd989"/></linearGradient>
+</defs>
+<style>
+ text{font-family:DejaVu Sans,sans-serif;fill:#fff0df;font-size:23px;font-weight:bold}
+ .spec{font:18px DejaVu Sans Mono,monospace;fill:#e8c9bb}
+ .gold{fill:#ffc382;letter-spacing:3px;font-size:17px}
+ .mint{fill:#88efce}
+ @media (prefers-reduced-motion:no-preference){
+ @keyframes run{to{stroke-dashoffset:-80}}
+ @keyframes beat{50%{opacity:.42}}
+ .run{animation:run 3s linear infinite}
+ .beat{animation:beat 4s ease-in-out infinite}
+ }
+</style>
+<rect width="1200" height="425" rx="22" fill="url(#sky)"/>
+<rect width="1200" height="425" rx="22" fill="url(#pins)"/>
+<path d="M40 65H1160" stroke="#754334"/>
+<text x="40" y="43" class="gold">SHAKE &amp; BAKE   /   ENGINEERING</text>
+<text x="1160" y="43" text-anchor="end" class="spec mint">02   /   PROCESS BOUNDARIES</text>
+<g fill="none" stroke="#915441" stroke-width="3">
+<path id="wire" d="M334 159H372Q395 159 395 182V190Q395 213 418 213H490M334 267H372Q395 267 395 244V236Q395 213 418 213H490M710 213H761Q785 213 785 189V183Q785 159 809 159H866M710 213H761Q785 213 785 237V243Q785 267 809 267H866"/>
+<path stroke="#ffbc6b" stroke-dasharray="12 68" class="run" d="M334 159H372Q395 159 395 182V190Q395 213 418 213H490M334 267H372Q395 267 395 244V236Q395 213 418 213H490M710 213H761Q785 213 785 189V183Q785 159 809 159H866M710 213H761Q785 213 785 237V243Q785 267 809 267H866"/>
+<circle cx="600" cy="213" r="110" stroke-dasharray="2 9" stroke-width="9" stroke="url(#heat)" class="beat"/>
+<circle cx="600" cy="213" r="99" fill="#21151a" stroke="url(#heat)"/>
+</g>
+<rect x="40" y="112" width="294" height="94" fill="#161720" stroke="#84503c" rx="13"/>
+<text x="62" y="149">Browser</text><text x="62" y="180" class="spec">Loopback session</text><rect x="40" y="220" width="294" height="94" fill="#161720" stroke="#84503c" rx="13"/>
+<text x="62" y="257">Optional host</text><text x="62" y="288" class="spec">Stdio · prepare only</text>
+<rect x="866" y="112" width="294" height="94" fill="#161720" stroke="#84503c" rx="13"/>
+<text x="888" y="149">Prepare</text><text x="888" y="180" class="spec">Source + optional AI</text><rect x="866" y="220" width="294" height="94" fill="#161720" stroke="#84503c" rx="13"/>
+<text x="888" y="257">Locate failure</text><text x="888" y="288" class="spec">Source only</text>
+<g text-anchor="middle">
+<text x="600" y="182" class="gold">SESSION</text><text x="600" y="219">Admission</text><text x="600" y="251" class="spec mint">Check scope</text>
+<path d="M1013 315V371H187V315" fill="none" stroke="#80dabc" stroke-width="2" stroke-dasharray="7 9" class="run"/>
+<path d="M180 329L187 315L194 329" fill="#88efce"/>
+<rect x="336" y="347" width="528" height="48" rx="24" fill="#142322" stroke="#448d7d"/>
+<text x="600" y="378" class="spec mint">Validate result  →  Return for owner review</text>
+</g>
+</svg>

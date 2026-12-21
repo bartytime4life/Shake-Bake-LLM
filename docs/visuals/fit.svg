@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 337" width="1200" height="337" role="img" aria-labelledby="title">
+<title id="title">Choose lines 41 and 42 for the strongest match within 36 bytes</title>
+<defs>
+ <radialGradient id="sky"><stop stop-color="#402016"/><stop offset="1" stop-color="#0e0f17"/></radialGradient>
+ <pattern id="pins" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#ffb68a" opacity=".16"/></pattern>
+ <linearGradient id="heat"><stop stop-color="#fa6635"/><stop offset="1" stop-color="#ffd989"/></linearGradient>
+</defs>
+<style>
+ text{font-family:DejaVu Sans,sans-serif;fill:#fff0df;font-size:23px;font-weight:bold}
+ .spec{font:18px DejaVu Sans Mono,monospace;fill:#e8c9bb}
+ .gold{fill:#ffc382;letter-spacing:3px;font-size:17px}
+ .mint{fill:#88efce}
+ @media (prefers-reduced-motion:no-preference){
+ @keyframes run{to{stroke-dashoffset:-80}}
+ @keyframes beat{50%{opacity:.42}}
+ .run{animation:run 3s linear infinite}
+ .beat{animation:beat 4s ease-in-out infinite}
+ }
+</style>
+<rect width="1200" height="337" rx="22" fill="url(#sky)"/>
+<rect width="1200" height="337" rx="22" fill="url(#pins)"/>
+<path d="M40 65H1160" stroke="#754334"/>
+<text x="40" y="43" class="gold">SHAKE &amp; BAKE   /   ENGINEERING</text>
+<text x="1160" y="43" text-anchor="end" class="spec mint">03   /   EXCERPT FIT   •   36 B LIMIT</text>
+<g transform="translate(0 98)">
+
+<text x="49" y="32" class="spec">L 42</text>
+<rect x="190" width="612" height="48" rx="6" fill="#30272c" stroke="#775346"/>
+<rect x="190" width="340" height="48" rx="6" fill="url(#heat)"/><text x="360" y="32" text-anchor="middle" style="fill:#151217;font-size:20px">42 · 20 B</text>
+<text x="836" y="32" class="spec">20 B</text>
+<text x="934" y="32" class="spec ">Score 8</text>
+</g>
+<g transform="translate(0 174)">
+<rect x="24" y="-10" width="1152" height="68" rx="14" fill="#132623" stroke="#68d6b4" class="beat"/>
+<text x="49" y="32" class="spec">L 41 + 42</text>
+<rect x="190" width="612" height="48" rx="6" fill="#30272c" stroke="#775346"/>
+<rect x="190" width="204" height="48" rx="6" fill="#80e6c8"/><text x="292" y="32" text-anchor="middle" style="fill:#151217;font-size:20px">41 · 12 B</text><rect x="394" width="340" height="48" rx="6" fill="url(#heat)"/><text x="564" y="32" text-anchor="middle" style="fill:#151217;font-size:20px">42 · 20 B</text>
+<text x="836" y="32" class="spec">32 B</text>
+<text x="934" y="32" class="spec mint">Score 10</text><text x="1148" y="32" class="gold" text-anchor="end">KEEP</text>
+</g>
+<g transform="translate(0 250)">
+
+<text x="49" y="32" class="spec">L 42 + 43</text>
+<rect x="190" width="612" height="48" rx="6" fill="#30272c" stroke="#775346"/>
+<rect x="190" width="340" height="48" rx="6" fill="url(#heat)"/><text x="360" y="32" text-anchor="middle" style="fill:#151217;font-size:20px">42 · 20 B</text><rect x="530" width="272" height="48" rx="6" fill="#80e6c8"/><text x="666" y="32" text-anchor="middle" style="fill:#151217;font-size:20px">43 · 16 B</text>
+<text x="836" y="32" class="spec">36 B</text>
+<text x="934" y="32" class="spec ">Score 9</text>
+</g><path d="M802 86V317" stroke="#ffc382" stroke-width="2" stroke-dasharray="5 5" class="run"/>
+</svg>
