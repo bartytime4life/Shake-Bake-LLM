@@ -9,3 +9,7 @@
 .bench-row progress.oll{accent-color:#70dfcb}
 .bench p{font-size:14px;color:#c6c2d1}
 @media(max-width:610px){.bench-row{grid-template-columns:1fr auto}.bench-row>div{grid-column:1/-1}.bench{padding:14px}}
+.bench-report{background:#11282a;border:1px solid #255153;border-radius:14px;padding:16px;margin:18px 0;overflow-wrap:anywhere}
+.bench-report h3{margin:8px 0;font:600 20px system-ui;color:#a1eddf}
+.bench-report>div{font-size:13px;color:#e5eeef;border-top:1px solid #385454;padding:10px 0}
+.bench-report .watch b{color:#ffc17e}

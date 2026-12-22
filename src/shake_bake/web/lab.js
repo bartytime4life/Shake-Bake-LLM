@@ -239,6 +239,7 @@ function benchmarks() {
   fetch("/api/engines/history", {method:"POST",headers:{"Content-Type":"application/json","X-SB-CSRF":token},body:"{}"})
     .then(async res=>{
       if(!res.ok) throw Error("Start the workbench with --engine-lab and check the private state directory.");
-      benchmarkChart(panel,(await res.json()).runs);
+      const snapshot=await res.json();
+      benchmarkChart(panel,snapshot.runs,snapshot.advice||[]);
     }).catch(error=>{panel.textContent=error.message;});
 }

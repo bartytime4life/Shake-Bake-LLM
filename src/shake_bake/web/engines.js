@@ -1,7 +1,7 @@
 "use strict";
 const byId = id => document.getElementById(id);
 const cards = new Map(), runs = new Map();
-let active, latest, token, enabled = false, busy = false;
+let advice=[], active, latest, token, enabled = false, busy = false;
 async function api(path = "", body) {
   const res = await fetch("/api/engines"+path, body ? {
     method:"POST", headers:{"Content-Type":"application/json","X-SB-CSRF":token},
@@ -95,7 +95,7 @@ function show(c, record, historyOnly=false) {
   if (record.running || runs.has(record.sha256)) return;
   runs.set(record.sha256,record);
   byId("save").disabled=false;
-  benchmarkChart(byId("trends"),[...runs.values()]);
+  benchmarkChart(byId("trends"),[...runs.values()],advice);
   const box=document.createElement("details"), title=document.createElement("summary");
   title.textContent=[record.engine,record.model,record.suite,record.started,record.error || correct+"/"+total+" exact"].join(" · ");
   const table=document.createElement("table");
@@ -149,7 +149,7 @@ for (const engine of ["Betelgeuse","Ollama"]) {
   c.run.onclick=async()=>{
     byId("notice").textContent="";
     busy=true; controls();
-    try {await api("/run",{engine,model:c.select.value,max_k:Number(byId("suite").value),monitor:byId("monitor").checked});}
+    try {await api("/run",{engine,model:c.select.value,workloads:byId("suite").value==="profiles",max_k:Number(byId("suite").value)||0,monitor:byId("monitor").checked});}
     catch (err) {c.message.textContent=err.message;}
     await refresh();
   };
@@ -163,10 +163,14 @@ async function storage(save) {
     const notice=byId("notice");
     if (save) {
       const result=await api("/save",{sha256:latest});
+      advice=result.advice||[];
+      benchmarkChart(byId("trends"),[...runs.values()],advice);
       notice.textContent="Saved · "+result.saved.slice(0,12);
     } else {
       const result=await api("/history",{});
+      advice=result.advice||[];
       for (const record of result.runs.reverse()) show(null,record,true);
+      benchmarkChart(byId("trends"),[...runs.values()],advice);
       notice.textContent=result.runs.length+" stored runs checked";
     }
   } catch (err) {
@@ -186,6 +190,7 @@ byId("save").onclick=()=>{
 };
 byId("suite").onchange=()=>{
   const size=Number(byId("suite").value);
+  byId("profiles").hidden=byId("suite").value!=="profiles";
   byId("stress").hidden=!size;
   for (const c of cards.values()) c.run.textContent=size?"Run through "+size+"K":"Run 12 trials";
 };
@@ -195,6 +200,7 @@ byId("stop").onclick=async()=>{
     byId("notice").textContent="Stopping after the current request.";
   } catch {byId("notice").textContent="Run changed or already finished.";}
 };
+byId("suite").onchange();
 benchmarkChart(byId("trends"),[]);
 controls();
 refresh();

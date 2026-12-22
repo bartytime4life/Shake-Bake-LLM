@@ -14,11 +14,12 @@
 <aside><b>RTX 5080 · SM120</b> &nbsp; Glimmer acceleration blocked in v0.10.1. Generic CUDA build and GPU offload require separate verification.</aside>
 <p role="status" id="status">Checking local settings…</p>
 <div class="storage"><label for="suite">Workload</label>
-<select id="suite"><option value="0">Short tasks · 12 trials</option>
+<select id="suite"><option value="profiles">Routing checks · 4 workloads</option><option value="0">Short tasks · 12 trials</option>
 <option value="4">Retrieval · 4K</option><option value="16">Retrieval · through 16K</option>
 <option value="32">Retrieval · through 32K</option><option value="64">Retrieval · through 64K</option>
 <option value="128">Retrieval · through 128K</option></select>
 <button id="stop" disabled>Stop after current trial</button></div>
+<p id="profiles">Run 3 checks each for code, troubleshooting, documents and search. Save each run. Three comparable runs unlock recommendations. The Best tested source workflow checks owner approval separately.</p>
 <p id="stress" hidden>Each stage sends a larger synthetic document with three hidden keys. K means 1,024 filler words. Check reported input tokens for truncation. Large prompts can use substantial memory. Existing server limits stay in place. Each request can take up to five minutes.</p>
 <label class="monitor"><input id="monitor" type="checkbox"> Track host RAM and NVIDIA GPU 0 during trials</label>
 <section id="cards" aria-label="Engines"></section>
@@ -32,5 +33,5 @@
 <p>Saving keeps the latest completed run in private SQLite storage, including model names and any hardware readings. Load retrieves the last 25 saved runs. Export includes all runs shown below.</p><p> Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
 <div id="trends"></div><div id="history"></div>
 <details><summary>How the test works</summary>
-<p>Three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>
+<p>Short tasks use three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>
 </main></body></html>

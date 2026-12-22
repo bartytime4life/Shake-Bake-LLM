@@ -7,6 +7,7 @@ import time
 from datetime import datetime, timezone
 
 from .contracts import Refusal
+from .performance import WORKLOADS
 from .engine_evidence import digest, observe
 from .worker import _request, local_inventory, validate_settings
 
@@ -101,12 +102,15 @@ class EngineLab:
     def start(self, payload):
         if not self.allowed():
             raise Refusal("lab_disabled")
-        if not isinstance(payload, dict) or set(payload) - {"engine", "model", "monitor", "max_k"} or not (
+        if not isinstance(payload, dict) or set(payload) - {"engine", "model", "monitor", "max_k", "workloads"} or not (
                 {"engine", "model"} <= set(payload) and type(payload.get("monitor", False)) is bool):
             raise Refusal("invalid_run")
         maximum = payload.get("max_k", 0)
         if type(maximum) is not int or maximum not in (0, *STEPS):
             raise Refusal("invalid_size")
+        workloads = payload.get("workloads", False)
+        if type(workloads) is not bool or (workloads and maximum):
+            raise Refusal("invalid_run")
         engine, model = payload["engine"], payload["model"]
         if engine not in ENGINES or not isinstance(model, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,159}", model):
             raise Refusal("invalid_run")
@@ -115,7 +119,7 @@ class EngineLab:
                 raise Refusal("engine_busy")
             self.cancelled = False
             levels = [k for k in STEPS if k <= maximum]
-            record = dict(engine=engine, model=model, suite="retrieval-v1" if levels else "synthetic-v1",
+            record = dict(engine=engine, model=model, suite="workloads-v1" if workloads else "retrieval-v1" if levels else "synthetic-v1",
                           levels=levels, planned=len(levels) or 12,
                           started=datetime.now(timezone.utc).isoformat(), rows=[], running=True,
                           digest=None, temperature=0, limit=128, samples=[] if payload.get("monitor") else None)
@@ -165,13 +169,18 @@ class EngineLab:
                 threading.Thread(target=self.monitor, args=(record, stop), daemon=True).start()
             plan = ([(1, f"{k}K", k) for k in record["levels"]] or
                     [(i, case, None) for i in range(1, 4) for case in CASES])
+            if record["suite"] == "workloads-v1":
+                plan = [(i, kind, None) for i in range(1, 4) for kind in WORKLOADS]
             for repeat, name, size in plan:
                 with self.lock:
                     if self.cancelled:
                         raise Refusal("cancelled")
                 if not self.allowed():
                     raise Refusal("lab_disabled")
-                prompt, expected = context_case(size) if size else CASES[name]
+                if name in WORKLOADS:
+                    prompt, expected = WORKLOADS[name][repeat - 1]
+                else:
+                    prompt, expected = context_case(size) if size else CASES[name]
                 start = time.monotonic()
                 try:
                     row = trial(engine, model, self.port, prompt, expected, size=size)
@@ -183,6 +192,9 @@ class EngineLab:
                     record["rows"].append(dict(case=name, repeat=repeat, size_k=size, **row))
                 if row["status"] == "error":
                     raise Refusal("request_failed")
+            if engine == "Ollama" and record["suite"] == "workloads-v1":
+                if inventory(engine, self.port).get(model) != record["digest"]:
+                    raise Refusal("model_changed")
         except Exception as exc:
             with self.lock:
                 record["error"] = exc.code if isinstance(exc, Refusal) else "engine_unavailable"

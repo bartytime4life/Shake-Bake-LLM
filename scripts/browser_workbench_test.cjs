@@ -842,7 +842,11 @@ async function scenario(label,run,{startupFailure=false,preview=null,setup=null,
       engine,model:"fixture",suite:"synthetic-v1",sha256:String(i),started:"2026-12-22T00:0"+i+":00Z",
       rows:[{case:"Structure",repeat:1,status:"pass",ms:20+i,rate:null}]
     }));
-    await page.route("**/api/engines/history",route=>route.fulfill({json:{runs:receipts}}));
+    const advice=receipts.map((r,i)=>({
+      ...r,workload:"short",monitored:false,count:3,exact:12,planned:12,ms:i?200:500,
+      baseline_ms:200,baseline_exact:12,flags:i?[]:["latency"],stable:!!i,recommended:!!i
+    }));
+    await page.route("**/api/engines/history",route=>route.fulfill({json:{runs:receipts,advice}}));
     await page.route("**/api/lab",route=>route.fulfill({json:{tables:{
       revisions:[],attempts:[],observations:[],contributions:[],decisions:[]}}}));
     await page.goto(baseURL+"/lab");
@@ -850,6 +854,8 @@ async function scenario(label,run,{startupFailure=false,preview=null,setup=null,
     await page.locator('[data-tab="benchmarks"]').click();
     await page.locator(".bench-row").first().waitFor();
     assert.equal(await page.locator(".bench-row").count(),2);
+    assert.match(await page.locator(".bench-report h3").innerText(),/Betelgeuse/);
+    assert.match(await page.locator(".bench-report .watch").innerText(),/latency/);
     await page.locator(".bench-filters select").nth(1).selectOption("rate");
     assert.equal(await page.locator(".bench-row strong").first().innerText(),"Unknown");
     await page.locator(".bench-filters select").last().selectOption("Ollama");
@@ -857,6 +863,8 @@ async function scenario(label,run,{startupFailure=false,preview=null,setup=null,
     await page.setViewportSize({width:390,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.locator('a[href="/engines"]').click();
+    assert.equal(await page.locator("#suite").inputValue(),"profiles");
+    assert.equal(await page.locator("#profiles").isVisible(),true);
     await page.locator("#suite").selectOption("128");
     assert.equal(await page.locator("#stress").isVisible(),true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

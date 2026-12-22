@@ -19,6 +19,7 @@ import webbrowser
 
 from . import __version__
 from .engine_evidence import archive
+from .performance import compare, route_signals
 from .engine_lab import EngineLab, ENGINES, inventory
 from .collector import _read_owner_policy
 from .contracts import Refusal
@@ -198,7 +199,14 @@ class Controller:
             raise Refusal("candidate_trial_not_allowed")
         if self._speech.busy():
             raise Refusal("helper_busy")
-        started = self._session.start_task(payload["project_id"], payload["task"], task_kind=payload["task_kind"], disabled=self.disabled, candidate=candidate)
+        signals = None
+        if (getattr(self, "engine_lab", False) and self.engine_state and not self.disabled
+                and candidate is None and self._policy()["enabled"]):
+            try:
+                signals = route_signals(archive(self.engine_state), payload["task_kind"])
+            except Refusal:
+                signals = {"history_error": True}
+        started = self._session.start_task(payload["project_id"], payload["task"], task_kind=payload["task_kind"], disabled=self.disabled, candidate=candidate, signals=signals)
         self.records[started["task_id"]] = {"project_id": payload["project_id"], "task_kind": payload["task_kind"],
                                            "task": payload["task"], "created": time.time(), "entry_point": entry_point}
         while len(self.records) > 8:
@@ -632,13 +640,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not getattr(controller, "engine_lab", False):
                     raise Refusal("lab_disabled")
                 if path.endswith("/history") and payload == {}:
-                    self._send(200, {"runs": archive(controller.engine_state)})
+                    runs = archive(controller.engine_state)
+                    self._send(200, {"runs": runs, "advice": compare(runs)})
                 else:
                     last = self.server.lab.snapshot()
                     if (not path.endswith("/save") or not last or last["running"]
                             or payload != {"sha256": last["sha256"]}):
                         raise Refusal("select_latest_finished_run")
-                    self._send(200, archive(controller.engine_state, last))
+                    saved = archive(controller.engine_state, last)
+                    self._send(200, {**saved, "advice": compare(archive(controller.engine_state))})
             elif path == "/api/engines/stop":
                 self._send(200, self.server.lab.cancel(payload))
             elif path == "/api/engines/run":
