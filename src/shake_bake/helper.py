@@ -216,7 +216,7 @@ class HelperSession:
             raise Refusal("unknown_or_expired_task")
         return job
 
-    def start_task(self, project_id: str, task: str, *, task_kind: str = "code", disabled: bool = False, candidate: dict | None = None) -> dict:
+    def start_task(self, project_id: str, task: str, *, task_kind: str = "code", disabled: bool = False, candidate: dict | None = None, signals=None) -> dict:
         with self._lock:
             if self._closed:
                 raise Refusal("helper_closed")
@@ -240,6 +240,8 @@ class HelperSession:
                 request.update(policy_path=str(self.policy_path), task_kind=task_kind, disabled=disabled)
                 if candidate is not None:
                     request["candidate"] = candidate
+                elif signals:
+                    request["signals"] = signals
             return self._spawn(request, project_id, task)
 
     def start_text_task(self, value, candidate) -> dict:

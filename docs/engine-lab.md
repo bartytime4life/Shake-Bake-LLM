@@ -66,3 +66,19 @@ History filters by task size, metric and engine. Short-suite exact rate uses 12 
 ### Combined checks
 
 Integrated dev43 commit 2f81575a with Teaching Lab v2 and the PR #92 engine changes. Local Python discovery ran 630 tests with 629 passes and one skipped procfs-dependent child check. The 12 platform checks and simulated Teaching Lab UI test passed. Real loopback transport with synthetic model servers completed 24 short requests and 10 retrieval requests. These checks do not measure a GPU or real reasoning, and browser rendering needs hosted validation.
+
+## Workload routing design
+
+Add a fixed workload suite for code, troubleshooting, document analysis and search. Compute recommendations locally from explicitly saved receipts. Show the evidence in both labs. Keep recommendations separate from approval. When launched with --engine-lab, send a compact per-workload summary from the owner process to the existing source preparation selector. Send no teaching records or model outputs. Only currently qualified Ollama profiles with matching installed digests can receive project evidence. Keep existing pause, opt-in trial and evidence-only paths. Never edit policy automatically.
+
+### Collecting recommendations
+
+Launch with `sh scripts/run-workbench --lab --engine-lab --state-dir "$PRIVATE_STATE"`. From Benchmarks open Engine Lab. Choose **Routing checks**. Find a local model, run the 12 fixed synthetic checks and save the result. Repeat twice with the same model and monitoring setting. Switch models only after saving. Load recent runs in Engine Lab or return to the Benchmarks tab to compare the latest 25 explicitly saved receipts. These tests never use teaching examples. The short and retrieval suites also show advisory comparisons but cannot change source routing.
+
+The chart groups by workload, suite, engine, model name, digest when available, temperature, output limit and monitoring setting. Duplicate hashes and explicitly cancelled runs do not count. The latest three runs must be complete and exact for the workload. The lowest latest median time among stable series wins the test recommendation. Without a model digest, an engine alias is advisory only. Machine identity, concurrent load and external engine settings are not controlled. Use the same environment for comparable results.
+
+Regression defaults compare the latest exact count with the median of two or three preceding runs. A lower count triggers an accuracy alert. A median latency increase must reach both 25% and 100 ms over at least two prior complete timings. Missing timings stay unknown. These defaults are screening heuristics, not a statistical guarantee.
+
+### Source preparation behavior
+
+With Engine Lab enabled, Best tested reads saved workload checks for the selected source task only. The existing owner policy, reviewed held-out scores, pipeline fingerprint, installed Ollama digest and live identity checks still apply. An incomplete check, accuracy regression or inexact latest result after three runs withholds that profile. When accuracy is tied, a slowdown loses priority, then stable workload timings take precedence over older policy timings. If no usable profile remains, the source brief keeps the exact evidence without inference. Unreadable or inconsistent history also causes evidence-only fallback. No saved checks means ordinary policy selection. A new fingerprint requires review of prior qualification records. No policies are rewritten. Explicit candidate trials, private teaching content, the standalone CLI and manual text drafts are outside this automatic workbench selection.

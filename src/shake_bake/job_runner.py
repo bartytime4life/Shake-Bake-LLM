@@ -45,7 +45,7 @@ def main() -> int:
             return 0
         base = {"root", "task", "model", "port"}
         routed = base | {"policy_path", "task_kind", "disabled"}
-        if not isinstance(request, dict) or set(request) not in (base, routed, routed | {"candidate"}):
+        if not isinstance(request, dict) or set(request) not in (base, routed, routed | {"candidate"}, routed | {"signals"}):
             raise RuntimeError("invalid request")
         try:
             if "candidate" in request:
@@ -57,7 +57,8 @@ def main() -> int:
             elif "policy_path" in request:
                 from .routing import assist
                 decision, brief = assist(Path(request["root"]), request["task"], request["task_kind"],
-                                         policy_path=Path(request["policy_path"]), port=request["port"], disabled=request["disabled"])
+                                         policy_path=Path(request["policy_path"]), port=request["port"], disabled=request["disabled"],
+                                         signals=request.get("signals"))
                 result = brief.to_dict()
                 result["routing"] = decision.to_dict()
             else:

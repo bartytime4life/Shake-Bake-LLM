@@ -19,7 +19,7 @@ TASK_KINDS = ("code", "troubleshoot", "documents", "search")
 def pipeline_id() -> str:
     digest = hashlib.sha256()
     root = Path(__file__).resolve().parent
-    for name in ("__init__.py", "contracts.py", "collector.py", "search.py", "worker.py", "briefing.py", "routing.py",
+    for name in ("__init__.py", "contracts.py", "collector.py", "search.py", "worker.py", "briefing.py", "routing.py", "performance.py", "engine_lab.py", "engine_evidence.py",
                  "helper.py", "job_runner.py", "task_protocol.py", "gui.py", "shared.py", "mcp_server.py", "doctor.py", "capabilities.py", "preferences.py",
                  "troubleshoot.py", "screening.py", "error_formats.py", "pytest_formats.py", "failure_runner.py", "failure_service.py"):
         digest.update(name.encode() + b"\0" + (root / name).read_bytes())
@@ -109,6 +109,8 @@ def fallback(task_kind, reason, rejected=()):
         "local_ai_disabled": "Local AI is switched off. Exact evidence remains available; no model was contacted.",
         "no_qualified_profile": "No local profile meets this task's recorded accuracy requirements. The host must assess the evidence.",
         "qualified_model_unavailable": "Qualified profiles are unavailable or their recorded model identity changed. No substitute was selected.",
+        "history_unavailable": "Could not verify benchmark history. Using exact evidence only.",
+        "workload_regression": "Qualified options were withheld after a workload accuracy drop or incomplete benchmark. Review saved runs.",
         "inventory_unavailable": "Local inventory could not be verified. No model was selected; exact evidence is retained.",
     }
     return Decision(task_kind, "evidence_only", reason, explanations.get(reason, "The local preparation step could not be qualified. Exact evidence is retained."), rejected=tuple(rejected))
@@ -143,7 +145,7 @@ def eligible_profiles(policy, task_kind, current_pipeline):
     return eligible, rejected
 
 
-def choose(policy, task_kind, inventory, *, current_pipeline=None) -> Decision:
+def choose(policy, task_kind, inventory, *, current_pipeline=None, signals=None) -> Decision:
     validate_policy(policy)
     if task_kind not in TASK_KINDS:
         raise Refusal("invalid_task_kind")
@@ -152,23 +154,46 @@ def choose(policy, task_kind, inventory, *, current_pipeline=None) -> Decision:
     if not policy["enabled"]:
         return fallback(task_kind, "local_ai_disabled")
     eligible, rejected = eligible_profiles(policy, task_kind, current_pipeline or pipeline_id())
+    if signals and signals.get("history_error"):
+        return fallback(task_kind, "history_unavailable")
+    signals = signals or {}
+
+    def signal(profile):
+        return signals.get(canonical_model(profile["model"]) + "@" + profile["digest"])
+
     available = []
     for profile in eligible:
         if inventory.get(canonical_model(profile["model"])) != profile["digest"]:
             rejected.append((profile["id"], "unavailable_or_digest_changed"))
+        elif signal(profile) == "hold":
+            rejected.append((profile["id"], "workload_regression"))
         else:
             available.append(profile)
     if not available:
+        if any(reason == "workload_regression" for _, reason in rejected):
+            return fallback(task_kind, "workload_regression", rejected)
         return fallback(task_kind, "qualified_model_unavailable" if eligible else "no_qualified_profile", rejected)
-    selected = min(available, key=lambda p: (-p["evaluation"]["accuracy"], p["evaluation"]["median_latency_ms"], p["id"]))
+    def rank(profile):
+        hint = signal(profile)
+        recent = type(hint) in (int, float) and math.isfinite(hint) and hint >= 0
+        return (-profile["evaluation"]["accuracy"], hint == "slow", not recent,
+                hint if recent else profile["evaluation"]["median_latency_ms"], profile["id"])
+
+    selected = min(available, key=rank)
     evaluation = selected["evaluation"]
     why = (f"Selected {selected['model']} for {task_kind}: highest recorded accuracy among compatible profiles "
            f"on the same reviewed held-out trial ({evaluation['accuracy']:.1%}; native baseline {policy['baselines'][task_kind]['accuracy']:.1%}). "
            "The record reports no critical misses or unsupported critical claims. Latency only breaks accuracy ties. This is not a universal-best claim.")
+    if any(reason == "workload_regression" for _, reason in rejected):
+        why += " A profile was withheld after a workload accuracy drop or incomplete benchmark."
+    if signal(selected) == "slow":
+        why += " Recent workload latency increased. Reviewed accuracy still takes priority."
+    elif type(signal(selected)) in (int, float):
+        why += f" Recent synthetic {task_kind} median: {signal(selected):.1f} ms. Stable timings break accuracy ties."
     return Decision(task_kind, "local_model", "qualified_profile_selected", why, selected["id"], selected["model"], selected["digest"], tuple(rejected))
 
 
-def assist(root: Path, task: str, task_kind: str, *, policy_path: Path | None, port=11434, disabled=False):
+def assist(root: Path, task: str, task_kind: str, *, policy_path: Path | None, port=11434, disabled=False, signals=None):
     if task_kind not in TASK_KINDS:
         raise Refusal("invalid_task_kind")
     search = prepare(root, task)
@@ -190,7 +215,7 @@ def assist(root: Path, task: str, task_kind: str, *, policy_path: Path | None, p
                 else:
                     try:
                         inventory = local_inventory(port, time.monotonic() + 5)
-                        decision = choose(policy, task_kind, inventory)
+                        decision = choose(policy, task_kind, inventory, signals=signals)
                     except Refusal:
                         decision = fallback(task_kind, "inventory_unavailable")
         except Refusal as refusal:
