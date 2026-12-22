@@ -1,7 +1,7 @@
 "use strict";
 const byId = id => document.getElementById(id);
 const cards = new Map(), runs = new Map();
-let token, enabled = false, busy = false;
+let latest, token, enabled = false, busy = false;
 async function api(path = "", body) {
   const res = await fetch("/api/engines"+path, body ? {
     method:"POST", headers:{"Content-Type":"application/json","X-SB-CSRF":token},
@@ -12,6 +12,9 @@ async function api(path = "", body) {
   return data;
 }
 function controls() {
+  byId("monitor").disabled = busy;
+  byId("archive").disabled = busy || !latest;
+  byId("load").disabled = busy || !token;
   for (const c of cards.values()) {
     c.scan.disabled = c.select.disabled = busy || !enabled;
     c.run.disabled = busy || !enabled || !c.select.value;
@@ -23,23 +26,70 @@ function median(rows, key) {
   if (!a.length) return "—";
   return ((a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2).toFixed(1);
 }
-function show(c, record) {
+function plot(samples) {
+  const grid = document.createElement("div");
+  if (!samples) return grid;
+  grid.className = "traces";
+  if (!samples.length) {
+    grid.textContent = "No hardware samples captured";
+    return grid;
+  }
+  for (const [key, label, unit] of [["ram","Host RAM","GiB"],["vram","GPU memory","GiB"],
+    ["utilization","GPU load","%"],["temperature","GPU temp","°C"]]) {
+    const panel = document.createElement("div");
+    const values = samples.map(p=>p[key]).filter(Number.isFinite);
+    const peak = Math.max(...values);
+    const display = n => unit==="GiB" ? (n/1024).toFixed(2) : n;
+    panel.textContent = label;
+    const reading = document.createElement("b");
+    const last = samples.at(-1)[key];
+    reading.textContent = Number.isFinite(last) ? display(last)+" "+unit : "Unavailable";
+    panel.append(reading);
+    if (values.length) {
+      const chart = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      chart.setAttribute("viewBox","0 0 160 44");
+      chart.setAttribute("aria-hidden","true");
+      const scale = key==="utilization" ? 100 : Math.max(1,peak);
+      const trace = document.createElementNS(chart.namespaceURI,"path");
+      let d="", connected=false;
+      for (const point of samples) {
+        if (!Number.isFinite(point[key])) {connected=false; continue;}
+        const x = 2+155*(point.ms-samples[0].ms)/Math.max(1,samples.at(-1).ms-samples[0].ms);
+        const y = 41-38*point[key]/scale;
+        d += (connected?"L":"M")+x+" "+y+"h0.5";
+        connected=true;
+      }
+      trace.setAttribute("d",d);
+      chart.append(trace);
+      panel.append(chart,"Peak "+display(peak)+" "+unit);
+    }
+    grid.append(panel);
+  }
+  const caption = document.createElement("small");
+  caption.textContent = samples.length+" samples · "+(samples.at(-1).ms/1000).toFixed(1)+" s · system wide";
+  grid.append(caption);
+  return grid;
+}
+function show(c, record, historyOnly=false) {
   const rows = record?.rows || [];
   const correct = rows.filter(r=>r.status==="pass").length;
-  c.progress.value = correct;
-  c.metrics.replaceChildren();
-  for (const [label,value] of [["Exact",record ? correct+" / "+rows.length : "—"],
-    ["Median ms",median(rows,"ms")],["End-to-end tok/s",median(rows,"rate")]]) {
-    const span=document.createElement("span"), b=document.createElement("b");
-    b.textContent=value;
-    span.append(b,label);
-    c.metrics.append(span);
+  if (!historyOnly) {
+    c.graphs.replaceChildren(plot(record?.samples));
+    c.progress.value = correct;
+    c.metrics.replaceChildren();
+    for (const [label,value] of [["Exact",record ? correct+" / "+rows.length : "—"],
+      ["Median ms",median(rows,"ms")],["End-to-end tok/s",median(rows,"rate")]]) {
+      const span=document.createElement("span"), b=document.createElement("b");
+      b.textContent=value;
+      span.append(b,label);
+      c.metrics.append(span);
+    }
+    if (!record) return;
+    c.message.textContent = record.model+" · "+(record.error || (record.running ?
+      "Running "+rows.length+"/12" : "Finished · "+rows.length+" attempts"));
   }
-  if (!record) return;
-  c.message.textContent = record.model+" · "+(record.error || (record.running ?
-    "Running "+rows.length+"/12" : "Finished · "+rows.length+" attempts"));
-  if (record.running || runs.has(record.started)) return;
-  runs.set(record.started,record);
+  if (record.running || runs.has(record.sha256)) return;
+  runs.set(record.sha256,record);
   byId("save").disabled=false;
   const box=document.createElement("details"), title=document.createElement("summary");
   title.textContent=[record.engine,record.model,record.started,record.error || correct+"/12 exact"].join(" · ");
@@ -50,7 +100,7 @@ function show(c, record) {
   };
   add(["Task","Result","ms","Tokens","tok/s"]);
   for (const r of rows) add([r.case+" "+r.repeat,r.status,r.ms,r.tokens,r.rate]);
-  box.append(title,table);
+  box.append(title,plot(record.samples),table);
   byId("history").prepend(box);
 }
 async function refresh() {
@@ -62,6 +112,7 @@ async function refresh() {
     byId("status").textContent=enabled ? (busy ? "Benchmark running. Keep this page open." :
       "Ready · Find models on a trusted local server to begin.") :
       "Paused · Launch with --engine-lab and enable local AI in the workbench.";
+    latest = data.last?.sha256;
     if (data.last) show(cards.get(data.last.engine),data.last);
     if (busy) setTimeout(refresh,650);
   } catch {
@@ -73,7 +124,7 @@ async function refresh() {
 for (const engine of ["Betelgeuse","Ollama"]) {
   const node=byId("card").content.firstElementChild.cloneNode(true);
   const c={};
-  for (const key of ["scan","run","message","metrics","select","progress"])
+  for (const key of ["scan","run","message","metrics","graphs","select","progress"])
     c[key]=node.querySelector(["select","progress"].includes(key)?key:"."+key);
   cards.set(engine,c);
   node.querySelector("small").textContent=engine==="Ollama"?"02 / LOCAL CHAT":"01 / LOCAL COMPLETIONS";
@@ -90,14 +141,37 @@ for (const engine of ["Betelgeuse","Ollama"]) {
     busy=false; controls();
   };
   c.run.onclick=async()=>{
+    byId("notice").textContent="";
     busy=true; controls();
-    try {await api("/run",{engine,model:c.select.value});}
+    try {await api("/run",{engine,model:c.select.value,monitor:byId("monitor").checked});}
     catch (err) {c.message.textContent=err.message;}
     await refresh();
   };
   byId("cards").append(node);
   show(c);
 }
+async function storage(save) {
+  busy=true;
+  controls();
+  try {
+    const notice=byId("notice");
+    if (save) {
+      const result=await api("/save",{sha256:latest});
+      notice.textContent="Saved · "+result.saved.slice(0,12);
+    } else {
+      const result=await api("/history",{});
+      for (const record of result.runs.reverse()) show(null,record,true);
+      notice.textContent=result.runs.length+" stored runs checked";
+    }
+  } catch (err) {
+    byId("notice").textContent="History unavailable · "+err.message;
+  } finally {
+    busy=false;
+    controls();
+  }
+}
+byId("archive").onclick=()=>storage(true);
+byId("load").onclick=()=>storage(false);
 byId("save").onclick=()=>{
   const blob=new Blob([JSON.stringify([...runs.values()],null,2)],{type:"application/json"});
   const a=document.createElement("a");

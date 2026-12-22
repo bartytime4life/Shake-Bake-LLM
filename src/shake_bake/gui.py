@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
+from .engine_evidence import archive
 from .engine_lab import EngineLab, ENGINES, inventory
 from .collector import _read_owner_policy
 from .contracts import Refusal
@@ -53,6 +54,7 @@ class Controller:
             self._protected_paths.append(Path(state_directory).resolve())
         self.policy_path = Path(policy_path)
         self.ollama_port = port
+        self.engine_state = Path(state_directory).expanduser().absolute() if state_directory is not None else None
         self._preferences = LocalPreferences(state_directory, projects.values()) if state_directory is not None else None
         self.disabled = not self._preferences.enabled if self._preferences is not None else False
         self.allow_trials = allow_trials
@@ -608,6 +610,18 @@ class Handler(BaseHTTPRequestHandler):
                 except Refusal as error:
                     value = {"outcome": "DENY", "code": error.code}
                 self._send(200, {"result": value})
+            elif path in ("/api/engines/save", "/api/engines/history"):
+                controller = self.server.controller
+                if not getattr(controller, "engine_lab", False):
+                    raise Refusal("lab_disabled")
+                if path.endswith("/history") and payload == {}:
+                    self._send(200, {"runs": archive(controller.engine_state)})
+                else:
+                    last = self.server.lab.snapshot()
+                    if (not path.endswith("/save") or not last or last["running"]
+                            or payload != {"sha256": last["sha256"]}):
+                        raise Refusal("select_latest_finished_run")
+                    self._send(200, archive(controller.engine_state, last))
             elif path == "/api/engines/run":
                 self._send(202, self.server.lab.start(payload))
             elif path == "/api/engines/models" and payload in [{"engine": e} for e in ENGINES]:
