@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
+from .engine_lab import EngineLab, ENGINES, inventory
 from .collector import _read_owner_policy
 from .contracts import Refusal
 from .capabilities import computer_snapshot
@@ -406,6 +407,9 @@ class WorkbenchServer(ThreadingHTTPServer):
         self._connections = {}
         self._connections_lock = threading.Lock()
         self.controller = controller
+        self.lab = EngineLab(getattr(controller, "ollama_port", 11434),
+                             lambda: getattr(controller, "engine_lab", False)
+                             and not controller.disabled and controller._policy()["enabled"])
         if adapter_projects is not None and (not isinstance(adapter_projects, (tuple, list)) or not adapter_projects or
             any(not isinstance(name, str) or name not in controller.projects for name in adapter_projects)):
             raise Refusal("invalid_adapter_projects")
@@ -529,7 +533,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, {"error": "host_not_allowed"}); return
         path = urlsplit(self.path).path
         static = {"/": ("index.html", "text/html; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/optimizer.js": ("optimizer.js", "text/javascript; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/troubleshoot.js": ("troubleshoot.js", "text/javascript; charset=utf-8")}
-        static.update({"/platform": ("platform.html", "text/html; charset=utf-8"),
+        static.update({"/engines": ("engines.html", "text/html; charset=utf-8"),
+                       "/engines.css": ("engines.css", "text/css; charset=utf-8"),
+                       "/engines.js": ("engines.js", "text/javascript; charset=utf-8"),
+                       "/platform": ("platform.html", "text/html; charset=utf-8"),
                        "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
                        "/voice.js": ("voice.js", "text/javascript; charset=utf-8"),
                        "/voice-worklet.js": ("voice-worklet.js", "text/javascript; charset=utf-8"),
@@ -538,11 +545,13 @@ class Handler(BaseHTTPRequestHandler):
             static[f"/icons/{name}.svg"] = (f"icons/{name}.svg", "image/svg+xml")
         if path in static:
             name, mime = static[path]
-            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path in ("/", "/platform")); return
+            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path in ("/", "/platform", "/engines")); return
         if not self._allowed():
             self._send(403, {"error": "session_required"}); return
         try:
-            if path == "/api/state":
+            if path == "/api/engines":
+                self._send(200, {"csrf_token": self.server.csrf_token, "last": self.server.lab.snapshot(), "enabled": self.server.lab.allowed()})
+            elif path == "/api/state":
                 state = self.server.controller.call("state")
                 state["csrf_token"] = self.server.csrf_token
                 state["shared_native"] = self.server.adapter_token is not None
@@ -599,6 +608,12 @@ class Handler(BaseHTTPRequestHandler):
                 except Refusal as error:
                     value = {"outcome": "DENY", "code": error.code}
                 self._send(200, {"result": value})
+            elif path == "/api/engines/run":
+                self._send(202, self.server.lab.start(payload))
+            elif path == "/api/engines/models" and payload in [{"engine": e} for e in ENGINES]:
+                if not self.server.lab.allowed():
+                    raise Refusal("lab_disabled")
+                self._send(200, {"models": list(inventory(payload["engine"], self.server.lab.port))})
             elif path == "/api/tasks":
                 self._send(202, self.server.controller.call("start", payload))
             elif path == "/api/text/tasks":
@@ -642,6 +657,7 @@ def main(argv=None):
     parser.add_argument("--speech-executable", type=Path, help="Absolute path to trusted local whisper.cpp whisper-cli; requires --speech-model")
     parser.add_argument("--speech-model", type=Path, help="Absolute path to local GGML speech weights; no automatic download")
     parser.add_argument("--state-dir", type=Path, help="Private settings directory outside approved source; defaults to XDG state storage")
+    parser.add_argument("--engine-lab", action="store_true", help="Enable synthetic loopback engine tests when local AI is enabled")
     parser.add_argument("--allow-candidate-trials", action="store_true", help="Allow acknowledged pinned model trials; never qualifies a candidate")
     parser.add_argument("--connection-file", type=Path, help="Publish a private local adapter connection file outside inspected projects")
     parser.add_argument("--adapter-project", action="append", help="Project ID permitted to the adapter; default starter-demo only")
@@ -670,6 +686,7 @@ def main(argv=None):
     server, publication = None, None
     try:
         try:
+            controller.engine_lab = args.engine_lab
             server = WorkbenchServer(("127.0.0.1", args.port), controller,
                                      adapter_projects=tuple(args.adapter_project or ["starter-demo"]) if args.connection_file else None)
         except OSError:

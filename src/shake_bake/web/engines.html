@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Lab · Shake &amp; Bake</title>
+<link rel="stylesheet" href="/engines.css"><script defer src="/engines.js"></script></head>
+<body><main>
+<nav><a href="/">← Shake &amp; Bake</a><a href="/platform">Text &amp; voice ↗</a></nav>
+<header><div><small>PHOENIX &nbsp; / &nbsp; LOCAL BENCHMARKS</small><h1>Engine Lab</h1>
+<p>Compare two local setups on the same four tasks. Run one engine at a time to keep GPU memory available.</p></div>
+<svg aria-hidden="true" viewBox="0 0 240 150"><g fill="none" stroke="currentColor">
+<circle cx="120" cy="75" r="68" opacity=".2"/><circle cx="120" cy="75" r="58" stroke-dasharray="1 5"/>
+<path d="M120 137L96 87Q37 78 10 12L88 55L62 21L114 62L125 40L147 44L132 49L130 63L178 21L152 55L230 12Q203 78 144 87Z" fill="#fc853025" stroke-width="2"/>
+<path d="M32 39L104 76L120 115L137 76L208 39M70 96L97 99L112 129M170 96L143 99L128 129"/></g></svg></header>
+<aside><b>RTX 5080 · SM120</b> &nbsp; Glimmer acceleration blocked in v0.10.1. Generic CUDA build and GPU offload require separate verification.</aside>
+<p role="status" id="status">Checking local settings…</p>
+<section id="cards" aria-label="Engines"></section>
+<template id="card"><article><small></small><h2></h2>
+<div class="controls"><button class="scan">Find models</button><select aria-label="Installed model"></select></div>
+<button class="run">Run 12 trials</button><p class="message"></p>
+<div class="metrics"></div><progress max="12" value="0" aria-label="Exact answers"></progress>
+</article></template>
+<div class="actions"><h2>Trial history</h2><button id="save" disabled>Export JSON ↓</button></div>
+<p>Session only. Export before leaving. Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
+<div id="history"></div>
+<details><summary>How the test works</summary>
+<p>Three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>
+</main></body></html>
