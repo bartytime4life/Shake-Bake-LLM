@@ -1,5 +1,4 @@
 """Isolated synthetic comparisons. No access to workspace inputs or model routing."""
-import hashlib
 import json
 import re
 import threading
@@ -7,6 +6,7 @@ import time
 from datetime import datetime, timezone
 
 from .contracts import Refusal
+from .engine_evidence import digest, observe
 from .worker import _request, local_inventory, validate_settings
 
 CASES = {
@@ -56,10 +56,15 @@ def trial(engine, model, port, prompt, expected):
         raise Refusal("invalid_answer")
     if type(count) is not int or not 0 < count <= 128:
         count = None
+    def rounded(value):
+        # JSON.stringify serializes integral floats as integers.
+        number = round(value, 2)
+        return int(number) if number.is_integer() else number
+
     return dict(status="pass" if answer.strip() == expected and stop == "stop"
                 else "mismatch" if stop == "stop" else "incomplete",
-                ms=round(elapsed * 1000, 2), tokens=count,
-                rate=round(count / elapsed, 2) if count and elapsed > 0 else None)
+                ms=rounded(elapsed * 1000), tokens=count,
+                rate=rounded(count / elapsed) if count and elapsed > 0 else None)
 
 
 class EngineLab:
@@ -72,17 +77,18 @@ class EngineLab:
     def start(self, payload):
         if not self.allowed():
             raise Refusal("lab_disabled")
-        if not isinstance(payload, dict) or set(payload) != {"engine", "model"}:
+        if not isinstance(payload, dict) or set(payload) - {"engine", "model", "monitor"} or not (
+                {"engine", "model"} <= set(payload) and type(payload.get("monitor", False)) is bool):
             raise Refusal("invalid_run")
         engine, model = payload["engine"], payload["model"]
-        if engine not in ENGINES or not isinstance(model, str):
+        if engine not in ENGINES or not isinstance(model, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,159}", model):
             raise Refusal("invalid_run")
         with self.lock:
             if self.last and self.last["running"]:
                 raise Refusal("engine_busy")
             record = dict(engine=engine, model=model, suite="synthetic-v1",
                           started=datetime.now(timezone.utc).isoformat(), rows=[], running=True,
-                          digest=None, temperature=0, limit=128)
+                          digest=None, temperature=0, limit=128, samples=[] if payload.get("monitor") else None)
             self.last = record
             threading.Thread(target=self.run, args=(record,), daemon=True).start()
             return {"started": record["started"]}
@@ -91,8 +97,21 @@ class EngineLab:
         with self.lock:
             return json.loads(json.dumps(self.last))
 
+    def monitor(self, record, stop):
+        start = time.monotonic()
+        while not stop.is_set():
+            point = observe()
+            with self.lock:
+                if stop.is_set() or not record["running"]:
+                    return
+                samples = record["samples"]
+                samples.append(dict(ms=round(1000 * (time.monotonic() - start)), **point))
+                del samples[:-600]
+            stop.wait(1)
+
     def run(self, record):
         engine, model = record["engine"], record["model"]
+        stop = threading.Event()
         try:
             models = inventory(engine, self.port)
             if model not in models:
@@ -105,6 +124,8 @@ class EngineLab:
                     raise Refusal("local_model_required")
             with self.lock:
                 record["digest"] = models[model]
+            if record["samples"] is not None:
+                threading.Thread(target=self.monitor, args=(record, stop), daemon=True).start()
             for repeat in range(1, 4):
                 for name, (prompt, expected) in CASES.items():
                     if not self.allowed():
@@ -121,7 +142,7 @@ class EngineLab:
             with self.lock:
                 record["error"] = exc.code if isinstance(exc, Refusal) else "engine_unavailable"
         finally:
+            stop.set()
             with self.lock:
                 record["running"] = False
-                raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
-                record["sha256"] = hashlib.sha256(raw).hexdigest()
+                record["sha256"] = digest(record)

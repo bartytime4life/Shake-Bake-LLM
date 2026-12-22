@@ -13,14 +13,16 @@
 <path d="M32 39L104 76L120 115L137 76L208 39M70 96L97 99L112 129M170 96L143 99L128 129"/></g></svg></header>
 <aside><b>RTX 5080 · SM120</b> &nbsp; Glimmer acceleration blocked in v0.10.1. Generic CUDA build and GPU offload require separate verification.</aside>
 <p role="status" id="status">Checking local settings…</p>
+<label class="monitor"><input id="monitor" type="checkbox"> Track host RAM and NVIDIA GPU 0 during trials</label>
 <section id="cards" aria-label="Engines"></section>
 <template id="card"><article><small></small><h2></h2>
 <div class="controls"><button class="scan">Find models</button><select aria-label="Installed model"></select></div>
 <button class="run">Run 12 trials</button><p class="message"></p>
-<div class="metrics"></div><progress max="12" value="0" aria-label="Exact answers"></progress>
+<div class="metrics"></div><progress max="12" value="0" aria-label="Exact answers"></progress><div class="graphs"></div>
 </article></template>
 <div class="actions"><h2>Trial history</h2><button id="save" disabled>Export JSON ↓</button></div>
-<p>Session only. Export before leaving. Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
+<div class="storage"><button id="archive" disabled>Save latest run</button><button id="load">Load recent runs</button><span role="status" id="notice"></span></div>
+<p>Saving keeps the latest completed run in private SQLite storage, including model names and any hardware readings. Load retrieves the last 25 saved runs. Export includes all runs shown below.</p><p> Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
 <div id="history"></div>
 <details><summary>How the test works</summary>
 <p>Three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>
