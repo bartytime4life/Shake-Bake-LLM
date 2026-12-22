@@ -2,17 +2,24 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engine Lab · Shake &amp; Bake</title>
-<link rel="stylesheet" href="/engines.css"><script defer src="/engines.js"></script></head>
+<link rel="stylesheet" href="/engines.css"><link rel="stylesheet" href="/bench.css"><script defer src="/bench.js"></script><script defer src="/engines.js"></script></head>
 <body><main>
-<nav><a href="/">← Shake &amp; Bake</a><a href="/platform">Text &amp; voice ↗</a></nav>
+<nav><a href="/">← Shake &amp; Bake</a><a href="/lab">Teaching Lab</a><a href="/platform">Text &amp; voice ↗</a></nav>
 <header><div><small>PHOENIX &nbsp; / &nbsp; LOCAL BENCHMARKS</small><h1>Engine Lab</h1>
-<p>Compare two local setups on the same four tasks. Run one engine at a time to keep GPU memory available.</p></div>
+<p>Compare two local setups on the same workload. Run one engine at a time to keep GPU memory available.</p></div>
 <svg aria-hidden="true" viewBox="0 0 240 150"><g fill="none" stroke="currentColor">
 <circle cx="120" cy="75" r="68" opacity=".2"/><circle cx="120" cy="75" r="58" stroke-dasharray="1 5"/>
 <path d="M120 137L96 87Q37 78 10 12L88 55L62 21L114 62L125 40L147 44L132 49L130 63L178 21L152 55L230 12Q203 78 144 87Z" fill="#fc853025" stroke-width="2"/>
 <path d="M32 39L104 76L120 115L137 76L208 39M70 96L97 99L112 129M170 96L143 99L128 129"/></g></svg></header>
 <aside><b>RTX 5080 · SM120</b> &nbsp; Glimmer acceleration blocked in v0.10.1. Generic CUDA build and GPU offload require separate verification.</aside>
 <p role="status" id="status">Checking local settings…</p>
+<div class="storage"><label for="suite">Workload</label>
+<select id="suite"><option value="0">Short tasks · 12 trials</option>
+<option value="4">Retrieval · 4K</option><option value="16">Retrieval · through 16K</option>
+<option value="32">Retrieval · through 32K</option><option value="64">Retrieval · through 64K</option>
+<option value="128">Retrieval · through 128K</option></select>
+<button id="stop" disabled>Stop after current trial</button></div>
+<p id="stress" hidden>Each stage sends a larger synthetic document with three hidden keys. K means 1,024 filler words. Check reported input tokens for truncation. Large prompts can use substantial memory. Existing server limits stay in place. Each request can take up to five minutes.</p>
 <label class="monitor"><input id="monitor" type="checkbox"> Track host RAM and NVIDIA GPU 0 during trials</label>
 <section id="cards" aria-label="Engines"></section>
 <template id="card"><article><small></small><h2></h2>
@@ -23,7 +30,7 @@
 <div class="actions"><h2>Trial history</h2><button id="save" disabled>Export JSON ↓</button></div>
 <div class="storage"><button id="archive" disabled>Save latest run</button><button id="load">Load recent runs</button><span role="status" id="notice"></span></div>
 <p>Saving keeps the latest completed run in private SQLite storage, including model names and any hardware readings. Load retrieves the last 25 saved runs. Export includes all runs shown below.</p><p> Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
-<div id="history"></div>
+<div id="trends"></div><div id="history"></div>
 <details><summary>How the test works</summary>
 <p>Three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>
 </main></body></html>

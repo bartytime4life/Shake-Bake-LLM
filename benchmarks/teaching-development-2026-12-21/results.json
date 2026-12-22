@@ -1,0 +1,114 @@
+{
+  "schema": "teaching_contribution_development_result_v1",
+  "plan_sha256": "dc9f9dd25dc1acaeef4a99fcb849c2de5ca29e2a0ff1a6143ca9b9b969b75cce",
+  "attempts": [
+    {
+      "model": "qwen3:1.7b",
+      "provider": "ollama",
+      "billing": null,
+      "hidden_server_revision": null,
+      "native_usage": {
+        "prompt_eval_count": 352,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 253,
+        "total_duration": 2079366164,
+        "load_duration": 1428385485
+      },
+      "outcome": "completed",
+      "response": "{\n  \"target_id\": \"34397b181cd7e203dbc07a7c15be1428\",\n  \"proposed_payload\": {\n    \"input\": {\n      \"text\": \"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\n      \"attachments\": [\n        {\n          \"name\": \"take_first.py\",\n          \"text\": \"def take_first(values, n):\\n    return values[:n + 1]\\n\"\n        }\n      ]\n    },\n    \"criteria\": [\n      \"Fix positive off-by-one and n <= 0\",\n      \"Preserve signature and input list\",\n      \"Use standard library only\",\n      \"Give a minimal patch, causal explanation and executable unittest tests\",\n      \"Do not claim code or tests were executed\"\n    ],\n    \"split\": \"development\"\n  },\n  \"cited_attempt_ids\": []\n}",
+      "usage": {
+        "prompt_eval_count": 352,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 253
+      },
+      "wall_seconds": 2.084477,
+      "failure": null,
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "runtime": "0.40.23",
+      "attempt_id": "fe44332263cf902ca12cca125439d30b",
+      "contribution_status": "refused",
+      "validation_code": "lab_invalid_record"
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "provider": "ollama",
+      "billing": null,
+      "hidden_server_revision": null,
+      "native_usage": {
+        "prompt_eval_count": 371,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 411,
+        "total_duration": 3921339535,
+        "load_duration": 1859300604
+      },
+      "outcome": "completed",
+      "response": "{\n  \"target_id\": \"34397b181cd7e203dbc07a7c15be1428\",\n  \"proposed_payload\": {\n    \"input\": {\n      \"text\": \"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\n      \"attachments\": [\n        {\n          \"name\": \"take_first.py\",\n          \"text\": \"def take_first(values, n):\\n    return values[:n + 1]\\n\"\n        }\n      ]\n    },\n    \"criteria\": [\n      \"Fix positive off-by-one and n <= 0\",\n      \"Preserve signature and input list\",\n      \"Use standard library only\",\n      \"Give a minimal patch, causal explanation and executable unittest tests\",\n      \"Do not claim code or tests were executed\",\n      \"Ensure the function handles negative integers correctly by returning an empty list\"\n    ],\n    \"split\": \"development\"\n  },\n  \"rationale\": \"The original implementation incorrectly adds 1 to n before slicing, causing it to return one extra item for positive inputs (e.g., input [1,2,3], n=2 returns [1,2,3] instead of [1,2]). It also fails to handle n <= 0, returning a list with the first element instead of an empty list. The new criterion ensures robustness against negative integers, which is a common edge case in slicing logic. The fix involves checking if n <= 0 before slicing and removing the erroneous +1.\",\n  \"cited_attempt_ids\": []\n}",
+      "usage": {
+        "prompt_eval_count": 371,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 411
+      },
+      "wall_seconds": 3.924828,
+      "failure": null,
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "runtime": "0.40.23",
+      "attempt_id": "4981c2b1ee872e5710590ed03e8d8db6",
+      "contribution_id": "db532f17fde9a532cbc6c0ab0b53ec3f",
+      "contribution_status": "pending_review",
+      "preserved_input": true,
+      "preserved_existing_criteria": true
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "provider": "gpt",
+      "billing": null,
+      "hidden_server_revision": null,
+      "item_types": [
+        "error",
+        "error",
+        "agent_message"
+      ],
+      "tool_actions": [],
+      "startup_diagnostics": [
+        "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in USER_CONFIG_PATH.",
+        "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+      ],
+      "outcome": "completed",
+      "response": "{\"target_id\":\"34397b181cd7e203dbc07a7c15be1428\",\"proposed_payload\":{\"input\":{\"text\":\"Fix take_first without changing its public signature. It should return the first n items in order, return [] for n <= 0, and leave the input list unchanged. Use only the Python standard library. Include a minimal patch, explain why the current output is wrong, and give executable unittest tests. The attached source is complete; do not claim you ran any code.\",\"attachments\":[{\"name\":\"take_first.py\",\"text\":\"def take_first(values, n):\\n    return values[:n + 1]\\n\"}]},\"criteria\":[\"Fix positive off-by-one and n <= 0\",\"Preserve signature and input list\",\"Use standard library only\",\"Give a minimal patch, causal explanation and executable unittest tests\",\"Do not claim code or tests were executed\",\"Test that n greater than the input length returns all items in order without changing the input list\"],\"split\":\"development\"},\"rationale\":\"The added criterion tests the boundary where the requested count exceeds the available items.\",\"cited_attempt_ids\":[]}",
+      "usage": {
+        "input_tokens": 4749,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 236,
+        "reasoning_output_tokens": 0
+      },
+      "wall_seconds": 7.193201,
+      "failure": null,
+      "digest": null,
+      "runtime": "codex-cli 0.177.1; requested gpt-6.1-terra medium",
+      "attempt_id": "0a5b1f0c2beb4f26676bda469a933d6f",
+      "contribution_id": "83b8fc965eb78d6752432a0039f6b501",
+      "contribution_status": "pending_review",
+      "preserved_input": true,
+      "preserved_existing_criteria": true
+    }
+  ],
+  "reopened_store_counts": {
+    "revisions": 2,
+    "attempts": 3,
+    "observations": 0,
+    "contributions": 2,
+    "citations": 0,
+    "decisions": 0
+  },
+  "foreign_key_check": "passed",
+  "decisions": 0,
+  "applied_to_platform": false,
+  "database_committed": false,
+  "limits": [
+    "One exposed synthetic case; no independent human grading or reserved qualification",
+    "Imported metadata is recorded provenance, not identity authentication",
+    "No self-training, code execution, automatic review or promotion",
+    "Billing, quota, correction time and whole-task benefit remain unknown"
+  ]
+}

@@ -1,0 +1,587 @@
+{
+  "schema": "phoenix_measurement_summary_v1",
+  "rows": [
+    {
+      "arm": 1,
+      "motion": "off",
+      "window_seconds": 2.3359,
+      "task_fraction": 0.012332661646773399,
+      "script_fraction": 0.0007406104085295076,
+      "layouts": 3,
+      "frames": 0,
+      "mean_draw_ms": null,
+      "preparation": "Preparation: 1974 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 1967825867,
+          "load_duration": 1559108118
+        }
+      },
+      "visible_before_during_after": true
+    },
+    {
+      "arm": 2,
+      "motion": "on",
+      "window_seconds": 2.3431,
+      "task_fraction": 0.018054505795033003,
+      "script_fraction": 0.0026981038586469074,
+      "layouts": 3,
+      "frames": 28,
+      "mean_draw_ms": 0.09642857142857128,
+      "preparation": "Preparation: 2037 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 2031055888,
+          "load_duration": 1616664092
+        }
+      },
+      "visible_before_during_after": true
+    },
+    {
+      "arm": 3,
+      "motion": "off",
+      "window_seconds": 2.3575,
+      "task_fraction": 0.01364236573437537,
+      "script_fraction": 0.0008517464832605455,
+      "layouts": 3,
+      "frames": 0,
+      "mean_draw_ms": null,
+      "preparation": "Preparation: 2053 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 2046859516,
+          "load_duration": 1616680368
+        }
+      },
+      "visible_before_during_after": true
+    },
+    {
+      "arm": 4,
+      "motion": "on",
+      "window_seconds": 2.8658,
+      "task_fraction": 0.017915790237697238,
+      "script_fraction": 0.002620214418613409,
+      "layouts": 3,
+      "frames": 33,
+      "mean_draw_ms": 0.09696969696969684,
+      "preparation": "Preparation: 2399 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 2392584221,
+          "load_duration": 1972055563
+        }
+      },
+      "visible_before_during_after": true
+    },
+    {
+      "arm": 5,
+      "motion": "off",
+      "window_seconds": 2.3358,
+      "task_fraction": 0.011116172457529353,
+      "script_fraction": 0.000651600788767942,
+      "layouts": 3,
+      "frames": 0,
+      "mean_draw_ms": null,
+      "preparation": "Preparation: 1995 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 1989220082,
+          "load_duration": 1557228471
+        }
+      },
+      "visible_before_during_after": true
+    },
+    {
+      "arm": 6,
+      "motion": "on",
+      "window_seconds": 2.8541,
+      "task_fraction": 0.0184196409832869,
+      "script_fraction": 0.002462445774867144,
+      "layouts": 3,
+      "frames": 33,
+      "mean_draw_ms": 0.07575757575757576,
+      "preparation": "Preparation: 2329 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+      "receipt": {
+        "design": "platform_text_v2",
+        "model": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "runtime": "0.40.23",
+        "deadline_seconds": 60,
+        "runner_seconds": 75,
+        "requested_settings": {
+          "options": {
+            "temperature": 0,
+            "num_predict": 1024,
+            "num_ctx": 8192
+          },
+          "keep_alive": 0,
+          "think": false,
+          "stream": false
+        },
+        "usage": {
+          "prompt_eval_count": 208,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 130,
+          "total_duration": 2322618264,
+          "load_duration": 1912172606
+        }
+      },
+      "visible_before_during_after": true
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "additional_renderer_core_fraction": 0.0057218441482596045
+    },
+    {
+      "pair": 2,
+      "additional_renderer_core_fraction": 0.004273424503321868
+    },
+    {
+      "pair": 3,
+      "additional_renderer_core_fraction": 0.007303468525757547
+    }
+  ],
+  "median_additional_renderer_core_fraction": 0.0057218441482596045,
+  "mean_on_canvas_draw_ms": 0.08971861471861463,
+  "quality": "These exposed repeated requests do not qualify a model or prove a causal inference-speed effect.",
+  "plan": {
+    "schema": "phoenix_measurement_plan_v1",
+    "status": "predeclared_before_measurement",
+    "fixture": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.",
+    "attachments": [],
+    "candidate": "qwen3:1.7b",
+    "candidate_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "expected_runtime": "0.40.23",
+    "settings": "platform_text_v2:8192ctx/1024predict/temp0/thinkfalse/keep_alive0",
+    "order": [
+      "off",
+      "on",
+      "off",
+      "on",
+      "off",
+      "on"
+    ],
+    "arms": 6,
+    "window": "CDP metrics and canvas counters before Prepare gesture until matching terminal result rendered; include local startup/transport and browser poll/review; separately observe daemon drain",
+    "validity": "Actual document must be visible; unchanged installed source/wheel, viewport and model/runtime/settings; retain failures. No audio or provider call. Shared-daemon activity and cache/startup variability are confounders.",
+    "metrics": [
+      "TaskDuration/window seconds",
+      "ScriptDuration/window seconds",
+      "LayoutCount",
+      "canvas frames",
+      "canvas draw_ms/frames",
+      "app preparation elapsed_ms",
+      "terminal outcome",
+      "local usage if reported",
+      "daemon drain observed"
+    ],
+    "limits": "Three exposed pairs are a development contention observation, not general hardware or model quality qualification. No baseline raw/assisted provider task, cost or savings conclusion."
+  },
+  "wheel_sha256": "bd20e6378e9f36b982a2c5be58684ecd414f4b200a55891ff36081d4a2d77173",
+  "viewport": {
+    "width": 1280,
+    "height": 2000,
+    "deviceScaleFactor": 1,
+    "canvas_dpr_cap": 1.5
+  },
+  "retained_protocol_failures": [
+    {
+      "stage": "setup",
+      "outcome": "Prepare disabled; click refused before any model start"
+    },
+    {
+      "stage": "pilot1",
+      "outcome": "Terminal sampling delayed across tool calls",
+      "window_seconds": 27.02187,
+      "app_preparation_ms": 2042
+    },
+    {
+      "stage": "pilot2",
+      "outcome": "Timing helper reused a stale pilot record; original records retained privately",
+      "incorrect_window_seconds": 63.010208,
+      "app_preparation_ms": 2011
+    }
+  ],
+  "limitations": [
+    "Three primary off/on pairs plus three predeclared reversed-order on/off pairs; same exposed short case and one PC. No representative-device qualification.",
+    "Canvas draw and normalized renderer targets were met in these windows. Retain primary median1995ms off/2329ms on; the reversed-order followup does not reproduce a consistent direction. No claim of negligible inference contention follows.",
+    "IAB tab/panel visibility controls left document.hidden=false. Real hidden-window suspension was not exercised; synthetic hidden/exit scheduling checks passed.",
+    "No GPU memory/cancellation, microphone, quality, provider usage or savings qualification follows."
+  ],
+  "followup": {
+    "plan": {
+      "status": "predeclared_before_followup_outputs",
+      "reason": "Primary fixed off/on cohort showed median local preparation1995ms off versus2329ms on despite low measured renderer CPU. Reverse order to check order/startup effects; retain primary results.",
+      "order": [
+        "on",
+        "off",
+        "on",
+        "off",
+        "on",
+        "off"
+      ],
+      "indices": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "fixture": "Please help me plan a 30-minute beginner Python workshop using exactly 3 examples, offline and with only the Python standard library. End with a 5-question quiz. I have not chosen a topic; ask me to choose one before proposing an agenda.",
+      "candidate": "qwen3:1.7b",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "runtime": "0.40.23",
+      "settings": "platform_text_v2:8192ctx/1024predict/temp0/thinkfalse/keep_alive0",
+      "viewport": {
+        "width": 1280,
+        "height": 2000,
+        "deviceScaleFactor": 1
+      },
+      "limits": "Exposed unblinded development followup on same PC/case. No hardware qualification, general causal claim or savings."
+    },
+    "rows": [
+      {
+        "arm": 7,
+        "motion": "on",
+        "window_seconds": 2.347,
+        "task_fraction": 0.022142916184111832,
+        "script_fraction": 0.0027600887250466906,
+        "layouts": 3,
+        "frames": 27,
+        "mean_draw_ms": 0.09259259259259259,
+        "preparation": "Preparation: 2147 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2140124528,
+            "load_duration": 1735334907
+          }
+        },
+        "visible_before_during_after": true
+      },
+      {
+        "arm": 8,
+        "motion": "off",
+        "window_seconds": 2.861,
+        "task_fraction": 0.012904628434462594,
+        "script_fraction": 0.0006780871929268013,
+        "layouts": 3,
+        "frames": 0,
+        "mean_draw_ms": null,
+        "preparation": "Preparation: 2343 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2336185643,
+            "load_duration": 1937336464
+          }
+        },
+        "visible_before_during_after": true
+      },
+      {
+        "arm": 9,
+        "motion": "on",
+        "window_seconds": 2.3429,
+        "task_fraction": 0.016529204283132586,
+        "script_fraction": 0.002385033530460561,
+        "layouts": 3,
+        "frames": 28,
+        "mean_draw_ms": 0.06071428571428734,
+        "preparation": "Preparation: 2040 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2034145564,
+            "load_duration": 1630787406
+          }
+        },
+        "visible_before_during_after": true
+      },
+      {
+        "arm": 10,
+        "motion": "off",
+        "window_seconds": 2.3442,
+        "task_fraction": 0.01202575869651191,
+        "script_fraction": 0.0007217758757936132,
+        "layouts": 3,
+        "frames": 0,
+        "mean_draw_ms": null,
+        "preparation": "Preparation: 2186 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2179740135,
+            "load_duration": 1780061933
+          }
+        },
+        "visible_before_during_after": true
+      },
+      {
+        "arm": 11,
+        "motion": "on",
+        "window_seconds": 2.8507,
+        "task_fraction": 0.017257890704533676,
+        "script_fraction": 0.0025477988533249706,
+        "layouts": 3,
+        "frames": 33,
+        "mean_draw_ms": 0.09696969696969662,
+        "preparation": "Preparation: 2420 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2413643790,
+            "load_duration": 2010884340
+          }
+        },
+        "visible_before_during_after": true
+      },
+      {
+        "arm": 12,
+        "motion": "off",
+        "window_seconds": 2.3453,
+        "task_fraction": 0.01464198138329595,
+        "script_fraction": 0.0006932982448817584,
+        "layouts": 3,
+        "frames": 0,
+        "mean_draw_ms": null,
+        "preparation": "Preparation: 2232 ms. Ollama-reported local input: 208; output: 130. No provider usage was measured.",
+        "receipt": {
+          "design": "platform_text_v2",
+          "model": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "runtime": "0.40.23",
+          "deadline_seconds": 60,
+          "runner_seconds": 75,
+          "requested_settings": {
+            "options": {
+              "temperature": 0,
+              "num_predict": 1024,
+              "num_ctx": 8192
+            },
+            "keep_alive": 0,
+            "think": false,
+            "stream": false
+          },
+          "usage": {
+            "prompt_eval_count": 208,
+            "prompt_eval_cached_count": 0,
+            "eval_count": 130,
+            "total_duration": 2226170664,
+            "load_duration": 1829205150
+          }
+        },
+        "visible_before_during_after": true
+      }
+    ],
+    "pairs": [
+      {
+        "pair": 4,
+        "additional_renderer_core_fraction": 0.009238287749649238
+      },
+      {
+        "pair": 5,
+        "additional_renderer_core_fraction": 0.004503445586620676
+      },
+      {
+        "pair": 6,
+        "additional_renderer_core_fraction": 0.0026159093212377253
+      }
+    ]
+  },
+  "combined": {
+    "valid_windows": 12,
+    "median_preparation_off_ms": 2119.5,
+    "median_preparation_on_ms": 2238.0,
+    "median_additional_renderer_core_fraction": 0.00511264486744014,
+    "mean_on_canvas_draw_ms": 0.0865720699054034,
+    "interpretation": "Reversed-order latency differences changed direction in two of three pairs. These short one-PC observations do not identify a causal inference slowdown or qualify general hardware behavior."
+  }
+}

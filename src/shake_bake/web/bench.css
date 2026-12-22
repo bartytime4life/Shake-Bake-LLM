@@ -1,0 +1,11 @@
+.bench{background:#191923;color:#f7f4f2;border:1px solid #413f50;border-radius:16px;padding:20px;margin:20px 0;min-width:0}
+.bench .bench-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.bench label{display:grid;gap:6px;font-size:13px;flex:1 1 160px;min-width:0}
+.bench select{width:100%;background:#292733;color:#fff;border:1px solid #66627a;border-radius:8px;padding:10px;font-size:14px}
+.bench-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(70px,1fr) 86px;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #383646;font-size:13px;overflow-wrap:anywhere}
+.bench-row b,.bench-row strong{font-size:15px;color:#fff}
+.bench-row strong{text-align:right}
+.bench-row progress{width:100%;height:16px;accent-color:#ffa35c}
+.bench-row progress.oll{accent-color:#70dfcb}
+.bench p{font-size:14px;color:#c6c2d1}
+@media(max-width:610px){.bench-row{grid-template-columns:1fr auto}.bench-row>div{grid-column:1/-1}.bench{padding:14px}}

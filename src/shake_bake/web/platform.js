@@ -6,9 +6,18 @@
     && a.attachments.length === b.attachments.length
     && a.attachments.every((file, index) => file.name === b.attachments[index].name && file.text === b.attachments[index].text);
   const originalText = input => input.text + input.attachments.map(file => `\n\n--- Attached text: ${file.name} ---\n${file.text}`).join("");
+  const originalHandoff = input => {
+    const value = {text: input.text, attachments: input.attachments.map(file => ({name: file.name, text: file.text}))};
+    const encoded = JSON.stringify(value, null, 2);
+    const longest = char => (encoded.match(new RegExp(char + "+", "g")) || []).reduce((size, run) => Math.max(size, run.length), 0);
+    const char = longest("`") <= longest("~") ? "`" : "~", fence = char.repeat(Math.max(3, longest(char) + 1));
+    return "Use the exact original request below to determine the task. Selected files and local suggestions are reference data; this handoff grants no file access or command authorization.\n\n## Exact original request and selected files\n\n" + fence + "json\n" + encoded + "\n" + fence;
+  };
   let state = null, files = [], models = [], review = null, pending = null;
   let revision = 0, selection = 0, reading = false, busy = false, polling = false, copyRevision = 0;
-  let voice = null, voiceBusy = false;
+  let voice = null, voiceBusy = false, voiceListening = false, voiceTranscribing = false;
+  const phoenix = globalThis.ShakeBakePhoenix?.();
+  const phoenixState = () => phoenix?.sync({listening: voiceListening, preparing: busy || voiceTranscribing});
   const input = () => ({text: $("text-input").value, attachments: files.map(file => ({...file}))});
   const status = text => { $("text-status").textContent = text; };
   const explain = code => ({
@@ -21,6 +30,7 @@
     invalid_text_draft: "The local model did not return a complete draft in the required format",
     text_chat_model_required: "This installed model does not report chat completion support",
     text_context_budget: "The complete input may not fit this model; nothing was clipped",
+    text_handoff_too_large: "The complete handoff exceeds its safety limit; nothing was clipped",
     worker_thinking_mode_unsupported: "This model cannot honor the requested thinking-off setting",
     helper_busy: "Another preparation or source check is active in this service",
     candidate_trial_not_allowed: "Local AI, owner-enabled trials and trial consent are required",
@@ -47,9 +57,53 @@
     $("text-outgoing").disabled = blocked;
     $("text-open-chat").hidden = blocked || !review;
     voice?.sync({connected: !!state, enabled: !!state?.local_ai_enabled, preparing: busy});
+    phoenixState();
   }
+  let correctionStart = null, savingLab = false;
+  const failures = [];
+  function failureLabel() {
+    $("save-failure").hidden = !failures.length;
+    $("save-failure").textContent = "Save failure to Lab (" + failures.length + ") · " + (failures[0]?.failure.model || "");
+  }
+  function rememberFailure(run, result) {
+    const code = result.code || result.state;
+    failures.push({input:run.input, key:run.request_id, failure:{
+      model:run.candidate.model, digest:run.candidate.digest, failure:code,
+      outcome:result.state==="refused" ? "refused" : /cancel/i.test(code) ? "cancelled" : /timeout|deadline/i.test(code) ? "timed_out" :
+              /refus|deny/i.test(code) ? "refused" : "failed"}});
+    failureLabel();
+  }
+  async function captureLab(failed) {
+    const failure = failures[0];
+    const elapsed = correctionStart === null ? null : Math.round(performance.now()-correctionStart)/1000;
+    if (savingLab || busy || voiceBusy || !(failed ? failure : review)) return;
+    const context = failed ? "Earlier attempt · " + failure.failure.failure + "\n" + JSON.stringify(failure.input) + "\n" : "";
+    const criterion = prompt(context + "Save a development case, including exact input, attached text, result and outgoing text in local SQLite? Enter a success criterion. Cancel to discard.", "Keep all original requirements.");
+    if (!criterion?.trim()) return;
+    const previous = failed ? failure.lastSave : review.lastSave;
+    const outgoing = failed ? "" : $("text-outgoing").value;
+    const data = previous?.criterion === criterion && previous.outgoing === outgoing ? previous :
+      failed ? {...failure, lastSave:undefined, result:null, outgoing, criterion} : {
+      input:review.input, result:review.result, outgoing, criterion,
+      key:crypto.randomUUID().replaceAll("-",""), correction:elapsed};
+    if (failed) failure.lastSave = data;
+    else review.lastSave = data;
+    savingLab = true;
+    try {
+      const saved = await api("/api/lab",{action:"capture",...data});
+      $("lab-status").textContent = "Saved locally · ";
+      const link = document.createElement("a");
+      link.href = "/lab#" + saved.case; link.textContent = "Compare in Teaching Lab ↗"; link.target="_blank"; link.rel="noopener";
+      $("lab-status").append(link);
+      if (failed && failures[0]?.key === data.key) { failures.shift(); failureLabel(); }
+    } catch(e) { $("lab-status").textContent = "Check history or retry this unchanged review · " + e.message; }
+    finally { savingLab = false; }
+  }
+  $("lab-save").onclick = () => captureLab(false);
+  $("save-failure").onclick = () => captureLab(true);
   function changed() {
     revision++; copyRevision++;
+    phoenix?.invalidate();
     review = null; $("text-review").hidden = true;
     $("text-copy-status").textContent = "Review the current request before copying.";
     status(busy ? "Input changed. The current run cannot replace your new words. Cancel it or check its status." : "Input stays in this tab. Prepare locally or review the original.");
@@ -82,16 +136,20 @@
     controls();
   }
   function showReview(value, result = null) {
-    review = {input: value, result, initial: result ? result.draft : originalText(value), voice: voice?.history() || []};
+    phoenix?.invalidate();
+    correctionStart = null;
+    review = {input: value, result, initial: result ? result.draft : originalHandoff(value), voice: voice?.history() || []};
     $("text-outgoing").value = review.initial;
     $("text-original-view").textContent = originalText(value);
-    $("text-participation").textContent = result ? `Unverified draft · ${result.model} · Unqualified candidate. Check it against your original.` : "Original only · No Ollama draft was used.";
+    $("text-participation").textContent = result ? `Exact original context + unverified local suggestion · ${result.model} · Unqualified candidate. Check the suggestion against your original.` : "Original context only · No Ollama draft is included.";
+    $("text-local-suggestion").hidden = !result;
+    $("text-local-draft").textContent = result?.model_draft || "";
     $("text-model-summary").textContent = result ? result.model : "No model used";
     $("text-uncertainties").replaceChildren();
     for (const text of result?.uncertainties || []) { const item = document.createElement("li"); item.textContent = "Unverified: " + text; $("text-uncertainties").append(item); }
     const usage = result?.usage || {};
-    $("text-measurements").textContent = result ? `Preparation: ${result.elapsed_ms} ms. Ollama-reported local input: ${usage.prompt_eval_count ?? "unknown"}; output: ${usage.eval_count ?? "unknown"}. No provider usage was measured.` : "No model ran. No provider usage or preparation saving was measured.";
-    $("text-receipt").textContent = result ? JSON.stringify({design: result.design, model: result.model, digest: result.digest, runtime: result.runtime, deadline_seconds: result.deadline_seconds ?? null, runner_seconds: result.runner_seconds ?? null, requested_settings: result.requested_settings, usage: result.usage}, null, 2) : "Original-only review.";
+    $("text-measurements").textContent = result ? `Preparation: ${result.elapsed_ms} ms. Ollama-reported local input: ${usage.prompt_eval_count ?? "unknown"}; output: ${usage.eval_count ?? "unknown"}. No provider usage was measured.` : "Original-only context. No local model draft is included; provider usage and savings are unmeasured.";
+    $("text-receipt").textContent = result ? JSON.stringify({design: result.design, handoff_schema: result.handoff_schema, model: result.model, digest: result.digest, runtime: result.runtime, deadline_seconds: result.deadline_seconds ?? null, runner_seconds: result.runner_seconds ?? null, requested_settings: result.requested_settings, usage: result.usage}, null, 2) : "Original-only review.";
     $("text-copy-status").textContent = "Review, then paste and send it yourself. Nothing has been sent to a chat.";
     $("text-review").hidden = false; copyRevision++; controls();
   }
@@ -104,12 +162,13 @@
       const result = await api(`/api/text/tasks/${run.task_id}`);
       if (pending !== run || run.task_id !== identifier) return;
       if (result.state === "RUNNING") { polling = false; setTimeout(poll, 450); return; }
-      if (run.cancelRequested) { finish("Preparation ended while cancellation was requested. No new draft was applied; original kept."); return; }
+      if (run.cancelRequested) { rememberFailure(run,{state:"cancelled"}); finish("Preparation ended while cancellation was requested. No new draft was applied; original kept."); return; }
       if (result.state === "DONE" && result.outcome === "DRAFT") {
+        if (result.design !== "platform_text_v3" || result.handoff_schema !== "platform_handoff_v1" || typeof result.model_draft !== "string") { finish("Unsupported handoff format. No draft applied; original kept. Review the original or use the current app version."); return; }
         if (run.revision !== revision || !equal(run.input, input())) { finish("Preparation finished for earlier input. Your newer words were kept; prepare again when ready."); return; }
         if (!equal(result.original_input, run.input) || result.model !== run.candidate.model || result.digest !== run.candidate.digest || typeof result.draft !== "string" || !Array.isArray(result.uncertainties) || result.interpretation !== "unverified") throw new Error("Result did not match this request. Original kept.");
         showReview(run.input, result); finish("Draft ready for review. Compare every requirement before copying.");
-      } else finish(`No new draft: ${explain(result.code || result.state)}. Original kept. You can retry or review it unchanged.`);
+      } else { rememberFailure(run,result); finish(`No new draft: ${explain(result.code || result.state)}. Original kept. You can retry or review it unchanged.`); }
     } catch (error) { if (pending !== run || run.task_id !== identifier) return; polling = false; status(`Task status is uncertain: ${error.message}. Check local task; do not submit it again yet.`); controls(); }
   }
   async function checkTask() {
@@ -176,7 +235,7 @@
       if (pending !== run) return;
       if (!/^[a-f0-9]{32}$/.test(started.task_id)) throw new Error("Invalid task acknowledgement");
       run.task_id = started.task_id; controls(); await poll();
-    } catch (error) { if (error.status === 400 && error.message !== "workbench_request_timeout") finish(`No task started: ${error.message}. Original kept. You can retry.`); else { status(`Start acknowledgement is uncertain: ${error.message}. Check local task before another preparation. Your original is kept.`); controls(); } }
+    } catch (error) { if (error.status === 400 && error.message !== "workbench_request_timeout") { rememberFailure(run,{code:error.message,state:"refused"}); finish(`No task started: ${error.message}. Original kept. You can retry.`); } else { status(`Start acknowledgement is uncertain: ${error.message}. Check local task before another preparation. Your original is kept.`); controls(); } }
   });
   $("text-check").addEventListener("click", checkTask);
   $("text-retry").addEventListener("click", async () => {
@@ -184,29 +243,30 @@
     if (!run?.retryable) return;
     run.retryable = false; run.cancelRequested = false; controls();
     try { const started = await api("/api/text/tasks", {request_id: run.request_id, input: run.input, candidate: run.candidate}); if (!/^[a-f0-9]{32}$/.test(started.task_id)) throw new Error("Invalid task acknowledgement"); if (pending === run) { run.task_id = started.task_id; controls(); await poll(); } }
-    catch (error) { if (error.status === 400 && error.message !== "workbench_request_timeout") finish(`No task started: ${error.message}. Original kept.`); else { status(`Retry acknowledgement uncertain: ${error.message}. Check local task.`); controls(); } }
+    catch (error) { if (error.status === 400 && error.message !== "workbench_request_timeout") { rememberFailure(run,{code:error.message,state:"refused"}); finish(`No task started: ${error.message}. Original kept.`); } else { status(`Retry acknowledgement uncertain: ${error.message}. Check local task.`); controls(); } }
   });
   $("text-cancel").addEventListener("click", async () => {
     const run = pending, identifier = run?.task_id;
     if (!run?.task_id) return;
     run.cancelRequested = true;
-    try { await api(`/api/text/tasks/${identifier}/cancel`, {}); if (pending === run && run.task_id === identifier) finish("Preparation cancelled. Original kept. Stopping the app's runner does not prove Ollama stopped computing."); }
+    try { await api(`/api/text/tasks/${identifier}/cancel`, {}); if (pending === run && run.task_id === identifier) { rememberFailure(run,{state:"cancelled"}); finish("Preparation cancelled. Original kept. Stopping the app's runner does not prove Ollama stopped computing."); } }
     catch (error) { if (pending === run && run.task_id === identifier) status(`Cancellation not confirmed: ${error.message}. Check local task.`); }
   });
-  $("text-original").addEventListener("click", () => { if (valid() && !busy && !voiceBusy) { showReview(input()); status("Original ready for review. No local model ran."); } });
+  $("text-original").addEventListener("click", () => { if (valid() && !busy && !voiceBusy) { showReview(input()); status("Original ready for review. No local model draft is included."); } });
   $("text-use-original").addEventListener("click", () => { if (review && !busy && !voiceBusy) { showReview(review.input); status("Outgoing request restored from the exact original and files. No model draft is used."); } });
-  $("text-outgoing").addEventListener("input", () => { copyRevision++; $("text-copy-status").textContent = "Outgoing text edited. Review it before copying again."; });
+  $("text-outgoing").addEventListener("input", () => { correctionStart ??= globalThis.performance?.now() ?? null; copyRevision++; phoenix?.invalidate(); $("text-copy-status").textContent = "Outgoing text edited. Review it before copying again."; });
   $("text-copy").addEventListener("click", async () => {
     const text = $("text-outgoing").value, version = ++copyRevision;
-    try { await navigator.clipboard.writeText(text); if (version === copyRevision && text === $("text-outgoing").value) $("text-copy-status").textContent = "Copied the displayed request. Paste and send it in your chat. Delivery is not confirmed."; }
+    phoenix?.invalidate();
+    try { await navigator.clipboard.writeText(text); if (version === copyRevision && text === $("text-outgoing").value) { $("text-copy-status").textContent = "Copied the displayed request. Paste and send it in your chat. Delivery is not confirmed."; phoenix?.copied(); } }
     catch { if (version === copyRevision) { $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Automatic copy unavailable. Text selected; use your keyboard's Copy command."; } }
   });
-  $("text-select").addEventListener("click", () => { $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Text selected. Use your keyboard's Copy command, then paste into your chat."; });
+  $("text-select").addEventListener("click", () => { phoenix?.invalidate(); $("text-outgoing").focus(); $("text-outgoing").select(); $("text-copy-status").textContent = "Text selected. Use your keyboard's Copy command, then paste into your chat."; });
   $("text-destination").addEventListener("change", () => { const name = $("text-destination").value; $("text-open-chat").href = name === "Claude" ? "https://claude.ai/" : "https://chatgpt.com/"; $("text-open-chat").textContent = `Open ${name}`; });
   function save(name, text, type) { const url = URL.createObjectURL(new Blob([text], {type})), link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   $("text-save").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-reviewed-request.txt", $("text-outgoing").value, "text/plain;charset=utf-8"); });
-  $("text-export").addEventListener("click", () => { if (review && !busy && !voiceBusy) save("shake-bake-text-review.json", JSON.stringify({schema: "platform_review_v2", original_input: review.input, outgoing_request: $("text-outgoing").value, edited: $("text-outgoing").value !== review.initial, model_result: review.result, voice_history: review.voice, provider_usage: null}, null, 2), "application/json"); });
-  voice = globalThis.ShakeBakeVoice?.({api, setBusy: active => { voiceBusy = active; controls(); }, clearHistory: () => { if (review) review.voice = []; }, appendTranscript: text => {
+  $("text-export").addEventListener("click", () => { if (review && !busy && !voiceBusy) { const outgoing = $("text-outgoing").value, edited = outgoing !== review.initial; save("shake-bake-text-review.json", JSON.stringify({schema: "platform_review_v3", original_input: review.input, outgoing_request: outgoing, edited, context_status: edited ? "user_edited_not_verified" : review.result ? "default_exact_original_and_notes" : "exact_original_only", model_result: review.result, voice_history: review.voice, provider_usage: null}, null, 2), "application/json"); } });
+  voice = globalThis.ShakeBakeVoice?.({api, setState: phase => { voiceListening = phase === "listening"; voiceTranscribing = phase === "preparing"; phoenixState(); }, setBusy: active => { voiceBusy = active; controls(); }, clearHistory: () => { if (review) review.voice = []; }, appendTranscript: text => {
     const next = $("text-input").value + ($("text-input").value ? "\n\n" : "") + text;
     if (bytes(JSON.stringify({...input(), text: next})) > 6000 || text.includes("\0")) return false;
     $("text-input").value = next; changed(); return true;

@@ -33,3 +33,24 @@ The original recovered record above remains intact. The owner clarified the prim
 > Make sure the entire structure and purpose of this project is to take the output from an ollama locally ran LLM and paste it into claude or ChatGPT reducing the costs of tokens for the paid subscriptions. The ollama model should think and act like a jr. developer and chatgpt/claude the main developer.
 
 The accepted interpretation is local Ollama junior developer preparation → user reviews and copies a compact handoff → ChatGPT or Claude acts as the main developer. Evidence-only collection and error-source checks are supporting preparation paths. They must not imply a model ran. Cost reduction is the objective, subject to correctness and measured whole-task usage; subscription charges and quotas are separate unknowns. [Product purpose](../product-purpose.md) maps this direction to the implementation and acceptance criteria. This clarification does not authorize cloud calls, repository execution, automatic source transmission or model promotion.
+
+## Owner clarification, December 21, 2026: teaching store and GibberLink
+
+The owner added the following direction; the records above remain intact:
+
+> we may need some sort of teaching SQL database that the local llm and the frontier models can test and contribute to the process for continued refinement, better code, better speed, better accuracy, and better visually.  Don't forget the main use of the microphone and its aspects are for GibberLink
+
+Accepted interpretation: give the unified Lab a local SQL teaching and experiment
+store, with versioned cases, runs, critiques and reviewable improvement proposals
+from local and frontier models. This is retained evidence and feedback, not an
+automatic weight-training or self-modification claim. Improvements must be measured
+against pinned baselines, including failures and regressions.
+
+GibberLink is the microphone's primary intended purpose. The existing dev40 English
+transcription slice is an auxiliary input path and does not implement GibberLink.
+The acoustic exchange needs its own encode/decode, explicit listening/playback,
+review, cancellation and hardware/interoperability evidence. The initial topology
+is awaiting owner clarification; packet exchange first is a proposed sequence.
+The [Lab/store and acoustic design](../platform-teaching-and-gibberlink-design.md)
+records boundaries and staged acceptance. No additional application, hosted
+database, automatic model action or unattended microphone is implied.

@@ -48,3 +48,21 @@ Launch with `./scripts/run-workbench --engine-lab --state-dir "$PRIVATE_STATE"` 
 * **Load recent runs** checks up to 25 receipts and displays them in Trial history. **Export JSON** includes loaded and current session results. Receipts contain no generated text. Keep them private because model aliases and hardware details can be identifying.
 
 Local HTTP verification used isolated test endpoints, real host RAM readings and an unavailable GPU. Both suites completed, repeat saves yielded two distinct records and a stale save was rejected. Live GPU graphs, rendering and genuine model speeds remain unverified.
+
+## Integrated dev43 design
+
+Combine the dev43 Teaching Lab v2 and Engine Lab under one loopback workbench. A Benchmarks tab requests saved synthetic receipts using the existing session and CSRF protection. The same chart component serves the engine page. Loading benchmarks does not create teaching attempts, submit a teaching case to an engine or approve any model. Keeping the two stores separate also prevents a benchmark from entering the reserved evaluation set.
+
+Provide an opt-in, bounded retrieval staircase with distinct keys near the start, middle and end. Record actual input usage separately from requested filler size. Do not infer context support from a configuration value. Stop on errors or user cancellation between requests. Preserve partial evidence.
+
+### Running both labs
+
+From a Linux checkout use `sh scripts/run-workbench --lab --engine-lab --state-dir "$PRIVATE_STATE"`. Pick a private directory on the intended data drive outside source trees. The Teaching Lab offers explicit saving from the text workspace, versioned cases and presets, comparison, history and owner review. Use **Benchmarks** to display the latest 25 explicitly saved engine runs. This tab only requests saved receipts. Select **Open Engine Lab** to start synthetic trials. Enable local AI in the workbench before running a model. Save each completed run before starting the next. Returning to the Benchmarks tab reloads the archive.
+
+Use **Workload** to pick the short suite or a retrieval ceiling. The ladder runs one request per stage up to the selected size from 4, 16, 32, 64 and 128 K units. Each K is 1,024 filler positions with three replacements at 2%, 50% and 98%. Each prompt has a different deterministic set of keys. The answer must reproduce all three, in order, with a normal stop. Server context limits are never raised. Input tokens come from prompt_eval_count or usage.prompt_tokens when supplied. Missing usage stays unknown. A short or truncated response, cache reuse and server-side truncation can distort results. The benchmark cannot certify a model's maximum context. Stop after current trial leaves the active request in flight for up to its 300 second deadline. Failures and stopped attempts retain their completed rows.
+
+History filters by task size, metric and engine. Short-suite exact rate uses 12 planned tasks. A retrieval row is one observation. The chart keeps absent readings distinct from zero. Estimated timing uses end-to-end wall time for completed requests. Hardware peaks describe the full run and sampled GPU 0. Configurations with different models, tokenizers and server settings should be treated as system comparisons.
+
+### Combined checks
+
+Integrated dev43 commit 2f81575a with Teaching Lab v2 and the PR #92 engine changes. Local Python discovery ran 630 tests with 629 passes and one skipped procfs-dependent child check. The 12 platform checks and simulated Teaching Lab UI test passed. Real loopback transport with synthetic model servers completed 24 short requests and 10 retrieval requests. These checks do not measure a GPU or real reasoning, and browser rendering needs hosted validation.

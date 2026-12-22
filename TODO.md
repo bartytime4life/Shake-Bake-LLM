@@ -4,6 +4,17 @@
 
 Follow the [Platform rebuild plan](docs/platform-roadmap.md): text flow, local voice, phoenix animation, then unified Lab. These priorities extend the existing junior/main-developer workflow. All four stages need their own acceptance evidence; the detailed gates below remain applicable.
 
+Owner clarification, December 21: prioritize **GibberLink** for the microphone;
+English transcription remains auxiliary. Add a local SQLite teaching store to Lab
+for versioned cases, actual runs, critiques and reviewed local/frontier model
+contributions. [Architecture and acceptance](docs/platform-teaching-and-gibberlink-design.md)
+are planned; no acoustic implementation or automatic learning is claimed.
+
+- [x] Implement and validate the dev42 [handoff integrity correction](docs/platform-handoff-integrity-design.md), including installed browser line-ending round trip and a separately frozen local/GPT development diagnostic. [Evidence and remaining gates](docs/platform-handoff-integrity-validation-2026-12-21.md) do not qualify the models or whole-task benefit.
+- [x] Implement the [SQL store/CLI foundation](docs/teaching-store.md), deliberate save/export/delete and revision/transaction validation. [Development checks](docs/teaching-store-validation-2026-12-21.md) include real local/GPT proposals retained pending review.
+- [ ] Connect deliberate Platform Save to Lab, the same preparation pipeline, model contribution review and comparative runs to the unified Lab screen. The offline SQL CLI does not complete this gate.
+- [ ] Pin and verify a local ggwave codec, then implement deliberate GibberLink packet encode/decode and media controls. Keep the owner's deferred hardware gate open.
+
 Stage 1 now has a [dev39 text workspace](docs/platform-text.md) with exact
 originals, editable local trial drafts, deliberate copy/export and shared job
 ownership. [Its design and acceptance criteria](docs/platform-text-design.md)
@@ -18,7 +29,17 @@ owned-runner cancellation. Model quality remains unqualified. Next:
 - [ ] Complete keyboard/assistive-technology and representative-device acceptance; the recorded narrow-screen smoke is a bounded development check.
 - [x] Implement the bounded stage 2 [local voice development slice](docs/platform-voice.md), with its [design](docs/platform-voice-design.md), explicit backend, correction and discard controls.
 - [ ] Complete actual microphone/browser/owner hardware acceptance, English recognition quality, representative-user correction and retention walkthroughs. The owner deferred the hardware test; synthetic and public-sample runs do not close it.
-- [ ] Deliver the original-art effects and unified Lab with their own designs and acceptance evidence.
+- [x] Implement the bounded stage 3 [original-art effects](docs/platform-phoenix.md), with preserved bytes, controllable motion, semantic states and a recorded installed development trial.
+- [ ] Complete real hidden-window/assistive-technology and broader counterbalanced inference-contention acceptance. The IAB visibility probes left `document.hidden=false`; synthetic hidden-state checks do not close that gate.
+- [ ] Deliver unified Lab with its own design and acceptance evidence.
+
+The [December 21 native diagnostic](docs/platform-native-model-trial-2026-12-21.md)
+completed six local drafts across two pinned Qwen models and six receiving GPT
+responses after two retained Claude authentication setup failures. AI review found
+faithful drafts in only two of six local cases; receiving responses met the fixed
+checks on 3/3 originals versus 1/3 unedited assisted requests. These exposed
+development cases do not promote a model or establish savings. Preserve exact
+source and intent in future handoff work; do not optimize away missing context.
 
 Product priority: **local Ollama as junior developer → reviewed compact copy/paste handoff → ChatGPT or Claude as main developer**. The merged dev38 source centers this journey, versions the role prompt and labels evidence-only fallback. See [purpose and acceptance](docs/product-purpose.md) and [implementation checks](docs/junior-main-workflow-2026-11-11.md). The [frozen local screening](docs/junior-model-screening-2026-11-11.md) completed forty main attempts, but both candidates failed its quality gate. Next, independently review the judgments and investigate the comparison/injection failures in a separately frozen development experiment. A passing candidate still needs new reserved cases before comparing final quality, all cloud usage and total time against direct chat and evidence-only preparation; no model promotion or subscription-savings claim follows from mechanics.
 
