@@ -1,5 +1,5 @@
 "use strict";
-globalThis.ShakeBakeVoice = ({api, setBusy, appendTranscript, clearHistory}) => {
+globalThis.ShakeBakeVoice = ({api, setBusy, appendTranscript, clearHistory, setState = () => {}}) => {
   const $ = id => document.getElementById(id), maximum = 16000 * 2 * 120;
   const message = text => { $("voice-status").textContent = text; };
   const explain = code => ({speech_backend_not_configured: "Configure a local speech backend using the setup instructions",
@@ -17,10 +17,11 @@ globalThis.ShakeBakeVoice = ({api, setBusy, appendTranscript, clearHistory}) => 
     unsupported_audio: "This browser cannot capture local 16 kHz audio; use a current browser on the local app address"}[code] || code);
   let connected = false, enabled = false, preparing = false, backend = null, refreshGeneration = 0;
   let capture = null, pcm = null, task = null, transcript = null, history = [], handles = new Set();
-  let refreshBusy = false, lastBusy = false;
+  let refreshBusy = false, lastBusy = false, lastState = null;
   const supported = () => globalThis.isSecureContext && !!navigator.mediaDevices?.getUserMedia && !!globalThis.AudioContext && !!globalThis.AudioWorkletNode;
   function controls() {
     const active = !!capture || !!task;
+    const phase = capture?.phase === "recording" ? "listening" : task ? "preparing" : "ready";
     $("voice-record").disabled = active || preparing || !connected || !enabled || !backend || !supported() || !!pcm;
     $("voice-stop").hidden = !capture || capture.phase !== "recording";
     $("voice-transcribe").hidden = !pcm;
@@ -31,6 +32,7 @@ globalThis.ShakeBakeVoice = ({api, setBusy, appendTranscript, clearHistory}) => 
     $("voice-add").disabled = !transcript || transcript.applied || active || preparing || !$("voice-corrected").value.trim();
     $("voice-corrected").disabled = active || preparing || !!transcript?.applied;
     if (lastBusy !== active) { lastBusy = active; setBusy(active); }
+    if (lastState !== phase) { lastState = phase; setState(phase); }
   }
   async function refresh() {
     const generation = ++refreshGeneration; refreshBusy = true; controls();

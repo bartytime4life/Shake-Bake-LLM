@@ -1,7 +1,7 @@
 "use strict";
 const byId = id => document.getElementById(id);
 const cards = new Map(), runs = new Map();
-let latest, token, enabled = false, busy = false;
+let active, latest, token, enabled = false, busy = false;
 async function api(path = "", body) {
   const res = await fetch("/api/engines"+path, body ? {
     method:"POST", headers:{"Content-Type":"application/json","X-SB-CSRF":token},
@@ -13,6 +13,8 @@ async function api(path = "", body) {
 }
 function controls() {
   byId("monitor").disabled = busy;
+  byId("suite").disabled = busy;
+  byId("stop").disabled = !active;
   byId("archive").disabled = busy || !latest;
   byId("load").disabled = busy || !token;
   for (const c of cards.values()) {
@@ -72,12 +74,14 @@ function plot(samples) {
 }
 function show(c, record, historyOnly=false) {
   const rows = record?.rows || [];
+  const total=record?.planned || 12;
+  if(c) c.progress.max=total;
   const correct = rows.filter(r=>r.status==="pass").length;
   if (!historyOnly) {
     c.graphs.replaceChildren(plot(record?.samples));
     c.progress.value = correct;
     c.metrics.replaceChildren();
-    for (const [label,value] of [["Exact",record ? correct+" / "+rows.length : "—"],
+    for (const [label,value] of [["Exact",record ? correct+" / "+total : "—"],
       ["Median ms",median(rows,"ms")],["End-to-end tok/s",median(rows,"rate")]]) {
       const span=document.createElement("span"), b=document.createElement("b");
       b.textContent=value;
@@ -86,20 +90,21 @@ function show(c, record, historyOnly=false) {
     }
     if (!record) return;
     c.message.textContent = record.model+" · "+(record.error || (record.running ?
-      "Running "+rows.length+"/12" : "Finished · "+rows.length+" attempts"));
+      "Running "+rows.length+"/"+total : "Finished · "+rows.length+" attempts"));
   }
   if (record.running || runs.has(record.sha256)) return;
   runs.set(record.sha256,record);
   byId("save").disabled=false;
+  benchmarkChart(byId("trends"),[...runs.values()]);
   const box=document.createElement("details"), title=document.createElement("summary");
-  title.textContent=[record.engine,record.model,record.started,record.error || correct+"/12 exact"].join(" · ");
+  title.textContent=[record.engine,record.model,record.suite,record.started,record.error || correct+"/"+total+" exact"].join(" · ");
   const table=document.createElement("table");
   const add = values => {
     const row=table.insertRow();
     for (const value of values) row.insertCell().textContent=value ?? "—";
   };
-  add(["Task","Result","ms","Tokens","tok/s"]);
-  for (const r of rows) add([r.case+" "+r.repeat,r.status,r.ms,r.tokens,r.rate]);
+  add(["Task","Result","ms","Input tokens","Output tokens","tok/s"]);
+  for (const r of rows) add([r.size_k?r.case:r.case+" "+r.repeat,r.reason||r.status,r.ms,r.input_tokens,r.tokens,r.rate]);
   box.append(title,plot(record.samples),table);
   byId("history").prepend(box);
 }
@@ -113,6 +118,7 @@ async function refresh() {
       "Ready · Find models on a trusted local server to begin.") :
       "Paused · Launch with --engine-lab and enable local AI in the workbench.";
     latest = data.last?.sha256;
+    active=busy?data.last.started:null;
     if (data.last) show(cards.get(data.last.engine),data.last);
     if (busy) setTimeout(refresh,650);
   } catch {
@@ -143,7 +149,7 @@ for (const engine of ["Betelgeuse","Ollama"]) {
   c.run.onclick=async()=>{
     byId("notice").textContent="";
     busy=true; controls();
-    try {await api("/run",{engine,model:c.select.value,monitor:byId("monitor").checked});}
+    try {await api("/run",{engine,model:c.select.value,max_k:Number(byId("suite").value),monitor:byId("monitor").checked});}
     catch (err) {c.message.textContent=err.message;}
     await refresh();
   };
@@ -178,5 +184,17 @@ byId("save").onclick=()=>{
   a.href=URL.createObjectURL(blob); a.download="engine-lab.json"; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+byId("suite").onchange=()=>{
+  const size=Number(byId("suite").value);
+  byId("stress").hidden=!size;
+  for (const c of cards.values()) c.run.textContent=size?"Run through "+size+"K":"Run 12 trials";
+};
+byId("stop").onclick=async()=>{
+  try {
+    await api("/stop",{started:active});
+    byId("notice").textContent="Stopping after the current request.";
+  } catch {byId("notice").textContent="Run changed or already finished.";}
+};
+benchmarkChart(byId("trends"),[]);
 controls();
 refresh();

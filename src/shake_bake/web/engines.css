@@ -23,3 +23,4 @@ details{margin:12px 0;padding:14px}summary{cursor:pointer;overflow-wrap:anywhere
 .traces path{stroke:var(--accent,#ffae67);stroke-width:2;fill:none;stroke-linecap:round}
 .traces small{grid-column:1/-1;letter-spacing:0}
 .actions{flex-wrap:wrap}details{overflow:auto}
+nav{flex-wrap:wrap}.storage select{min-width:140px}#trends{margin-top:18px}

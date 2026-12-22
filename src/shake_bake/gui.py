@@ -48,8 +48,10 @@ class Controller:
         if (speech_executable is None) != (speech_model is None):
             raise Refusal("speech_configuration_pair_required")
         self.projects = dict(projects)
+        self.lab_path = (Path(state_directory) if state_directory else default_state_directory()) / "teaching"
+        self.lab_path = self.lab_path.absolute()
         self.project_labels = {name: name.replace("-", " ").title() for name in projects}
-        self._protected_paths = [Path(policy_path).resolve()]
+        self._protected_paths = [Path(policy_path).resolve(), self.lab_path.resolve()]
         if state_directory is not None:
             self._protected_paths.append(Path(state_directory).resolve())
         self.policy_path = Path(policy_path)
@@ -204,6 +206,9 @@ class Controller:
         return started
 
     def _handle(self, operation, payload):
+        if operation == "lab":
+            from .lab import dispatch
+            return dispatch(self.lab_path, [*self.projects.values(), ASSETS.parents[2]], payload)
         if operation == "voice_state":
             return {**self._speech.state(), "local_ai_enabled": not self.disabled and self._policy()["enabled"]}
         if operation == "voice_start":
@@ -535,19 +540,27 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, {"error": "host_not_allowed"}); return
         path = urlsplit(self.path).path
         static = {"/": ("index.html", "text/html; charset=utf-8"), "/styles.css": ("styles.css", "text/css; charset=utf-8"), "/optimizer.js": ("optimizer.js", "text/javascript; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/troubleshoot.js": ("troubleshoot.js", "text/javascript; charset=utf-8")}
-        static.update({"/engines": ("engines.html", "text/html; charset=utf-8"),
+        static.update({"/lab": ("lab.html", "text/html; charset=utf-8"),
+                       "/lab.js": ("lab.js", "text/javascript; charset=utf-8"),
+                       "/lab.css": ("lab.css", "text/css; charset=utf-8"),
+                       "/bench.js": ("bench.js", "text/javascript; charset=utf-8"),
+                       "/bench.css": ("bench.css", "text/css; charset=utf-8"),
+                       "/engines": ("engines.html", "text/html; charset=utf-8"),
                        "/engines.css": ("engines.css", "text/css; charset=utf-8"),
                        "/engines.js": ("engines.js", "text/javascript; charset=utf-8"),
                        "/platform": ("platform.html", "text/html; charset=utf-8"),
                        "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
                        "/voice.js": ("voice.js", "text/javascript; charset=utf-8"),
                        "/voice-worklet.js": ("voice-worklet.js", "text/javascript; charset=utf-8"),
+                       "/phoenix.js": ("phoenix.js", "text/javascript; charset=utf-8"),
+                       "/phoenix.css": ("phoenix.css", "text/css; charset=utf-8"),
+                       "/phoenix.webp": ("phoenix.webp", "image/webp"),
                        "/platform.css": ("platform.css", "text/css; charset=utf-8")})
         for name in ("folder", "clock", "document", "copy", "download", "chevron-down", "map-pin", "x-mark"):
             static[f"/icons/{name}.svg"] = (f"icons/{name}.svg", "image/svg+xml")
         if path in static:
             name, mime = static[path]
-            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path in ("/", "/platform", "/engines")); return
+            self._send(200, (ASSETS / name).read_bytes(), mime, cookie=path in ("/", "/platform", "/lab", "/engines")); return
         if not self._allowed():
             self._send(403, {"error": "session_required"}); return
         try:
@@ -591,6 +604,8 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             path = urlsplit(self.path).path
             request_limit = MAX_FAILURE_INPUT_BYTES if path == "/api/troubleshoot" else MAX_TASK_INPUT_BYTES
+            if path == "/api/lab":
+                request_limit = 512 * 1024
             if path == "/api/voice/tasks":
                 from .speech import MAX_REQUEST_BYTES
                 request_limit = MAX_REQUEST_BYTES
@@ -610,6 +625,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Refusal as error:
                     value = {"outcome": "DENY", "code": error.code}
                 self._send(200, {"result": value})
+            elif path == "/api/lab":
+                self._send(200, self.server.controller.call("lab", payload))
             elif path in ("/api/engines/save", "/api/engines/history"):
                 controller = self.server.controller
                 if not getattr(controller, "engine_lab", False):
@@ -622,6 +639,8 @@ class Handler(BaseHTTPRequestHandler):
                             or payload != {"sha256": last["sha256"]}):
                         raise Refusal("select_latest_finished_run")
                     self._send(200, archive(controller.engine_state, last))
+            elif path == "/api/engines/stop":
+                self._send(200, self.server.lab.cancel(payload))
             elif path == "/api/engines/run":
                 self._send(202, self.server.lab.start(payload))
             elif path == "/api/engines/models" and payload in [{"engine": e} for e in ENGINES]:
@@ -667,6 +686,7 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8421)
     parser.add_argument("--ollama-port", type=int, default=11434)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--lab", action="store_true", help="Open the local teaching library")
     parser.add_argument("--platform", action="store_true", help="Open the Platform workspace; local drafts require acknowledged candidate trials")
     parser.add_argument("--speech-executable", type=Path, help="Absolute path to trusted local whisper.cpp whisper-cli; requires --speech-model")
     parser.add_argument("--speech-model", type=Path, help="Absolute path to local GGML speech weights; no automatic download")
@@ -708,7 +728,7 @@ def main(argv=None):
             return 2
         if args.connection_file is not None:
             publication = ConnectionPublication(args.connection_file, server.server_port, server.adapter_token, projects.values())
-        url = f"http://127.0.0.1:{server.server_port}" + ("/platform" if args.platform else "")
+        url = f"http://127.0.0.1:{server.server_port}" + ("/lab" if args.lab else "/platform" if args.platform else "")
         print(f"Local: {url}", flush=True)
         if publication is not None:
             print("Private assistant connection file ready. Actual host integration remains unqualified.", flush=True)

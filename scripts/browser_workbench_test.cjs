@@ -837,5 +837,29 @@ async function scenario(label,run,{startupFailure=false,preview=null,setup=null,
     assert.equal(await h.page.evaluate(()=>JSON.stringify({...localStorage})),before);
     await h.page.locator('#task-form').dispatchEvent('submit');assert.equal(h.apiCalls,0);
   },{preview:recorded});
+  await scenario('Teaching Lab and Engine Lab compare isolated synthetic history',async ({page})=>{
+    const receipts=["Ollama","Betelgeuse"].map((engine,i)=>({
+      engine,model:"fixture",suite:"synthetic-v1",sha256:String(i),started:"2026-12-22T00:0"+i+":00Z",
+      rows:[{case:"Structure",repeat:1,status:"pass",ms:20+i,rate:null}]
+    }));
+    await page.route("**/api/engines/history",route=>route.fulfill({json:{runs:receipts}}));
+    await page.route("**/api/lab",route=>route.fulfill({json:{tables:{
+      revisions:[],attempts:[],observations:[],contributions:[],decisions:[]}}}));
+    await page.goto(baseURL+"/lab");
+    await page.waitForFunction(()=>document.querySelector("#summary").textContent.includes("case revisions"));
+    await page.locator('[data-tab="benchmarks"]').click();
+    await page.locator(".bench-row").first().waitFor();
+    assert.equal(await page.locator(".bench-row").count(),2);
+    await page.locator(".bench-filters select").nth(1).selectOption("rate");
+    assert.equal(await page.locator(".bench-row strong").first().innerText(),"Unknown");
+    await page.locator(".bench-filters select").last().selectOption("Ollama");
+    assert.equal(await page.locator(".bench-row").count(),1);
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('a[href="/engines"]').click();
+    await page.locator("#suite").selectOption("128");
+    assert.equal(await page.locator("#stress").isVisible(),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
   console.log(`${passed} workbench Chromium scenarios passed; these use synthetic source and do not qualify real models or all browsers.`);
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();server.kill('SIGINT');for(const root of generatedFixtures)await fs.rm(root,{recursive:true,force:true});});

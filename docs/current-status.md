@@ -1,5 +1,57 @@
 # Current source, validation and delivery
 
+## Teaching store foundation: dev43
+
+The [local SQL library and CLI](teaching-store.md) now retain immutable case/preset
+revisions, actual attempts, versioned observations, pending contributions and
+separate review decisions. The [design](teaching-store-design.md) and
+[validation](teaching-store-validation-2026-12-21.md) cover exact text, persistence,
+transactions, failure retention, reserved-case exclusion and explicit source roots.
+605 source/installed tests pass. A frozen synthetic-context walkthrough retained
+three real model attempts: Qwen 1.7B's malformed proposal was refused, while Qwen
+4B and GPT proposals remained pending. No proposal was approved or applied.
+
+This is an offline foundation, without a Lab screen, automatic model runner,
+provider client or Platform auto-save. GibberLink remains the primary planned
+microphone use; English transcription is auxiliary. Acoustic encode/decode,
+media controls, physical interoperability and full Platform/Lab acceptance remain
+open. This implementation does not establish model improvement or savings.
+
+## Handoff integrity development candidate: dev42
+
+The [handoff correction](platform-handoff-integrity-design.md) constructs exact
+original context independently of model advice and preserves source line endings
+through browser copy with lossless JSON strings. Raw local suggestions remain
+visible and unverified; review v3 marks user-edited outgoing text as unverified.
+The [installed/native validation](platform-handoff-integrity-validation-2026-12-21.md)
+records 582 tests, real browser round trips and a new exposed local/GPT diagnostic.
+Provisional receiving checks passed on 3/3 originals and 3/3 complete assisted
+handoffs; raw drafts still failed faithfulness on two cases per local candidate.
+Both models remain unqualified, and observed context/time did not establish savings.
+
+The owner's latest [clarification](planning/source-record.md#owner-clarification-december-21-2026-teaching-store-and-gibberlink)
+adds a SQL teaching store and makes GibberLink the microphone's primary purpose.
+[Their design](platform-teaching-and-gibberlink-design.md) is planned; the existing
+English speech slice is auxiliary. No database or acoustic transport is shipped
+by this handoff correction. Full Platform/Lab acceptance remains open.
+
+## Stage 3 development candidate: dev41
+
+The [original phoenix](platform-phoenix.md) preserves the owner-authorized image
+and adds bounded, optional canvas effects with visible activity/copy labels.
+Hidden/reduced/off states stop drawing; copy feedback never confirms delivery.
+See [design](platform-phoenix-design.md) and
+[development validation](platform-phoenix-validation-2026-12-21.md).
+This candidate initially started from voice PR #86 head `20b8713` and includes
+its test-race follow-ups through `ba6944e`; merge/CI state, installed
+validation, model quality and owner acceptance remain distinct. Unified Lab and
+whole-task savings remain open.
+
+The [native model diagnostic](platform-native-model-trial-2026-12-21.md) completed
+both local-model transports and the owner-authorized receiving GPT fallback.
+Quality regressed on unedited assisted requests; neither local candidate is
+qualified and no provider/subscription saving is established.
+
 ## Stage 2 development candidate: dev40
 
 The [local voice preview](platform-voice.md) adds explicit microphone capture,
@@ -13,7 +65,7 @@ automatically downloaded. See [design](platform-voice-design.md) and the
 This slice starts from merged PR #85, main `90815af`. The owner deferred actual
 microphone testing. Synthetic tests and a real backend on a public upstream sample
 do not qualify microphone hardware, recognition quality or complete stage 2.
-Phoenix artwork/effects, unified Lab, independent model quality and whole-task
+At that revision, phoenix artwork/effects, unified Lab, independent model quality and whole-task
 savings remain open; the original dirty checkout is preserved.
 
 ## Stage 1 development candidate: dev39

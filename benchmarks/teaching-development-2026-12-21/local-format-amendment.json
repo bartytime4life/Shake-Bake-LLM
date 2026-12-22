@@ -1,0 +1,7 @@
+{
+  "schema": "teaching_local_format_amendment_v1",
+  "status": "frozen_before_outputs",
+  "plan_sha256": "dc9f9dd25dc1acaeef4a99fcb849c2de5ca29e2a0ff1a6143ca9b9b969b75cce",
+  "local_format": "json",
+  "reason": "Make the local JSON output mode explicit before any model output; no prompt, case, settings or order changes. No automatic response repair."
+}

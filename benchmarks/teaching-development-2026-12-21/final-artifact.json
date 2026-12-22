@@ -1,0 +1,18 @@
+{
+  "schema": "teaching_final_artifact_v1",
+  "version": "0.4.0.dev43",
+  "package_files": 58,
+  "payload_sha256": "702e00cb65b929822fb2ea6b1cc9c7c7c9f2f10734273f0cbb65a6d625ae5651",
+  "wheel_sha256": "01d30cae9105a77ec4788efd6ca7a1e55f62afce1e158315a871957d37b5aecd",
+  "native_tested_payload": "d2ef07037538126a4651dbfb98fae68feffe3fd104ee83577d229805822aa2d5",
+  "change_after_native": "CLI --store help wording and README only; SQL/store/model behavior unchanged",
+  "cli_export_counts": {
+    "revisions": 2,
+    "attempts": 3,
+    "observations": 6,
+    "contributions": 2,
+    "citations": 0,
+    "decisions": 0
+  },
+  "installed_demo_model_calls": 0
+}
