@@ -22,6 +22,24 @@
 <p id="profiles">Run 3 checks each for code, troubleshooting, documents and search. Save each run. Three comparable runs unlock recommendations. The Best tested source workflow checks owner approval separately.</p>
 <p id="stress" hidden>Each stage sends a larger synthetic document with three hidden keys. K means 1,024 filler words. Check reported input tokens for truncation. Large prompts can use substantial memory. Existing server limits stay in place. Each request can take up to five minutes.</p>
 <label class="monitor"><input id="monitor" type="checkbox"> Track host RAM and NVIDIA GPU 0 during trials</label>
+<template id="tuner">
+<details class="tuner">
+<summary>Ollama tuning · Compare settings</summary>
+<p>Test the selected local model on 12 short tasks twice. The first 12 use server defaults for the three settings below. The next 12 request your choices. Cache warming and reloads may skew timing. Compare medians across repeated runs.</p>
+<fieldset id="tuning">
+<label>Starting preset<select id="preset">
+<option value="4096,128">Low memory · 4K</option>
+<option value="8192,256" selected>Balanced · 8K</option>
+<option value="16384,512">Throughput test · 16K</option>
+<option value="custom" disabled>Custom</option></select></label>
+<label>Context tokens<select id="ctx"><option>4096</option><option selected>8192</option><option>16384</option><option>32768</option></select></label>
+<label>Batch size<select id="batch"><option>128</option><option selected>256</option><option>512</option></select></label>
+<label>Thinking<select id="think"><option value="default">Model default</option><option value="off">Off</option><option value="on">On</option></select></label>
+<button id="compare">Compare · 24 trials</button>
+</fieldset>
+<p>Higher context and batch sizes can increase memory use. Leave thinking at default for models without a thinking switch. These requests can reload the model. Server settings and routing stay unchanged.</p>
+<p>Flash Attention and KV cache type belong to the Ollama server. To compare them, export a run before and after a manual server change.</p>
+</details></template>
 <section id="cards" aria-label="Engines"></section>
 <template id="card"><article><small></small><h2></h2>
 <div class="controls"><button class="scan">Find models</button><select aria-label="Installed model"></select></div>
@@ -30,7 +48,7 @@
 </article></template>
 <div class="actions"><h2>Trial history</h2><button id="save" disabled>Export JSON ↓</button></div>
 <div class="storage"><button id="archive" disabled>Save latest run</button><button id="load">Load recent runs</button><span role="status" id="notice"></span></div>
-<p>Saving keeps the latest completed run in private SQLite storage, including model names and any hardware readings. Load retrieves the last 25 saved runs. Export includes all runs shown below.</p><p> Rates include prompt processing and loading. Different tokenizers and model weights limit direct speed comparisons.</p>
+<p>Saving keeps the latest completed run in private SQLite storage, including model names and any hardware readings. Load retrieves the last 25 saved runs. Export includes all runs shown below.</p><p> End-to-end rates include prompt processing and loading. Tuning comparisons appear in their own receipts below the chart. Different tokenizers and model weights limit direct speed comparisons.</p>
 <div id="trends"></div><div id="history"></div>
 <details><summary>How the test works</summary>
 <p>Short tasks use three passes each of evidence extraction, shortage math, compact JSON and abstention. Temperature 0, limit 128 generated tokens. A pass requires an exact trimmed answer and a normal stop. Medians cover completed responses, including mismatches. Missing counts stay blank. No private input, downloads or model promotion.</p></details>

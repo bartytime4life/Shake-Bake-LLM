@@ -51,7 +51,17 @@ def inventory(engine, port):
             and "cloud" not in k.lower()}
 
 
-def trial(engine, model, port, prompt, expected, *, size=None):
+def tuning_profile(value):
+    choices = {"num_ctx": (4096, 8192, 16384, 32768),
+               "num_batch": (128, 256, 512), "think": ("default", "off", "on")}
+    if (not isinstance(value, dict) or value.keys() != choices.keys()
+            or any(type(value[k]) is not type(options[0]) or value[k] not in options
+                   for k, options in choices.items())):
+        raise Refusal("invalid_tuning")
+    return dict(value)
+
+
+def trial(engine, model, port, prompt, expected, *, size=None, profile=None):
     messages = [{"role": "user", "content": prompt}]
     body = dict(model=model, messages=messages, stream=False)
     start = time.monotonic()
@@ -59,6 +69,10 @@ def trial(engine, model, port, prompt, expected, *, size=None):
     limits = {"request_limit": 2 * 1024 * 1024} if size else {}
     if engine == "Ollama":
         body["options"] = dict(temperature=0, num_predict=128)
+        if profile:
+            body["options"].update(num_ctx=profile["num_ctx"], num_batch=profile["num_batch"])
+            if profile["think"] != "default":
+                body["think"] = profile["think"] == "on"
         result = _request("POST", "/api/chat", body, port, deadline, **limits)
         inputs = result.get("prompt_eval_count")
         answer = result["message"]["content"]
@@ -86,7 +100,16 @@ def trial(engine, model, port, prompt, expected, *, size=None):
 
     if type(inputs) is not int or inputs <= 0:
         inputs = None
-    return dict(input_tokens=inputs, prompt_bytes=len(prompt.encode()), status="pass" if answer.strip() == expected and stop == "stop"
+    timings = {}
+    if engine == "Ollama":
+        for label, field, tokens in (("prefill", "prompt_eval_duration", inputs),
+                                     ("decode", "eval_duration", count)):
+            ns = result.get(field)
+            timings[label] = (rounded(tokens * 1e9 / ns) if tokens and type(ns) is int
+                              and 0 < ns < 2**63 and tokens < 2**31 else None)
+        ns = result.get("load_duration")
+        timings["load_ms"] = rounded(ns / 1e6) if type(ns) is int and 0 <= ns < 2**63 else None
+    return dict(**timings, input_tokens=inputs, prompt_bytes=len(prompt.encode()), status="pass" if answer.strip() == expected and stop == "stop"
                 else "mismatch" if stop == "stop" else "incomplete",
                 ms=rounded(elapsed * 1000), tokens=count,
                 rate=rounded(count / elapsed) if count and elapsed > 0 else None)
@@ -102,7 +125,7 @@ class EngineLab:
     def start(self, payload):
         if not self.allowed():
             raise Refusal("lab_disabled")
-        if not isinstance(payload, dict) or set(payload) - {"engine", "model", "monitor", "max_k", "workloads"} or not (
+        if not isinstance(payload, dict) or set(payload) - {"engine", "model", "monitor", "max_k", "workloads", "tuning"} or not (
                 {"engine", "model"} <= set(payload) and type(payload.get("monitor", False)) is bool):
             raise Refusal("invalid_run")
         maximum = payload.get("max_k", 0)
@@ -114,6 +137,11 @@ class EngineLab:
         engine, model = payload["engine"], payload["model"]
         if engine not in ENGINES or not isinstance(model, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,159}", model):
             raise Refusal("invalid_run")
+        profile = None
+        if "tuning" in payload:
+            if engine != "Ollama" or maximum or workloads:
+                raise Refusal("invalid_tuning")
+            profile = tuning_profile(payload["tuning"])
         with self.lock:
             if self.last and self.last["running"]:
                 raise Refusal("engine_busy")
@@ -123,6 +151,8 @@ class EngineLab:
                           levels=levels, planned=len(levels) or 12,
                           started=datetime.now(timezone.utc).isoformat(), rows=[], running=True,
                           digest=None, temperature=0, limit=128, samples=[] if payload.get("monitor") else None)
+            if profile:
+                record.update(suite="ollama-tuning-v1", tuning=profile, planned=24)
             self.last = record
             threading.Thread(target=self.run, args=(record,), daemon=True).start()
             return {"started": record["started"]}
@@ -171,28 +201,12 @@ class EngineLab:
                     [(i, case, None) for i in range(1, 4) for case in CASES])
             if record["suite"] == "workloads-v1":
                 plan = [(i, kind, None) for i in range(1, 4) for kind in WORKLOADS]
-            for repeat, name, size in plan:
-                with self.lock:
-                    if self.cancelled:
-                        raise Refusal("cancelled")
-                if not self.allowed():
-                    raise Refusal("lab_disabled")
-                if name in WORKLOADS:
-                    prompt, expected = WORKLOADS[name][repeat - 1]
-                else:
-                    prompt, expected = context_case(size) if size else CASES[name]
-                start = time.monotonic()
-                try:
-                    row = trial(engine, model, self.port, prompt, expected, size=size)
-                except Exception as error:
-                    row = dict(status="error", ms=None, wait_ms=int(1000 * (time.monotonic() - start)),
-                               input_tokens=None, tokens=None, rate=None, prompt_bytes=len(prompt.encode()),
-                               reason=error.code if isinstance(error, Refusal) else "transport_or_format")
-                with self.lock:
-                    record["rows"].append(dict(case=name, repeat=repeat, size_k=size, **row))
-                if row["status"] == "error":
-                    raise Refusal("request_failed")
-            if engine == "Ollama" and record["suite"] == "workloads-v1":
+            arms = ("default", "candidate") if "tuning" in record else (None,)
+            for arm in arms:
+                if arm == "candidate" and inventory(engine, self.port).get(model) != record["digest"]:
+                    raise Refusal("model_changed")
+                self.run_plan(record, plan, arm)
+            if engine == "Ollama" and record["suite"] in ("workloads-v1", "ollama-tuning-v1"):
                 if inventory(engine, self.port).get(model) != record["digest"]:
                     raise Refusal("model_changed")
         except Exception as exc:
@@ -203,3 +217,30 @@ class EngineLab:
             with self.lock:
                 record["running"] = False
                 record["sha256"] = digest(record)
+
+    def run_plan(self, record, plan, arm):
+        engine, model = record["engine"], record["model"]
+        profile = record["tuning"] if arm == "candidate" else None
+        for repeat, name, size in plan:
+            with self.lock:
+                if self.cancelled:
+                    raise Refusal("cancelled")
+            if not self.allowed():
+                raise Refusal("lab_disabled")
+            if name in WORKLOADS:
+                prompt, expected = WORKLOADS[name][repeat - 1]
+            else:
+                prompt, expected = context_case(size) if size else CASES[name]
+            start = time.monotonic()
+            try:
+                row = trial(engine, model, self.port, prompt, expected, size=size, profile=profile)
+            except Exception as error:
+                row = dict(status="error", ms=None, wait_ms=int(1000 * (time.monotonic() - start)),
+                           input_tokens=None, tokens=None, rate=None, prompt_bytes=len(prompt.encode()),
+                           reason=error.code if isinstance(error, Refusal) else "transport_or_format")
+            if arm:
+                row["arm"] = arm
+            with self.lock:
+                record["rows"].append(dict(case=name, repeat=repeat, size_k=size, **row))
+            if row["status"] == "error":
+                raise Refusal("request_failed")
