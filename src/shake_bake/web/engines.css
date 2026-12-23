@@ -24,3 +24,16 @@ details{margin:12px 0;padding:14px}summary{cursor:pointer;overflow-wrap:anywhere
 .traces small{grid-column:1/-1;letter-spacing:0}
 .actions{flex-wrap:wrap}details{overflow:auto}
 nav{flex-wrap:wrap}.storage select{min-width:140px}#trends{margin-top:18px}
+#cards{align-items:start}
+.tuner,.comparison{background:#13181e;border:1px solid #31504e;border-radius:12px;padding:14px;margin:14px 0}
+.tuner summary,.comparison strong{color:#80e5ce;font-weight:650}
+.tuner p,.comparison p{font-size:13px;margin:10px 0}
+.tuner fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;padding:0;margin:16px 0;min-width:0}
+.tuner label{font-size:13px;color:#d6d2de}
+.tuner select{display:block;width:100%;margin-top:4px;padding:10px 6px}
+#compare{grid-column:1/-1;border-color:#70dfcb;color:#91efdc;font-weight:bold;background:#203634}
+.comparison{overflow:auto;font-size:14px}
+.comparison table{margin:10px 0;font-variant-numeric:tabular-nums}
+.comparison th{font-weight:500;color:#cec8d6}
+.comparison td:last-child{color:#80e5ce}
+@media(max-width:480px){.tuner fieldset{grid-template-columns:1fr}.comparison{padding:9px}}

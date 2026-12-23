@@ -12,6 +12,8 @@ async function api(path = "", body) {
   return data;
 }
 function controls() {
+  byId("tuning").disabled = busy || !enabled;
+  byId("compare").disabled = !cards.get("Ollama").select.value;
   byId("monitor").disabled = busy;
   byId("suite").disabled = busy;
   byId("stop").disabled = !active;
@@ -72,6 +74,41 @@ function plot(samples) {
   grid.append(caption);
   return grid;
 }
+function comparison(record) {
+  const panel = document.createElement("div");
+  panel.className = "comparison";
+  const {num_ctx, num_batch, think} = record.tuning;
+  const heading = document.createElement("strong");
+  heading.textContent = `Requested · ${num_ctx} context / ${num_batch} batch / thinking ${think}`;
+  panel.append(heading);
+  const table = document.createElement("table");
+  const groups = ["default","candidate"].map(arm=>record.rows.filter(r=>r.arm===arm));
+  const scores = groups.map(rows=>rows.filter(r=>r.status==="pass").length);
+  function line(label, values) {
+    const row = table.insertRow();
+    for (const text of [label,...values]) {
+      const cell = document.createElement(row.rowIndex===0 || !row.cells.length ? "th" : "td");
+      cell.textContent = text;
+      row.append(cell);
+    }
+  }
+  line("Short tasks", ["Default","Candidate"]);
+  line("Exact", scores.map(n=>n+"/12"));
+  for (const [label,key] of [["Latency · ms","ms"],["Load · ms","load_ms"],
+      ["Prefill · tok/s","prefill"],["Decode · tok/s","decode"],["End-to-end · tok/s","rate"]])
+    line(label,groups.map(rows=>median(rows,key)));
+  const note = document.createElement("p");
+  note.textContent = record.running ? "Collecting results…" :
+    record.error || groups.some(rows=>rows.length!==12) ? "Incomplete or invalid run. Repeat before comparing." :
+    scores[1]<scores[0] ? "Accuracy dropped. Keep the baseline." :
+    scores.some(n=>n<12) ? "Review failed tasks before choosing settings." :
+    "Both passed all checks. Repeat to confirm latency differences.";
+  panel.append(table,note);
+  return panel;
+}
+function performanceHistory() {
+  benchmarkChart(byId("trends"),[...runs.values()].filter(r=>!r.tuning),advice);
+}
 function show(c, record, historyOnly=false) {
   const rows = record?.rows || [];
   const total=record?.planned || 12;
@@ -79,6 +116,7 @@ function show(c, record, historyOnly=false) {
   const correct = rows.filter(r=>r.status==="pass").length;
   if (!historyOnly) {
     c.graphs.replaceChildren(plot(record?.samples));
+    if (record?.tuning) c.graphs.prepend(comparison(record));
     c.progress.value = correct;
     c.metrics.replaceChildren();
     for (const [label,value] of [["Exact",record ? correct+" / "+total : "—"],
@@ -95,7 +133,7 @@ function show(c, record, historyOnly=false) {
   if (record.running || runs.has(record.sha256)) return;
   runs.set(record.sha256,record);
   byId("save").disabled=false;
-  benchmarkChart(byId("trends"),[...runs.values()],advice);
+  performanceHistory();
   const box=document.createElement("details"), title=document.createElement("summary");
   title.textContent=[record.engine,record.model,record.suite,record.started,record.error || correct+"/"+total+" exact"].join(" · ");
   const table=document.createElement("table");
@@ -103,9 +141,11 @@ function show(c, record, historyOnly=false) {
     const row=table.insertRow();
     for (const value of values) row.insertCell().textContent=value ?? "—";
   };
+  if (record.tuning) box.append(comparison(record));
   add(["Task","Result","ms","Input tokens","Output tokens","tok/s"]);
-  for (const r of rows) add([r.size_k?r.case:r.case+" "+r.repeat,r.reason||r.status,r.ms,r.input_tokens,r.tokens,r.rate]);
-  box.append(title,plot(record.samples),table);
+  for (const r of rows) add([r.arm ? r.arm+" · "+r.case+" "+r.repeat : r.size_k?r.case:r.case+" "+r.repeat,r.reason||r.status,r.ms,r.input_tokens,r.tokens,r.rate]);
+  box.prepend(title);
+  box.append(plot(record.samples),table);
   byId("history").prepend(box);
 }
 async function refresh() {
@@ -146,14 +186,30 @@ for (const engine of ["Betelgeuse","Ollama"]) {
     } catch {c.message.textContent="Discovery failed. Check local server and settings.";}
     busy=false; controls();
   };
-  c.run.onclick=async()=>{
+  const start=async settings=>{
     byId("notice").textContent="";
     busy=true; controls();
-    try {await api("/run",{engine,model:c.select.value,workloads:byId("suite").value==="profiles",max_k:Number(byId("suite").value)||0,monitor:byId("monitor").checked});}
-    catch (err) {c.message.textContent=err.message;}
+    try {await api("/run",{engine,model:c.select.value,...settings,monitor:byId("monitor").checked});}
+    catch (err) {byId("notice").textContent=c.message.textContent=err.message; busy=false; controls(); return;}
     await refresh();
   };
+  c.run.onclick=()=>start({workloads:byId("suite").value==="profiles",max_k:Number(byId("suite").value)||0});
+  if (engine==="Ollama") {
+    node.insertBefore(byId("tuner").content.cloneNode(true),c.message);
+    c.select.onchange=controls;
+  }
   byId("cards").append(node);
+  if (engine==="Ollama") {
+    const preset=byId("preset"), ctx=byId("ctx"), batch=byId("batch"), think=byId("think");
+    preset.onchange=()=>{
+      [ctx.value,batch.value]=preset.value.split(",");
+      think.value="default";
+    };
+    ctx.onchange=batch.onchange=think.onchange=()=>{preset.value="custom";};
+    byId("compare").onclick=()=>start({tuning:{
+      num_ctx:Number(ctx.value),num_batch:Number(batch.value),think:think.value
+    }});
+  }
   show(c);
 }
 async function storage(save) {
@@ -164,13 +220,13 @@ async function storage(save) {
     if (save) {
       const result=await api("/save",{sha256:latest});
       advice=result.advice||[];
-      benchmarkChart(byId("trends"),[...runs.values()],advice);
+      performanceHistory();
       notice.textContent="Saved · "+result.saved.slice(0,12);
     } else {
       const result=await api("/history",{});
       advice=result.advice||[];
       for (const record of result.runs.reverse()) show(null,record,true);
-      benchmarkChart(byId("trends"),[...runs.values()],advice);
+      performanceHistory();
       notice.textContent=result.runs.length+" stored runs checked";
     }
   } catch (err) {
